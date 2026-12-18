@@ -79,6 +79,9 @@ typedef struct input_config {
      * mouse look has to clear the engine's own turn cell; that cell carries the mouse too, so
      * the keyboard's share has to be re-applied from here or the keys go dead. */
     float key_turn_rate;
+
+    float camera_pitch_offset;  /* Degrees. */
+    float camera_height_offset; /* World units; negative lowers the camera. */
 } input_config_t;
 
 /* Reads every key of this DLL, clamps every value, and loads the mouse, free look and view lead
@@ -95,5 +98,6 @@ const input_config_t *input_config(void);
 void input_config_set_strafe(bool enabled);
 void input_config_set_camera_follow(bool enabled);
 void input_config_set_air_control(bool enabled);
+void input_config_set_camera_offsets(float pitch, float height);
 
 #endif /* INPUT_CONFIG_H */

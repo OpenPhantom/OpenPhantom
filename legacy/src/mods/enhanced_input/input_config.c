@@ -114,9 +114,21 @@ void input_config_set_strafe(bool enabled)
     config.strafe = enabled;
 }
 
+void input_config_set_camera_offsets(float pitch, float height)
+{
+    config.camera_pitch_offset = numeric_clamp(pitch, -90.0f, 90.0f);
+    config.camera_height_offset = numeric_clamp(height, -100.0f, 100.0f);
+}
+
 void input_config_load(void)
 {
     float settle_ms;
+
+    input_config_set_camera_offsets(
+        ini_read_float(INPUT_SECTION, "CameraPitchOffset", 10.0f),
+        ini_read_float(INPUT_SECTION, "CameraHeightOffset", -1.0f)
+    );
+
 
     config.mouse_look        = ini_read_bool (INPUT_SECTION, "MouseLook", false);
     config.strafe            = ini_read_bool (INPUT_SECTION, "Strafe", false);

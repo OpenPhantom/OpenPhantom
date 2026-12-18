@@ -342,12 +342,103 @@ static bool swap_phase_pointers(void)
     return true;
 }
 
+/* Experimental fixed pitch offset for the camera matrix. */
+typedef void (__cdecl *pitch_matrix_fn)(void *matrix, const float *angles);
+
+static pitch_matrix_fn original_pitch_matrix;
+
+static void __cdecl hook_pitch_matrix(void *matrix, const float *angles)
+{
+    float adjusted[3] = {
+        angles[0] + input_config()->camera_pitch_offset, /* Test offset in degrees. */
+        angles[1],
+        angles[2]
+    };
+
+    original_pitch_matrix(matrix, adjusted);
+}
+
+static void install_pitch_test(void)
+{
+    static const uint8_t expected_call[] = {
+        0xE8, 0xC1, 0x4D, 0x06, 0x00
+    };
+    const uintptr_t call_site = 0x4181F6u;
+    uintptr_t target = 0;
+    patch_result_t result;
+
+    /* Refuse if this isn't the exact call in the executable we inspected. */
+    if (!patch_validate_bytes(call_site, expected_call, sizeof expected_call) ||
+        !patch_read_call_target(call_site, &target) ||
+        target != 0x47CFBCu) {
+        log_warning("pitch test: expected camera call not found; offset disabled");
+        return;
+    }
+
+    original_pitch_matrix = (pitch_matrix_fn)target;
+    result = patch_redirect_call(call_site, (const void *)&hook_pitch_matrix);
+
+    if (result != PATCH_RESULT_OK) {
+        original_pitch_matrix = NULL;
+        log_warning("pitch test: redirect failed: %s", patch_result_text(result));
+        return;
+    }
+
+    log_info("pitch test: camera matrix offset enabled: +10 degrees");
+}
+
+typedef void (__cdecl *camera_transform_fn)(const float *transform);
+
+static camera_transform_fn original_camera_transform;
+
+static void __cdecl hook_camera_height(const float *transform)
+{
+    float adjusted[12];
+
+    for (int i = 0; i < 12; ++i)
+        adjusted[i] = transform[i];
+
+    adjusted[11] += input_config()->camera_height_offset; /* Test: lower world-space Z. */
+    original_camera_transform(adjusted);
+}
+
+static void install_height_test(void)
+{
+    static const uint8_t expected_call[] = {
+        0xE8, 0xCE, 0xDF, 0x05, 0x00
+    };
+    const uintptr_t call_site = 0x41833Du;
+    uintptr_t target = 0;
+
+    if (!patch_validate_bytes(call_site, expected_call, sizeof expected_call) ||
+        !patch_read_call_target(call_site, &target) ||
+        target != 0x476310u) {
+        log_warning("height test: expected camera call not found; disabled");
+        return;
+    }
+
+    original_camera_transform = (camera_transform_fn)target;
+
+    if (patch_redirect_call(call_site, (const void *)&hook_camera_height)
+        != PATCH_RESULT_OK) {
+        original_camera_transform = NULL;
+        log_warning("height test: redirect failed");
+        return;
+    }
+
+    log_info("height test: camera Z offset enabled: -1 unit");
+}
+
+
 /* Everything that stands on the phase table: mouse look, free look, the pad, the camera follow,
  * the controls screen and the switch poll. AFTER the phase table, never before: several of them
  * ask whether this DLL is really driving anything, and until the two pointers are in place the
  * honest answer is no. */
 static void install_features(void)
 {
+    install_pitch_test();
+    install_height_test();
+    
     mouse_look_install(input_state.sites.read_relative_axis);
 
     /* And free look after mouse look, which is an ordering constraint that lives in no type

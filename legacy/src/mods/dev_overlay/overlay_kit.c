@@ -79,7 +79,8 @@ static float on_the_step(const overlay_kit_entry_t *entry, float value)
     if (!(per > 0.0f)) {
         return value;
     }
-    return (float)((int32_t)(value * per + 0.5f)) / per;
+    const float scaled = value * per;
+    return (float)((int32_t)(scaled + (scaled >= 0.0f ? 0.5f : -0.5f))) / per;
 }
 
 static bool row_is_offered(const overlay_kit_entry_t *entry)

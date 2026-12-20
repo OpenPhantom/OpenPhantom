@@ -27,25 +27,10 @@
 #ifndef DEV_OVERLAY_PAD_INPUT_H
 #define DEV_OVERLAY_PAD_INPUT_H
 
+#include "common/pad_buttons.h"
+
 #include <stdbool.h>
 #include <stdint.h>
-
-/* The button bits as XInput reports them, so a reader needs no XInput header of its own.
- * pad_input.c asserts them against the real ones. */
-#define PAD_BUTTON_DPAD_UP        0x0001u
-#define PAD_BUTTON_DPAD_DOWN      0x0002u
-#define PAD_BUTTON_DPAD_LEFT      0x0004u
-#define PAD_BUTTON_DPAD_RIGHT     0x0008u
-#define PAD_BUTTON_BACK           0x0020u   /* View on an Xbox One pad, Back on a 360 pad */
-#define PAD_BUTTON_LEFT_SHOULDER  0x0100u
-#define PAD_BUTTON_RIGHT_SHOULDER 0x0200u
-#define PAD_BUTTON_LEFT_THUMB     0x0040u   /* the sticks pressed in */
-#define PAD_BUTTON_RIGHT_THUMB    0x0080u
-#define PAD_BUTTON_A              0x1000u
-#define PAD_BUTTON_B              0x2000u
-#define PAD_BUTTON_X              0x4000u
-#define PAD_BUTTON_Y              0x8000u
-#define PAD_BUTTON_START          0x0010u
 
 /* One frame of the pad, shaped: sticks in -1..1 past a radial deadzone, triggers in 0..1,
  * buttons as held and as pressed this frame. Nothing is set when no pad answers. */
@@ -81,11 +66,6 @@ float pad_input_pointer_speed(void);
 /* The button, or buttons together, that open or close the panel, as button bits; 0 when the
  * setting named none the reader knows. */
 uint32_t pad_input_open_buttons(void);
-
-/* The button bits a setting's words name, "LS RS", "View", "LB RB", case aside; unknown words
- * are dropped, and the log says so through the caller. Names: A B X Y LB RB LS RS View Menu
- * Back Start Up Down Left Right. */
-uint32_t pad_buttons_named(const char *words);
 
 /* The pieces the unit test exercises, with no pad behind them. */
 

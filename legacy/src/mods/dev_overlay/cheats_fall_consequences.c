@@ -23,10 +23,10 @@
  * separates every cross-check from the offset it validates, and the resume pointers the naked
  * stubs jump through would then be reachable only through accessors written for the split. */
 #include "cheats_openphantom.h"
-#include "floor_probe.h"
 #include "cheats_internal.h"
 
 #include "common/detour.h"
+#include "common/floor_probe.h"
 #include "common/logging.h"
 #include "common/memory.h"
 #include "common/signature.h"

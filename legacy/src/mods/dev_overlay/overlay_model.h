@@ -26,7 +26,7 @@
 #define OVERLAY_LABEL_MAX    48u
 
 /* Every group on the open tab is built at once, headings included, and the OpenPhantom tab shows
- * twelve headings. With all of them open, every fold open and a display offering a full size
+ * thirteen headings. With all of them open, every fold open and a display offering a full size
  * list, that tab passes 550 rows. This was 64 when the tab had four groups, so 27 of the 91 it
  * then had were built and dropped by a bounds test with no log and no way to scroll to what
  * went missing. overlay_row_ids.h asserts this against the parts it is made of, so a group that
@@ -48,7 +48,7 @@ typedef enum overlay_tab {
  *
  * A group here is a SOURCE of rows, not necessarily a heading on screen. Two of them are drawn
  * inside another group's body rather than under a heading of their own, so the OpenPhantom tab
- * reads as twelve subjects while the row ids, the slot numbers and the session lock's lists all
+ * reads as thirteen subjects while the row ids, the slot numbers and the session lock's lists all
  * stay exactly where they were. overlay_headings.c holds the drawn order and says which those two
  * are.
  *
@@ -72,6 +72,7 @@ typedef enum overlay_group {
     OVERLAY_GROUP_OPENPHANTOM_WINDOW,
     OVERLAY_GROUP_OPENPHANTOM_FRAMERATE,
     OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER,
+    OVERLAY_GROUP_OPENPHANTOM_FESTIVE,
     OVERLAY_GROUP_COUNT
 } overlay_group_t;
 
@@ -135,6 +136,12 @@ typedef struct overlay_row {
      * closed the panel, and the band goes with every close. Left false everywhere else, so a
      * count, a reading or an explanation stays grey. */
     bool               warn;
+    /* Notes only: no words, a line across the row. It parts one feature of a group from the next
+     * where a group holds several, each with settings of its own under it. */
+    bool               divider;
+    /* Drawn a step further in, name and track alike, because the row belongs to the switch above
+     * it. */
+    bool               inset;
     /* Sixteen, not eight. Eight fitted "2.50x" and every state word, and then the dev menu
      * size row began reporting "auto 1.33x" and a player read "auto 1.", a truncation with no
      * ellipsis, in the one place a number was the whole point of the row. Nothing here is a fixed

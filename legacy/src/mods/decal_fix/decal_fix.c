@@ -53,6 +53,7 @@
 #include "decal_fix.h"
 
 #include "dry_at_start.h"
+#include "print_pool_repair.h"
 #include "scorch_reach.h"
 
 #include "common/detour.h"
@@ -219,6 +220,7 @@ typedef struct decal_fix_state {
     bool            enabled;
     bool            dry_at_start;      /* the two wet stamp stores write long ago, not zero */
     bool            scorch_reach;      /* the burn's cell query reaches as far as its sphere */
+    bool            print_pool;        /* the forgotten ground print slots are freed */
     bool            neutralise_zbias;
     bool            zbias_neutralised;
     float           depth_bias;
@@ -242,6 +244,7 @@ static void load_config(void)
     x87_trace              = ini_read_bool(DECAL_FIX_SECTION, "SubmitTrace", false);
     decal_state.dry_at_start = ini_read_bool(DECAL_FIX_SECTION, "DryAtStart", true);
     decal_state.scorch_reach = ini_read_bool(DECAL_FIX_SECTION, "ScorchReach", true);
+    decal_state.print_pool = ini_read_bool(DECAL_FIX_SECTION, "PrintPoolRepair", true);
     decal_state.neutralise_zbias =
         ini_read_bool(DECAL_FIX_SECTION, "NeutraliseZBias", true);
     /* DEFAULT 0. The geometric nudge was this DLL's first theory and it is NOT the fix: the engine
@@ -482,6 +485,12 @@ void decal_fix_install(void)
     } else {
         log_info("ScorchReach=0, a burn wider than 0.95 units asks too few cells and a mark "
                  "across two polygons can lose its far half, as the engine shipped");
+    }
+    if (decal_state.print_pool) {
+        (void)print_pool_repair_install();
+    } else {
+        log_info("PrintPoolRepair=0, after about 256 prints in a level no footprint or wet print "
+                 "appears until the next level, as the engine shipped");
     }
 
     signature_resolve_table(sites, SITE_COUNT);

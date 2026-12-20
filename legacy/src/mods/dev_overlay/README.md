@@ -20,16 +20,18 @@ settings now, and a player looking for any of those was looking under the wrong 
 * **Original** holds two groups: the eleven codes the shipped console can switch on and off, and
   the sixteen it can only run once, typed in retail one backspace and one line of text at a
   time. Here they are both just rows in the same tab.
-* **OpenPhantom** shows twelve headings, each named for what is under it rather than for the DLL
-  that reads it, in the order they are wanted: **Cheats**, **Free camera** (that cheat with its key
+* **OpenPhantom** shows thirteen headings, each named for what is under it rather than for the
+  DLL that reads it, in the order they are wanted: **Cheats**, **Festive** (seasonal switches,
+  snow first), **Free camera** (that cheat with its key
   and its instructions), **Entity spawner** (any actor in the game, in front of you or where the
   mouse puts it), **Appearance** (who the player looks like), **Level selection** (the skip, and the
   level a new game starts at), **Engine** (the draw distance, the field of view, the fog and the
   subtitle size), **Controls** (the control scheme), **Multiplayer** (the key that opens the
   multiplayer chat, and two buttons for a player who is stuck in a session), **Window**,
   **Frame rate**, **Menus** (this panel's own size and key, and whether this patch's settings
-  appear on the game's own screens) and **Dismemberment**. The three at the top are the three used
-  while standing in a level, which is where the panel is opened from.
+  appear on the game's own screens) and **Dismemberment**. The three used while standing in a
+  level, which is where the panel is opened from, are at the top, with **Festive** beside the
+  cheats.
 
   **Engine** names how the engine draws the world, and no DLL: three of them read the rows under
   it. Inside, the group keeps its name, the picture, because its slots and its row ids are written
@@ -65,7 +67,7 @@ setting that has to be looked at in the game costs one keypress each way instead
 does NOT survive is what was half done, a key capture waiting or a number half typed, because
 either would reach into the game. A folded heading carries a short word on the right saying what
 is under it, `2 on`, `ON`, the name of a chosen entry, or `session` when a running session has
-taken the whole group, so a list of twelve bands answers most questions without being opened.
+taken the whole group, so a list of thirteen bands answers most questions without being opened.
 
 The word is worked out from the rows and not asked of each group, which is what keeps it from
 disagreeing with what the group draws. SWITCHES are counted: a list counts none of its entries,
@@ -223,7 +225,9 @@ them, which showed as the character dropping in after a movie. `common/screen_fi
 three calls the routine's immediate arm makes (the render state word, no texture, a triangle fan
 of transformed vertices) out of its body, checks the bytes around each first, and makes the same
 calls with `z = 0` and `rhw = 1`, the values Direct3D defines for a transformed vertex. If the arm
-ever fails to read, the routine itself is called as before and the log says so.
+ever fails to read, the routine itself is called as before and the log says so. The panel's fills
+were seen drawn on Intel graphics on 2026-09-15, by Chip, on a laptop under Wine forced onto its
+Intel graphics with the 1.4.4 build; a native Windows Intel machine has not been tried.
 
 **Text is not drawn in pixels by default.** The font layer keeps a position scale and a glyph scale,
 and the layer below it multiplies every glyph by the display over 640 by 480 before it draws *or
@@ -1823,7 +1827,7 @@ immortal, it made the fall endless. Field report:
 > takes a lot longer to show and when you load game from the death screen it doesnt actually load
 > the game its still loud audio and your still off the ledge
 
-All of it is one cause. `floor_probe.c` asks the engine's own `bapmap_probeFloor` whether there is
+All of it is one cause. `common/floor_probe.c` asks the engine's own `bapmap_probeFloor` whether there is
 anywhere to land, once, at the moment a fall first becomes significant, and the answer gates every
 one of the five suppressions, not only the death. A boosted jump has ground under it and
 keeps its full immunity however long it takes to come down; a fall with nothing under it behaves
@@ -2055,3 +2059,109 @@ hold within that second, in game, without a restart. Nothing here calls into tha
 feature DLLs in this tree do not depend on each other at run time; the refresh rate on the switch
 is asked of Windows directly.
 
+## The Festive group
+
+A heading for seasonal things, drawn directly under **Cheats** so the switches that are there
+for fun sit together near the top. It is its own source in `overlay_festive.c`, appended to the
+group list with a block of row ids of its own, so nothing that was already numbered moved.
+
+The group holds three features, each with settings of its own. A line across the panel stands
+between them (`OVERLAY_KIT_DIVIDER`), each feature starts with its switch, and the rows that belong
+to a switch start a step further in than it does (`inset` on a kit entry). Any group's table can
+use both. A divider is a note without words, so it is never pressed.
+
+`Snow` is `[snow_mode] Snow`, the switch of snow_mode.dll: flakes falling around the camera and
+snow lying on the floors. Under it are four numbers, each with a slider on the line beneath, so
+the snow can be tuned while it falls:
+
+| Row | Key | Range | Default | Step, held step |
+|---|---|---|---|---|
+| Flakes (0 to 2000) | `Flakes` | 0 to 2000, whole numbers | 700 | 10, 100 |
+| Flake size (0.5 to 3) | `FlakeSize` | 0.5 to 3 | 1.0 | 0.05, 0.25 |
+| Fall speed (0.25 to 3) | `FallSpeed` | 0.25 to 3 | 1.0 | 0.05, 0.25 |
+| Floor snow (0 to 1) | `FloorCover` | 0 to 1 | 0.7 | 0.01, 0.1 |
+
+Like the other rows that belong to another DLL, each writes its key in the settings file and
+never calls the DLL, which reads all seven of its keys again about once a second. No other row
+writes them. Directly under the four numbers, `Reset snow numbers to defaults` writes them back
+to 700, 1.0, 1.0 and 0.7 through the same setters, and touches no switch. The ranges and defaults
+in `snow_tuning_row.h` are the ones `snow_mode.c` clamps to, kept in step by hand. A typed number takes digits and a decimal point only; a trailing `x`, which
+the draw distance row accepts for its own unit, is refused here. Every row is offered only
+while snow_mode.dll is loaded. No row of the group is held in a multiplayer session: all of it is each
+player's own picture and sound, so each player turns it on for themselves and another player has it
+only by turning it on too.
+
+Under the numbers are two switches that ride on the snow and do nothing while it is off.
+`Footprints in the snow` writes `[snow_mode] Footprints`: the player's steps leave the game's
+own wet print on every floor that is not water, once the snow on the ground is thick enough;
+two note lines under the switch say so. `Snow settles` writes `[snow_mode] Settle`: a
+level's floors start bare and whiten over about 90 seconds, and the flakes thicken over about
+30. Each writes its key and no other row does; snow_mode.dll reads both about once a second.
+
+Then comes `Santa hats`, which writes `[santa_hats] Hats`, the switch of santa_hats.dll: a Santa
+hat on every character's head. It sits after all of the snow's rows because it is a DLL of its
+own and works with the snow on or off. It is offered only while santa_hats.dll is loaded, no
+other row writes the key, and the DLL reads it about once a second.
+
+Directly under the switch are the hat's four numbers, each with a slider on the line beneath, and
+`Reset hat to defaults`, which writes the four standards back through the same setters and leaves
+the switch alone. Every hat is built again within a second of a change.
+
+| Row | Key | Range | Default | Step, held step |
+|---|---|---|---|---|
+| Hat size (0.5 to 2) | `HatSize` | 0.5 to 2 | 1.0 | 0.05, 0.25 |
+| Hat fold (0 to 180) | `HatFold` | 0 to 180, whole degrees | 140 | 1, 10 |
+| Hat flop (0 to 1) | `HatFlop` | 0 to 1 | 0.5 | 0.01, 0.1 |
+| Bobble size (0.1 to 0.6) | `BobbleSize` | 0.1 to 0.6 | 0.28 | 0.01, 0.05 |
+
+The ranges and defaults in `hats_tuning_row.h` are the ones `santa_hats/hat_spine.h` clamps to,
+kept in step by hand. Each row is offered only while santa_hats.dll is loaded.
+
+After the hats comes `Snowball grenades`, which writes `[snowballs] Snowballs`, the switch of
+snowballs.dll: grenades are snowballs wherever they are seen, and burst into snow. It needs neither
+the snow nor the hats, is offered only while snowballs.dll is loaded, and the DLL reads the key
+about once a second. Three note lines under it say that in multiplayer each player turns it on to
+see it, and that a snowball hurts as much as a grenade.
+
+Then comes `Candy cane lightsabers`, which writes `[candy_canes] CandyCanes`, the switch of
+candy_canes.dll. Under it are two switches and two numbers for the look, then
+`Reset candy canes to defaults`, which puts those four back and leaves the canes on.
+
+| Row | Key | Range | Default | Step, held step |
+|---|---|---|---|---|
+| Straight end | `StraightEnd` | on or off | off | |
+| Blade's own colour | `OwnColours` | on or off | off | |
+| Stripes (4 to 14) | `Stripes` | 4 to 14, whole | 8 | 1, 2 |
+| Thickness (0.5 to 2) | `Thickness` | 0.5 to 2 | 1.0 | 0.05, 0.25 |
+
+The ranges and defaults in `candy_canes_row.h` are the ones `candy_canes.c` clamps to, kept in step
+by hand. Each row is offered only while candy_canes.dll is loaded. Two note lines say that in
+multiplayer each player turns it on to see it.
+
+Then come four features that are one switch each. Each row is offered only while its DLL is loaded,
+and the DLL reads the key about once a second.
+
+| Row | Key |
+|---|---|
+| Presents for pickups | `[presents] Presents` |
+| Red and green blaster bolts | `[holiday_bolts] HolidayBolts` |
+| Jingle bells | `[jingle_bells] Bells` |
+| Snowmen | `[snowmen] Snowmen` |
+
+Under another line are the two switches of santa_sleighs.dll, offered only while it is loaded.
+
+| Row | Key |
+|---|---|
+| Vehicles as Santa sleighs | `[santa_sleighs] Vehicles` |
+| A sleigh to fly, with the key and the pad button that get the player in and out | `[santa_sleighs] Ride` |
+| Sleigh speed | `[santa_sleighs] RideSpeed`, 1 to 3 times a run |
+| Stick forward climbs | `[santa_sleighs] FlipUpDown` |
+
+Six note lines say how the player gets in and out, how it is flown, and that it is for single player
+only. The key is `RideKey` and the button `RideButton` in the settings file. The rows are in `sleighs_row.c`.
+
+At the very top of the group is one button for all of it. It reads `Turn everything festive ON`
+until every feature is on, and `Turn everything festive OFF` from then on. It covers the switches of
+the ten features and `Footprints in the snow`. It leaves `Snow settles` and everything that only
+changes how a feature looks as they are, and passes over a feature whose DLL is not loaded. The
+button and those four rows are in `festive_switches.c`.

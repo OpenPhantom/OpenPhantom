@@ -93,8 +93,11 @@ void overlay_model_capture_hotkey(int32_t virtual_key)
     edit.capturing = false;
     /* Tested from the HIGHEST base downwards. These are open-ended ranges, so asking about
      * Utilities first would answer yes for a Window row as well and bind the wrong setting. The
-     * multiplayer's block is the highest, and without this arm its key row would fall into the
-     * model swap's below it and be dropped. */
+     * Festive block is the highest and binds no key. The multiplayer's is next, and without
+     * its arm its key row would fall into the model swap's below it and be dropped. */
+    if (row >= FESTIVE_FIRST_ID) {
+        return;     /* nothing there binds a key */
+    }
     if (row >= MULTIPLAYER_FIRST_ID) {
         (void)overlay_multiplayer_bind(row - MULTIPLAYER_FIRST_ID, virtual_key);
         return;
@@ -176,6 +179,9 @@ void overlay_model_value_backspace(void)
  * Highest base first, for the reason given at the matching test in the hotkey path. */
 static bool take_the_number(uint32_t row, const char *typed)
 {
+    if (row >= FESTIVE_FIRST_ID) {
+        return overlay_festive_commit(row - FESTIVE_FIRST_ID, typed);
+    }
     if (row >= LEVELS_FIRST_ID) {
         return true;    /* nothing there is typed into, so nothing was refused either */
     }

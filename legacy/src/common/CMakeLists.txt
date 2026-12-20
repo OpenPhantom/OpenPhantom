@@ -21,8 +21,23 @@ add_library(engine_fixes_common STATIC
     menu_patcher.c
     cinematic_gate.c
     stick.c
+    pad_buttons.c
     text.c
     screen_fill.c
+    world_draw.c
+    world_project.c
+    level_clock.c
+    model_frame.c
+    model_view.c
+    model_mesh.c
+    solid_draw.c
+    solid_shape.c
+    made_wave.c
+    bell_sound.c
+    ini_switch.c
+    level_place.c
+    floor_probe.c
+    print_pool.c
     shared_note.c
     appearance_note.c
     session_note.c

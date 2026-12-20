@@ -14,6 +14,8 @@ void overlay_row_defaults(overlay_row_t *out)
     out->expanded  = false;
     out->pending   = false;
     out->warn      = false;
+    out->divider   = false;
+    out->inset     = false;
     out->host_value = false;   /* only a row the host of a running session decides sets this */
     out->fraction  = 0.0f;
     out->chosen    = 0u;

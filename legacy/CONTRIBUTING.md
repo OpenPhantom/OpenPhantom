@@ -279,7 +279,7 @@ unit tests pass" the same as "it works in the game". Say which one you mean.
   changes how the game plays keeps a code default that leaves the game alone, so an old file does
   not switch a feature on that it never mentioned; the exception is a repair the maintainers have
   decided every installation gets, old file or not, and then the README says so beside the key
-  (`MatchDisplayRefresh`, `MoverSubstepClock` and `CameraTargetPair` are the three)
+  (`MatchDisplayRefresh`, `MoverSubstepClock`, `CameraTargetPair` and `PrintPoolRepair` are four)
 
 Say plainly what you could not verify. "Reviewed statically, not run in the game" is a useful
 sentence; "everything works" is not.

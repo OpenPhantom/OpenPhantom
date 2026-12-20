@@ -281,6 +281,9 @@ add_unit_test(fog_regime view_distance_fix view_distance_fix/fog_regime.c
     view_distance_fix/fog_owner.c
     view_distance_fix/fog_trace.c
     view_distance_fix/cell_watchdog.c)
+# Where the fog fades in from when a level's opening window closes: the window's own band when
+# it held one, else twice the band the level heads for, never twice the authored band.
+add_unit_test(fog_open_fade view_distance_fix view_distance_fix/fog_band.c)
 # Whose fog the device shows, the band push, and the gas room frame by frame against the old tick.
 add_unit_test(fog_owner view_distance_fix view_distance_fix/fog_owner.c)
 
@@ -422,6 +425,16 @@ add_unit_test(signature_operand "")
 # recovered after another module has written a branch over it, and the cases that matter are the
 # ones no shipped executable has: the edge where a section's mapped size runs past its stored size.
 add_unit_test(host_image "")
+
+# The ground print pool sweep decal_fix runs for everyone and snow_mode runs again with its
+# footprints on: which slots the engine has forgotten, that nothing else in a slot is written,
+# and that a second sweep in the same frame frees nothing.
+add_unit_test(print_pool "")
+
+# decal_fix's count of what that sweep freed, said once per level: a new world record or a level
+# clock that went back ends a level, a frame with no level counts nothing, and a NaN clock ends
+# nothing.
+add_unit_test(print_pool_tally decal_fix decal_fix/print_pool_tally.c)
 
 # The note two mods leave for each other without either knowing the other is loaded. It is
 # testable in one process because that is the situation it serves: both are DLLs in the same
@@ -642,6 +655,85 @@ add_unit_test(node_verts render_guard render_guard/node_verts.c)
 # surface creation that fails.
 add_unit_test(texture_size large_textures large_textures/texture_size.c)
 
+# Snow mode's arithmetic: the box the flakes wrap in, the flake on the screen, and which faces
+# carry snow.
+add_unit_test(snow_field snow_mode snow_mode/snow_field.c)
+
+# The engine's projection under both depth compares, its vertex fog word and the eye a camera
+# transform puts at its origin, shared by snow_mode, santa_hats and snowballs.
+add_unit_test(world_project "")
+
+# The Santa hat's arithmetic: the head node and the skip list, the up axis through the rest chain,
+# where the hat sits on a head, and the per frame matrices, light, colour and near drop.
+add_unit_test(hat_shape santa_hats santa_hats/hat_shape.c santa_hats/hat_frame.c)
+
+# The hat's mesh: the brim, the tube that folds over and hangs clear of the head where a camera
+# above and behind sees it, its taper, the bobble, the fold's shading and the triangle budget.
+add_unit_test(hat_mesh santa_hats santa_hats/hat_mesh.c santa_hats/hat_spine.c
+    santa_hats/hat_shape.c santa_hats/hat_frame.c)
+
+# The four numbers a player tunes the hat with: their clamps, every slider at its ends and one
+# step past them, every mix of the ends, the standard as first played and the upright fold of 0.
+add_unit_test(hat_style santa_hats santa_hats/hat_mesh.c santa_hats/hat_spine.c
+    santa_hats/hat_shape.c santa_hats/hat_frame.c)
+
+# The snowball's mesh: closed, facing out, uneven and nowhere thinner than what it covers; and the
+# measure of the grenade's own vertices.
+add_unit_test(ball_shape snowballs snowballs/ball_shape.c)
+
+# The burst of snow: its age, the pool when it is full, and the pieces for a view, which fade, fall,
+# stay inside their buffer and leave out what is against the eye.
+add_unit_test(ball_burst snowballs snowballs/ball_burst.c)
+
+# The sound of a burst and its WAV header, the picture on the status bar, and the names that say
+# which model or node is a grenade.
+add_unit_test(ball_sound snowballs snowballs/ball_sound.c)
+add_unit_test(ball_icon snowballs snowballs/ball_icon.c)
+add_unit_test(ball_models snowballs snowballs/ball_models.c snowballs/ball_shape.c)
+
+# The candy cane's triangles along a blade, and its colours by the name of the model that holds it.
+add_unit_test(cane_shape candy_canes candy_canes/cane_shape.c)
+add_unit_test(cane_colour candy_canes candy_canes/cane_colour.c)
+
+# The simple bodies the festive shapes are put together from, and their colour and place on the
+# screen.
+add_unit_test(solid_shape "")
+
+# A present round a pickup and which models get one, the red and green bolts, the sleigh bells, and
+# the snowman and where he stands.
+add_unit_test(present_shape presents presents/present_shape.c presents/present_wrap.c)
+add_unit_test(holiday_bolt holiday_bolts holiday_bolts/bolt_shape.c holiday_bolts/bolt_colour.c)
+add_unit_test(bell_sound "")
+add_unit_test(snowman snowmen snowmen/snowman_shape.c snowmen/snowman_spots.c)
+
+# The sleighs: their shape, which vehicle gets one, and what of the vehicle stays in sight.
+add_unit_test(sleigh santa_sleighs santa_sleighs/sleigh_shape.c santa_sleighs/sleigh_fleet.c)
+
+# Where the parked sleigh goes, who is near enough to get in, and its slide to the player's feet.
+add_unit_test(sleigh_park santa_sleighs santa_sleighs/sleigh_park.c)
+
+# How it flies: its speed, its turns, its lean, what the floor allows and how it comes down.
+add_unit_test(sleigh_flight santa_sleighs santa_sleighs/sleigh_flight.c)
+
+# The player in it, over a small engine: what moves the player, what stops it and how it ends.
+add_unit_test(sleigh_air santa_sleighs santa_sleighs/sleigh_air.c santa_sleighs/sleigh_flight.c)
+
+# The two Festive switches' arithmetic: when the floor snow is deep enough for footprints, and
+# the settling ramp.
+add_unit_test(snow_rules snow_mode snow_mode/snow_rules.c)
+
+# Where snow does not fall: a roof made from a face, inside it seen from above, its height, a
+# synthetic grid with one ceiling, and the address set that marks covered floors.
+add_unit_test(snow_roof snow_mode snow_mode/snow_roof.c)
+
+# The painted interiors: runs into a bit a cell, cut to the grid, refused when reversed, the
+# lookups, and the table as it ships.
+add_unit_test(snow_indoor snow_mode snow_mode/snow_indoor.c snow_mode/snow_indoor_table.c)
+
+# Which floor pictures have holes in them: the patch of a page four corners take in, and the count
+# over a page laid out as the engine lays it.
+add_unit_test(snow_cutout snow_mode snow_mode/snow_cutout.c)
+
 # The model swap links as one. Its modules call across each other densely enough that a test of
 # any one of them needs nearly all of them, so the list is named once and every test of the family
 # links it whole. A test that needs only a leaf names that leaf on its own.
@@ -714,6 +806,16 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/player_help_row.c
     dev_overlay/input_owner.c
     dev_overlay/fog_follow_row.c
+    # the rows of the Festive group; none of the DLLs they belong to is ever loaded in
+    # a test, so they are unoffered
+    dev_overlay/snow_row.c
+    dev_overlay/snow_tuning_row.c
+    dev_overlay/hats_row.c
+    dev_overlay/hats_tuning_row.c
+    dev_overlay/snowballs_row.c
+    dev_overlay/candy_canes_row.c
+    dev_overlay/festive_switches.c
+    dev_overlay/sleighs_row.c
     dev_overlay/auto_range_row.c
     dev_overlay/dismemberment_row.c
     dev_overlay/fov_row.c
@@ -733,6 +835,7 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/overlay_fog.c
     dev_overlay/overlay_freecam.c
     dev_overlay/overlay_dismember.c
+    dev_overlay/overlay_festive.c
     dev_overlay/overlay_menu_extras.c
     dev_overlay/overlay_cheats.c
     dev_overlay/overlay_row_fill.c
@@ -799,10 +902,6 @@ set(OVERLAY_MODEL_SOURCES
     # nothing and the spawner's list holds no archive entries.
     dev_overlay/actor_catalog.c
     dev_overlay/cheats_no_fog.c
-    # Both jump boost and the free camera ask the same "is there a floor under this" question,
-    # so the module that owns it has to be linked beside them. It resolves nothing in a test
-    # process either, and answers UNAVAILABLE, which is the case both callers must survive.
-    dev_overlay/floor_probe.c
     # The entity spawner's offer and the pieces of its placement mode the panel's rows and the
     # spawner reach: none of them resolves anything in a test process, so the mode reads
     # unavailable and the ghost is never bound.
@@ -844,6 +943,10 @@ target_link_libraries(overlay_session_test PRIVATE xinput)
 # worth pinning is that four separate sources agree about what a list looks like.
 add_unit_test(overlay_choice dev_overlay ${OVERLAY_MODEL_SOURCES})
 target_link_libraries(overlay_choice_test PRIVATE xinput)
+# The Festive group: snow's switch and its four numbers with their tracks, by position, id and
+# limits. Split out of overlay_groups, which sat at the size limit.
+add_unit_test(festive_group dev_overlay ${OVERLAY_MODEL_SOURCES})
+target_link_libraries(festive_group_test PRIVATE xinput)
 # What the panel keeps across a close, and the row the keyboard is on: two rules that are pure,
 # driven against the real row list because what is interesting is that the count moves under
 # them.
@@ -1037,6 +1140,27 @@ add_unit_test(view_range_row dev_overlay dev_overlay/view_range_row.c)
 # The field of view row, which is the only one with a slider, so its ends and its rounding are
 # where a handle that cannot reach the maximum would show up.
 add_unit_test(fov_row dev_overlay dev_overlay/fov_row.c dev_overlay/view_range_row.c)
+
+# The four numbers of the Festive group: the typed text, the two formats and the clamps that
+# keep a write inside the range snow_mode.dll reads.
+add_unit_test(snow_tuning_row dev_overlay dev_overlay/snow_tuning_row.c
+    dev_overlay/view_range_row.c)
+
+# The four Santa hat numbers of the Festive group: the clamps that keep a write inside the range
+# santa_hats.dll reads, the fold's whole degrees, and the reset.
+add_unit_test(hats_tuning_row dev_overlay dev_overlay/hats_tuning_row.c
+    dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
+
+# The candy canes' five keys, with the same clamp.
+add_unit_test(candy_canes_row dev_overlay dev_overlay/candy_canes_row.c
+    dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
+
+# The button that turns the Festive group on or off: the rule of a press, a feature without its DLL,
+# and what the button covers.
+add_unit_test(festive_switches dev_overlay dev_overlay/festive_switches.c dev_overlay/sleighs_row.c
+    dev_overlay/overlay_key_name.c dev_overlay/snow_row.c
+    dev_overlay/hats_row.c dev_overlay/snowballs_row.c dev_overlay/candy_canes_row.c
+    dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
 
 # The shape of the multiplayer site and cell tables. What a test can prove here is not where a site
 # is, which only the real executables can answer, but whether the table is capable of being right:

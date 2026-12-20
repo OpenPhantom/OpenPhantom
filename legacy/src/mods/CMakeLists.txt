@@ -214,6 +214,8 @@ add_engine_fix(decal_fix
     decal_fix.c
     dry_at_start.c
     scorch_reach.c
+    print_pool_repair.c
+    print_pool_tally.c
 )
 
 # Two independent bugs behind "the SFX slider resets to full on reload": the value saved came from
@@ -372,6 +374,141 @@ add_engine_fix(camera_handback_fix
     handback_rule.c
 )
 
+# Christmas snow: flakes falling around the camera and a white layer on the floors that face up,
+# behind one switch that is off unless the ini says 1; in a multiplayer session each player turns
+# it on for their own screen. The arithmetic is snow_field.c and has a unit test; the rest is
+# where it meets the engine.
+add_engine_fix(snow_mode
+    dll_main.c
+    snow_mode.c
+    snow_sites.c
+    snow_field.c
+    snow_flakes.c
+    snow_floor.c
+    snow_cutout.c
+    snow_rules.c
+    snow_footprints.c
+    snow_settle.c
+    snow_roof.c
+    snow_cover.c
+    snow_cover_build.c
+    snow_cover_read.c
+    snow_indoor.c
+    snow_indoor_table.c
+)
+
+# A Santa hat on the head of every character, animal and droid that has a node named "head",
+# built in code from that head's own vertices and drawn as each character is drawn. One switch,
+# off unless the ini says 1; in a multiplayer session each player turns it on for their own
+# screen. The arithmetic is hat_shape.c, hat_spine.c, hat_mesh.c and hat_frame.c and has a unit
+# test.
+add_engine_fix(santa_hats
+    dll_main.c
+    santa_hats.c
+    hat_cache.c
+    hat_draw.c
+    hat_shape.c
+    hat_spine.c
+    hat_mesh.c
+    hat_frame.c
+)
+
+# Grenades drawn as snowballs that burst into snow, behind one switch that is off unless the
+# ini says 1; in a multiplayer session each player turns it on for their own screen. Looks only: the
+# throw, the fuse and the damage are the engine's. The arithmetic is ball_shape.c, ball_burst.c,
+# ball_icon.c and ball_sound.c and has a unit test.
+add_engine_fix(snowballs
+    dll_main.c
+    snowballs.c
+    ball_sites.c
+    ball_shape.c
+    ball_models.c
+    ball_draw.c
+    ball_icon.c
+    ball_hud.c
+    ball_impact.c
+    ball_sound.c
+    ball_voice.c
+    ball_burst.c
+    ball_cloud.c
+)
+
+# Lightsaber blades drawn as candy canes, behind one switch that is off unless the ini says 1; in a
+# multiplayer session each player turns it on for their own screen. Looks only. The arithmetic is
+# cane_shape.c and cane_colour.c and has a unit test.
+add_engine_fix(candy_canes
+    dll_main.c
+    candy_canes.c
+    cane_sites.c
+    cane_shape.c
+    cane_colour.c
+    cane_draw.c
+    cane_glow.c
+)
+
+# Pickups drawn as wrapped presents, behind one switch that is off unless the ini says 1; in a
+# multiplayer session each player turns it on for their own screen. Looks only. The arithmetic is
+# present_shape.c and present_wrap.c and has a unit test.
+add_engine_fix(presents
+    dll_main.c
+    presents.c
+    present_wrap.c
+    present_shape.c
+)
+
+# Blaster bolts drawn red and green in turn, behind one switch that is off unless the ini says 1; in
+# a multiplayer session each player turns it on for their own screen. Looks only. The arithmetic is
+# bolt_shape.c and bolt_colour.c and has a unit test.
+add_engine_fix(holiday_bolts
+    dll_main.c
+    holiday_bolts.c
+    bolt_colour.c
+    bolt_shape.c
+)
+
+# Sleigh bells on a lightsaber's swing and on a pickup, behind one switch that is off unless the ini
+# says 1. The game's own sounds stay. The samples are made in common/bell_sound.c, which has a unit
+# test.
+add_engine_fix(jingle_bells
+    dll_main.c
+    jingle_bells.c
+    bell_sites.c
+)
+
+# Snowmen at fixed spots of the levels that have snow, behind one switch that is off unless the ini
+# says 1; in a multiplayer session each player turns it on for their own screen. They are a picture
+# only and stop nobody. snowman_shape.c and snowman_spots.c have a unit test.
+add_engine_fix(snowmen
+    dll_main.c
+    snowmen.c
+    snowman_shape.c
+    snowman_spots.c
+    snowman_light.c
+)
+
+# Vehicles drawn as Santa's sleighs, and a parked sleigh the player can fly, behind two switches
+# that are off unless the ini says 1. The first is a picture only and each player's own in a
+# session; the second flies the player about and is for single player. sleigh_shape.c,
+# sleigh_fleet.c, sleigh_park.c, sleigh_flight.c and sleigh_air.c have a unit test.
+add_engine_fix(santa_sleighs
+    dll_main.c
+    santa_sleighs.c
+    sleigh_vehicles.c
+    sleigh_ride.c
+    sleigh_air.c
+    sleigh_flight.c
+    sleigh_pilot.c
+    sleigh_view.c
+    sleigh_park.c
+    sleigh_bells.c
+    ride_sites.c
+    sleigh_draw.c
+    sleigh_fleet.c
+    sleigh_shape.c
+)
+# The sleigh reads the pad itself (sleigh_pilot.c).
+target_link_libraries(santa_sleighs PRIVATE xinput)
+
 add_engine_fix(dev_overlay
     dll_main.c
     dev_overlay.c
@@ -387,6 +524,10 @@ add_engine_fix(dev_overlay
     overlay_multiplayer.c
     player_help_row.c
     fog_follow_row.c
+    snow_row.c
+    snow_tuning_row.c
+    hats_row.c
+    hats_tuning_row.c
     auto_range_row.c
     fov_row.c
     menu_extras_row.c
@@ -399,6 +540,11 @@ add_engine_fix(dev_overlay
     overlay_fog.c
     overlay_freecam.c
     overlay_dismember.c
+    overlay_festive.c
+    snowballs_row.c
+    candy_canes_row.c
+    festive_switches.c
+    sleighs_row.c
     overlay_menu_extras.c
     overlay_cheats.c
     overlay_row_fill.c
@@ -423,6 +569,7 @@ add_engine_fix(dev_overlay
     overlay_model.c
     overlay_headings.c
     overlay_draw.c
+    overlay_note_row.c
     overlay_sites.c
     overlay_layout.c
     overlay_notice.c
@@ -499,7 +646,6 @@ add_engine_fix(dev_overlay
     far_model.c
     actor_catalog.c
     cheats_no_fog.c
-    floor_probe.c
     # The entity spawner's offer rule and its generated table, and its placement mode: the state,
     # the camera and the pointer's ray, the preview, the marks, and who owns the pointer.
     entity_offer.c

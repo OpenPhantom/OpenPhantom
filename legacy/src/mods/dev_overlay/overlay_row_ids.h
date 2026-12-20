@@ -17,6 +17,7 @@
 
 #include "overlay_controls.h"
 #include "overlay_dismember.h"
+#include "overlay_festive.h"
 #include "overlay_fog.h"
 #include "overlay_framerate.h"
 #include "overlay_levels.h"
@@ -154,8 +155,17 @@ _Static_assert(MODELSWAP_FIRST_ID + OVERLAY_MODELSWAP_ROWS_MAX <= MULTIPLAYER_FI
                "the model swap rows have grown into the Multiplayer group's ids: raise "
                "MULTIPLAYER_FIRST_ID");
 
+/* The Festive group: seasonal rows, the button for all of them first. The next free block after the
+ * multiplayer's, and now the highest. overlay_edit.c tests its ranges from the highest base down,
+ * so this group has an arm of its own there, above the multiplayer's, in both the key capture
+ * (which it never starts) and the typed commit (which its numbers use). */
+#define FESTIVE_FIRST_ID 1376u
+_Static_assert(MULTIPLAYER_FIRST_ID + OVERLAY_MULTIPLAYER_ROW_COUNT <= FESTIVE_FIRST_ID,
+               "the Multiplayer rows have grown into the Festive group's ids: raise "
+               "FESTIVE_FIRST_ID");
+
 /* Every source on the OpenPhantom tab, all of them open, the folds open and a full size list:
- * twelve headings, every row each source can draw, and one note per heading for the sentence a
+ * thirteen headings, every row each source can draw, and one note per heading for the sentence a
  * session writes under the rows it takes. The multiplayer group, which a session takes nothing
  * from, spends its note on the one sentence that says why its two buttons are greyed: there is
  * never more than one, without a session for both and on the host for one of them. This is the
@@ -164,19 +174,19 @@ _Static_assert(MODELSWAP_FIRST_ID + OVERLAY_MODELSWAP_ROWS_MAX <= MULTIPLAYER_FI
  * overlay_model_rebuild() builds; the array still held them, so nothing was lost, but the assert
  * was guarding a smaller number than the real one.
  *
- * Fourteen sources draw here and twelve of them have a heading, because two are drawn inside
+ * Fifteen sources draw here and thirteen of them have a heading, because two are drawn inside
  * another group's body; the headings are what a player counts and the sources are what this
  * arithmetic counts, and it counts one heading and one note for every source to stay on the safe
  * side of both. */
 enum {
-    OPENPHANTOM_TAB_ROWS_MAX = 14u + 14u + OVERLAY_MODELSWAP_ROWS_MAX +
+    OPENPHANTOM_TAB_ROWS_MAX = 15u + 15u + OVERLAY_MODELSWAP_ROWS_MAX +
                                OVERLAY_CHEATS_ROW_COUNT + OVERLAY_LEVELS_ROWS_MAX +
                                OVERLAY_SPAWN_ROWS_MAX + OVERLAY_FREECAM_ROWS_MAX +
                                OVERLAY_DISMEMBER_ROW_COUNT + OVERLAY_MENU_EXTRAS_ROWS_MAX +
                                OVERLAY_UTILITIES_ROW_COUNT + OVERLAY_PICTURE_ROW_COUNT +
                                OVERLAY_FOG_ROW_COUNT + OVERLAY_CONTROLS_ROWS_MAX +
                                OVERLAY_WINDOW_ROWS_MAX + OVERLAY_FRAMERATE_ROW_COUNT +
-                               OVERLAY_MULTIPLAYER_ROW_COUNT
+                               OVERLAY_MULTIPLAYER_ROW_COUNT + OVERLAY_FESTIVE_ROW_COUNT
 };
 
 _Static_assert(OVERLAY_ROWS_MAX >= OPENPHANTOM_TAB_ROWS_MAX,

@@ -81,6 +81,7 @@ static bool name_is(const char *label, const char *expected)
  * Written out rather than counted: a list of names is the only form of this that survives a
  * heading being renamed or a group being drawn somewhere else. */
 static const taken_row_t EXPECTED[] = {
+    /* Nothing under Festive: snow and hats are each player's own picture, in a session too. */
     { "Entity spawner", "Place with the mouse" },
     { "Entity spawner", "    Key: place with the mouse" },
     { "Entity spawner", "    Key: turn to face you" },

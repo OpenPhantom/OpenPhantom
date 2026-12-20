@@ -35,7 +35,8 @@ installation is reproducible years from now, with no dependence on somebody else
 Three tiers. Part of the patch and not unpickable: the graphics wrapper, the two crash repairs, the
 crash reporter and the three audio repairs. Recommended, so a full installation takes them:
 resolution, frame rate, field of view, HUD scaling, decals, view distance, the ground clip repair,
-the conversation animation repair and the camera handback repair. Offered but not ticked: large
+the conversation animation repair, the camera handback repair and the Christmas set, which brings the
+developer overlay with it. Offered but not ticked: large
 textures, input, sound, the movie player, dismemberment, the developer overlay, the diagnostics,
 the multiplayer, a set of finished saved games, and a starting controller layout and display mode.
 The tiers are the `Types:` column of each row in `src/openphantom_patch.iss`, which is the list to
@@ -103,6 +104,15 @@ powershell -ExecutionPolicy Bypass -File sign_installer.ps1 -Certificate <file.c
 Inno then signs the uninstaller before embedding it, and Setup after that, and the script refuses to
 finish unless the result verifies, was signed by that certificate and carries a timestamp. A plain
 `ISCC` build still works and says in its output that it is not signed.
+
+A test build handed out between two releases gets a name behind its number, and its patch files can
+come from a folder of their own, so `dist/patch` stays as the last release had it:
+
+```sh
+ISCC "/DAppLabel=Christmas Beta" "/DPatchSrc=<folder>" openphantom_installer.iss
+```
+
+The DLLs in that folder are built with `-DOPENPHANTOM_LABEL="Christmas Beta"`, so they say the same.
 
 Built with Inno Setup 7.0. Nothing here needs a recent feature any more now that the download
 and archive-extraction flags are gone, but that is the version it is compiled and tested with.

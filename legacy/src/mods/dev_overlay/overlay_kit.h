@@ -39,7 +39,8 @@ typedef enum overlay_kit_type {
     OVERLAY_KIT_TOGGLE = 0,   /* a switch, drawn as OVERLAY_ROW_CHEAT     */
     OVERLAY_KIT_ACTION,       /* runs once                                */
     OVERLAY_KIT_NUMBER,       /* a number, and a track of its own beneath */
-    OVERLAY_KIT_NOTE          /* a line of text, drawn as OVERLAY_ROW_INFO */
+    OVERLAY_KIT_NOTE,         /* a line of text, drawn as OVERLAY_ROW_INFO */
+    OVERLAY_KIT_DIVIDER       /* a line across the panel between two features, needs nothing */
 } overlay_kit_type_t;
 
 typedef struct overlay_kit_entry {
@@ -82,6 +83,7 @@ typedef struct overlay_kit_entry {
      * two together sets the picture to the narrowest the row allows and calls it the default. */
     bool      (*standard)(float *out);
 
+    bool  inset;      /* drawn a step further in: the row belongs to the switch above it */
     bool  full_rate;  /* a drag on this track reaches the file at the full rate the panel allows */
 
     /* Whether the row can be used at all, and why not. A row that can never be missing leaves

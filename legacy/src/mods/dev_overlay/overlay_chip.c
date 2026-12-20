@@ -3,6 +3,7 @@
 
 #include "overlay_choice.h"
 #include "overlay_draw.h"
+#include "overlay_look.h"
 #include "overlay_model.h"
 #include "overlay_reason.h"
 
@@ -75,14 +76,18 @@ float overlay_chip_widest_name(void)
 
     for (i = 0; i < count; ++i) {
         overlay_row_t row;
+        float         w;
 
         if (!overlay_model_row(i, &row)) {
             continue;
         }
         /* A group heading is indented less than a row is, so it needs less room for the same
-         * text; measuring it against a row's indent is the safe direction to be wrong in. */
-        if (overlay_draw_note_width(row.label) > widest) {
-            widest = overlay_draw_note_width(row.label);
+         * text; measuring it against a row's indent is the safe direction to be wrong in. A row
+         * set further in needs the step as well. */
+        w = overlay_draw_note_width(row.label) +
+            (row.inset ? OVERLAY_INSET * overlay_draw_note_height() : 0.0f);
+        if (w > widest) {
+            widest = w;
         }
     }
     return widest;

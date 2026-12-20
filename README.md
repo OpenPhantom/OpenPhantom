@@ -5,11 +5,19 @@
 [![GitHub Stars](https://img.shields.io/github/stars/OpenPhantom/OpenPhantom?style=for-the-badge&label=Stars)](https://github.com/OpenPhantom/OpenPhantom/stargazers)
 [![License](https://img.shields.io/github/license/OpenPhantom/OpenPhantom?style=for-the-badge)](https://github.com/OpenPhantom/OpenPhantom/blob/main/LICENSE)
 
+> **Merry Christmas from OpenPhantom!** We're sorry we've been quiet these past few months. To say thank you for sticking with us, we've released a festive update with snow, Santa hats, snowball grenades, candy cane lightsabers and a sleigh you can fly. It's all off until you turn it on. **[Get the Christmas Beta](https://github.com/OpenPhantom/OpenPhantom/releases/tag/i2.0.1-christmas-beta)**
+>
+> **How to turn it on:** load a level and open the dev menu with **F6**, the default key, or **View** on a controller. On the **OpenPhantom** tab, open **Festive**. Press **Turn everything festive ON** for all of it, or switch on just the parts you like.
+
 OpenPhantom is a PC fix and modding project for Star Wars Episode I: The Phantom Menace (1999). It gets the original PC game running on Windows 10 and Windows 11, and on Linux and Steam Deck through Proton, with a modern installer that works from your original CD, widescreen and ultrawide resolutions, uncapped FPS, a corrected field of view, mouse look, and working music and video. Alongside the fixes, OpenPhantom is building a new open source engine for the game, with tools for modding, editing and extending it.
 
 **[Download the latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest)** · [Installation guide](https://github.com/OpenPhantom/OpenPhantom/wiki/Installation-Guide) · [Multiplayer guide](https://github.com/OpenPhantom/OpenPhantom/wiki/Multiplayer-Guide) · [Discord](https://discord.gg/73UbZN2y7x) · [Website](https://swopenphantom.org/)
 
 The project has two parts. The legacy patches are useful today: they modify the retail executable in memory so the game you already own runs with modern fixes. The new engine is the long-term work: a modern engine of our own that plays the game from your own copy, built for deeper modding and new features.
+
+<img width="1920" height="1080" alt="Star Wars Episode I: The Phantom Menace with snow, Santa hats, a snowman and candy cane lightsabers in the OpenPhantom Christmas Beta" src="https://github.com/user-attachments/assets/2c0d3404-0c75-46a9-95fe-80b8d39979c5" />
+
+*Snow, Santa hats, usable snowballs and candy cane lightsabers in the Christmas Beta.*
 
 <img width="1920" height="400" alt="Star Wars Episode I: The Phantom Menace running at ultrawide resolution with OpenPhantom." src="https://github.com/user-attachments/assets/ad9cd6fb-8bcd-4b25-8d0a-65e221888bfc" />
 

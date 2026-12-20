@@ -279,7 +279,9 @@ through the engine's own filled-shape primitive (`0x00419660`, byte-identical to
 screen tint with), packed ARGB with the alpha carrying the fade. The vertices are our own, through
 `common/screen_fill.c`: the routine's own carry `rhw = 0` and, on a 16-bit depth buffer, `z = 1.0`,
 which an Intel UHD laptop refused to draw, so its player saw the drop-in the curtain exists to
-hide; see that file's header. That is real content on the frame
+hide; see that file's header. The vertices were seen drawn on Intel graphics on 2026-09-15, by
+Chip, on a laptop under Wine forced onto its Intel graphics with the 1.4.4 build, and not on a
+native Windows Intel machine. That is real content on the frame
 the game actually presents, so any capture method shows what the player sees, and a cheat
 panel opened on top of it still draws on top, for the same reason: this file's hook runs as the
 outer wrapper (loading after "dev_overlay" alphabetically), draws its own quad, then calls through

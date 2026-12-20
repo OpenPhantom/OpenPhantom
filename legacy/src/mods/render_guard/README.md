@@ -193,11 +193,10 @@ happens, and `PoolCapacityVertices` is how to answer it.
 * The pool cursor is read fresh on every call, never tracked, because the engine zeroes it
   when it drains the queue and this hook has no reliable way to see that moment.
 * There is no uninstall, a property of the shared detour layer, not of this feature.
-* **The flat quad repair has not been seen working on Intel.** It was built after the reporter had
-  gone. What it does on Intel follows from the same change having brought back the panel fills
-  and the curtain there, through `common/screen_fill.c`, and from the loading bar's black going
-  through the same vertices. The snap correction of 2026-09-14 changes nothing on that side:
-  the vertices are a pixel further out, the fields are the same.
+* **The flat quad repair has been seen on Intel graphics under Wine, not on Windows.** The
+  original report came from a native Windows Intel UHD laptop, and its reporter had gone before
+  the repair was built; no native Windows Intel machine has run it since. What has run it is
+  described under Testing status below.
 
 ## Fallback behaviour
 
@@ -362,6 +361,12 @@ it was wrong by a pixel at the far edges: the letterbox sliver was reported the 
 tester's NVIDIA machine and seen on the Deck, and the snap was rewritten from the bytes. The
 corrected routine was then confirmed the same day on both: the tester's RTX 3050 and Chip's
 Deck, the bars back where `GuardFlatQuads=0` puts them.
+
+**On Intel graphics it was confirmed under Wine.** Chip played the 1.4.4 build on 2026-09-15 on
+a laptop under Wine, forced onto its Intel graphics, with `GuardFlatQuads=1` and
+`common/screen_fill.c` in use: the fades, the letterbox bars, the loading bar's black and the
+developer panel's fills all drew as they do on NVIDIA. A native Windows Intel machine, the kind
+the defect was reported from, has not been tried.
 
 An untriggered session is the expected result, not evidence that the guard works: on a
 correct scene and a working device none of the three paths is taken. What can be confirmed in game

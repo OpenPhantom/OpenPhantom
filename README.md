@@ -17,7 +17,7 @@ The project has two parts. The legacy patches are useful today: they modify the 
 
 <img width="1920" height="1080" alt="Star Wars Episode I: The Phantom Menace with snow, Santa hats, a snowman and candy cane lightsabers in the OpenPhantom Christmas Beta" src="https://github.com/user-attachments/assets/2c0d3404-0c75-46a9-95fe-80b8d39979c5" />
 
-*Snow, Santa hats and candy cane lightsabers in the Christmas Beta.*
+*Snow, Santa hats, usable snowballs and candy cane lightsabers in the Christmas Beta.*
 
 <img width="1920" height="400" alt="Star Wars Episode I: The Phantom Menace running at ultrawide resolution with OpenPhantom." src="https://github.com/user-attachments/assets/ad9cd6fb-8bcd-4b25-8d0a-65e221888bfc" />
 

@@ -56,7 +56,7 @@
 ; what to do with it, so no number decides whether an install is allowed.
 ;
 ; Tagged with an i in front, the prefix the installer has always used. The patch's tag has a v.
-#define AppVer "2.0.1"
+#define AppVer "2.0.2"
 
 ; A name behind the number for a build handed out between two releases, given as
 ; ISCC "/DAppLabel=Beta". A release leaves it out.
@@ -324,7 +324,6 @@ Name: "{commondesktop}\{#ShortcutName}"; Filename: "{app}\WMAIN.EXE"; WorkingDir
 #include "src\openphantom_patch.iss"
 #include "src\dsoal.iss"
 #include "src\complete_saves.iss"
-#include "src\game_defaults.iss"
 
 [CustomMessages]
 english.DiscPageCaption=Find your game disc
@@ -368,7 +367,6 @@ english.CompDsoal=Restores the 3D sound audio option
 english.DsoundTaken=A different dsound.dll is already in the game folder and could not be moved aside:%n%n      %1%n%nNothing was installed. Sound support needs that exact name, and this installer never deletes a file it did not put there.%n%nUsually the game is still running. Close it and start again, or go back and untick sound support.
 english.OldWrapperFailed=An earlier version of this installer put the controller wrapper here, and it could not be moved aside:%n%n      %1%n%nEverything is installed and the game runs. On most machines that old file is never loaded and nothing is wrong.%n%nUsually the game is still running. If your controller behaves oddly, close the game and rename that file yourself.
 english.CompSaves=Saved games, one at the start of each chapter (for the shipped levels; a modded level needs a new game)
-english.CompGameDefaults=Starting settings: a PlayStation-style controller layout and 1920x1080. Overwrites your own bindings if you have any
 english.SavesFailed=Not all of the saved games could be copied into:%n%n      %1%n%nEverything else is installed and the game runs. Your own saved games were not touched.%n%nUsually the folder is write protected or the game is still running.
 english.ReinstallCaption=The game is already installed here
 english.ReinstallDescription=What should happen to it?
@@ -474,7 +472,6 @@ german.CompDsoal=Wiederherstellung der 3D-Klang-Audio-Option
 german.DsoundTaken=Im Spielverzeichnis liegt bereits eine fremde dsound.dll, die nicht beiseitegelegt werden konnte:%n%n      %1%n%nEs wurde nichts installiert. Die Klang-Unterstützung braucht genau diesen Namen, und dieses Installationsprogramm löscht keine Datei, die es nicht selbst angelegt hat.%n%nMeist läuft das Spiel noch. Beenden Sie es und starten Sie erneut, oder gehen Sie zurück und wählen Sie die Klang-Unterstützung ab.
 german.OldWrapperFailed=Eine frühere Fassung dieses Installationsprogramms hat den Controller-Wrapper hier abgelegt, und er konnte nicht beiseitegelegt werden:%n%n      %1%n%nAlles ist installiert und das Spiel läuft. Auf den meisten Rechnern wird diese alte Datei nie geladen und es ist nichts kaputt.%n%nMeist läuft das Spiel noch. Falls sich Ihr Controller seltsam verhält, beenden Sie das Spiel und benennen Sie die Datei selbst um.
 german.CompSaves=Spielstände, je einer zu Beginn jedes Kapitels (für die mitgelieferten Level; ein modifizierter Level braucht ein neues Spiel)
-german.CompGameDefaults=Startwerte: eine Controller-Belegung im PlayStation-Stil und 1920x1080. Überschreibt vorhandene eigene Belegungen
 german.SavesFailed=Es konnten nicht alle Spielstände kopiert werden nach:%n%n      %1%n%nAlles Übrige ist installiert und das Spiel läuft. Ihre eigenen Spielstände wurden nicht angetastet.%n%nMeist ist das Verzeichnis schreibgeschützt oder das Spiel läuft noch.
 german.ReinstallCaption=Das Spiel ist hier bereits installiert
 german.ReinstallDescription=Was soll damit geschehen?
@@ -583,6 +580,11 @@ var
     settings file and converts nothing: the patch sizes the menus from that resolution as it runs. }
   StartSizePage: TInputOptionWizardPage;
   StartSizeEdit: TNewEdit;
+  StartSizeFolder: String;   { the folder the page was last preselected for }
+
+  { True when this run found an engine_fixes.ini in the folder. Without it an engine_fixes.ini.previous
+    lying there is from some earlier run, and its settings are not the ones last played with. }
+  FoundPatchSettings: Boolean;
 
   { Both are written into engine_fixes.ini after it has been installed, because the row that installs
     it replaces the file. }
@@ -871,9 +873,11 @@ begin
   { Assigned after the text above, so filling in the default does not tick the option. }
   FpsEdit.OnChange := @FpsEditChanged;
 
-  { The player's own screen is preselected, because it is what almost everybody wants and there is
-    no reason to make somebody read their own resolution off a label. The fixed sizes below it are
-    for setting up on one machine and playing on another. }
+  { The player's own screen is preselected for a new installation, because it is what almost
+    everybody wants and there is no reason to make somebody read their own resolution off a label.
+    The fixed sizes below it are for setting up on one machine and playing on another. A folder
+    that already has a resolution of the player's starts on the last row instead, see
+    PreselectStartSize. }
   StartSizePage := CreateInputOptionPage(
     FpsPage.ID,
     ExpandConstant('{cm:StartSizePageCaption}'),
@@ -1027,10 +1031,36 @@ begin
   AddIfPresent(Base, 'ddraw.ini',       Result);
 end;
 
+{ Starts the resolution page on "Leave the setting as it is" when the game in this folder already has
+  a resolution of the player's, so a reinstall that is clicked through keeps it. 640x480 is the
+  engine's own start and counts as none.
+
+  Once per folder, so an answer given on the page is still there when somebody comes back to it. }
+procedure PreselectStartSize;
+var
+  Ini: String;
+begin
+  if CompareText(StartSizeFolder, ExpandConstant('{app}')) = 0 then
+    Exit;
+  StartSizeFolder := ExpandConstant('{app}');
+
+  Ini := StartSizeFolder + '\obi.ini';
+  if (GetIniInt('options', 'screen_width', 0, 0, 65535, Ini) > 640) and
+     (GetIniInt('options', 'screen_height', 0, 0, 65535, Ini) > 480) then
+    StartSizePage.SelectedValueIndex := 5
+  else
+    StartSizePage.SelectedValueIndex := 0;
+end;
+
 procedure CurPageChanged(CurPageID: Integer);
 var
   Found: String;
 begin
+  if CurPageID = StartSizePage.ID then begin
+    PreselectStartSize;
+    Exit;
+  end;
+
   if CurPageID = ReinstallPage.ID then begin
     { The folder is only known once the directory page has been passed, so the explanation naming
       it is filled in here rather than when the page was built. }
@@ -1755,6 +1785,73 @@ begin
     MsgBox(UserMessage('SavesFailed', ExpandConstant('{app}\Save')), mbError, MB_OK);
 end;
 
+{ The control settings of the patch that an update keeps, as section/key. The new engine_fixes.ini
+  replaces the old one, so without this a player's free look, mouse speed and menu key went back to
+  the standard with every update.
+
+  Controls only, and only settings a player makes: the switches of the dev menu's Controls group, the
+  keys and pad buttons picked there, and what the pad's two sections offer for tuning by hand. Every
+  one of these has had the same standard value in each release since 0.2.1, so an old file cannot
+  bring back a standard that was changed for a reason. The picture, the frame rate and the fog do
+  change that way between releases and start from the new file. Check a new entry here against the
+  older releases before it goes in. }
+const
+  KeptControlSettings =
+    'enhanced_input/MouseLook;enhanced_input/MouseDegreesPerCount;' +
+    'enhanced_input/Strafe;enhanced_input/StrafeInvert;enhanced_input/FreeLook;' +
+    'enhanced_input/CameraFollow;enhanced_input/AirControl;' +
+    'enhanced_input/PadStick;enhanced_input/PadControllerIndex;enhanced_input/PadDeadzone;' +
+    'enhanced_input/PadRunThreshold;enhanced_input/PadEngineRightStick;' +
+    'controller_input/Enabled;controller_input/LookEnabled;controller_input/LookVertical;' +
+    'controller_input/PauseEnabled;controller_input/RollEnabled;' +
+    'controller_input/ControllerIndex;controller_input/Deadzone;' +
+    'controller_input/LookSensitivity;controller_input/TriggerThreshold;' +
+    'dev_overlay/OpenKey;dev_overlay/SpawnPlaceKey;dev_overlay/SpawnFaceKey;' +
+    'dev_overlay/PadEnabled;dev_overlay/PadOpenButtons;dev_overlay/PadDeadzone;' +
+    'dev_overlay/PadPointerSpeed;dev_overlay/PadLookSpeed;' +
+    'multiplayer/ChatKey;multiplayer/ScoreboardKey;';
+
+{ Writes those settings from the player's last file into the new one, as the text they were. A key the
+  old file does not have is left as the new one ships it, and so is one whose value is the same. }
+procedure KeepControlSettings;
+var
+  Old, Ini, Rest, Entry, Section, Key, Value, Failed: String;
+  Split, Kept: Integer;
+begin
+  Ini := ExpandConstant('{app}\engine_fixes.ini');
+  Old := ExpandConstant('{app}\engine_fixes.ini.previous');
+  if (not FoundPatchSettings) or (not FileExists(Old)) or (not FileExists(Ini)) then
+    Exit;
+
+  Failed := '';
+  Kept := 0;
+  Rest := KeptControlSettings;
+  while Rest <> '' do begin
+    Split := Pos(';', Rest);
+    Entry := Copy(Rest, 1, Split - 1);
+    Rest := Copy(Rest, Split + 1, Length(Rest));
+
+    Split := Pos('/', Entry);
+    Section := Copy(Entry, 1, Split - 1);
+    Key := Copy(Entry, Split + 1, Length(Entry));
+
+    Value := Trim(GetIniString(Section, Key, '', Old));
+    if (Value <> '') and (Value <> Trim(GetIniString(Section, Key, '', Ini))) then begin
+      if SetIniString(Section, Key, Value, Ini) then begin
+        Kept := Kept + 1;
+        Log('controls: kept [' + Section + '] ' + Key + '=' + Value);
+      end
+      else
+        AddName('[' + Section + '] ' + Key, Failed);
+    end;
+  end;
+  Log('controls: ' + IntToStr(Kept) + ' setting(s) of the player''s carried into the new '
+      + 'engine_fixes.ini');
+
+  if Failed <> '' then
+    MsgBox(UserMessage('SettingsFailed', Failed), mbError, MB_OK);
+end;
+
 { The answers that are keys rather than files. After the install, because the row that installs
   engine_fixes.ini replaces it and anything written earlier would go with it.
 
@@ -1791,129 +1888,40 @@ begin
     MsgBox(UserMessage('SettingsFailed', Failed), mbError, MB_OK);
 end;
 
+{ The player's own settings file copied beside itself before the steps below write into it. They write
+  the sound provider, the resolution picked on its page and, under Wine, D-pad up. The key and pad
+  bindings belong to the player and no step here touches them on Windows. }
+procedure BackUpGameSettings;
+var
+  Backed: Integer;
+  Ok: Boolean;
+begin
+  Backed := 0;
+  Ok := True;
+  CopyOptionalFile(ExpandConstant('{app}\obi.ini'), ExpandConstant('{app}\obi.ini.previous'),
+                   Backed, Ok);
+end;
+
 { Without this line the audio wrapper installs and is never asked for anything. The game reaches EAX
   through a Miles provider plugin, and this key names the plugin word for word; a stock installation
   names the 2D one, which has no 3D and no EAX. The name was read out of MSSEAX.M3D beside the game.
 
   obi.ini is the player's file, holding their key bindings, resolution and gamma, so one key is
-  written and the file is copied beside itself first.
+  written and the rest stays as it is.
 
   Written even when the file does not exist yet. On a fresh installation the game writes it on first
   run, and waiting for that would leave the component inert. }
 procedure ApplySoundProvider;
 var
   Ini: String;
-  Backed: Integer;
-  Ok: Boolean;
 begin
   if not WizardIsComponentSelected('patch\dsoal') then
     Exit;
 
   Ini := ExpandConstant('{app}\obi.ini');
-  Backed := 0;
-  Ok := True;
-  CopyOptionalFile(Ini, ExpandConstant('{app}\obi.ini.previous'), Backed, Ok);
-
   if not SetIniString('options', 'Sound 3D Driver',
                       'Microsoft DirectSound3D with Creative Labs EAX(TM)', Ini) then
     MsgBox(UserMessage('SettingsFailed', '[options] Sound 3D Driver' + #13#10), mbError, MB_OK);
-end;
-
-{ A controller layout and a display mode, written into the player's own obi.ini one key at a time.
-
-  Sixty writes rather than a file copy, for the reason the sound provider above gives: obi.ini holds
-  the player's gamma, their sound choice and anything else they have set, so it is merged and never
-  replaced. The previous file is copied beside itself first, the same as there.
-
-  The bindings are the PlayStation release's arrangement, read off a working installation rather
-  than derived: the engine stores each one as a packed integer whose meaning is not documented
-  anywhere in this project, so they are carried as the numbers they are. JOYENABLE is among them
-  because a layout with the pad switched off is the state this component exists to save people from.
-
-  1920x1080 replaces the engine's own 640x480, the value a fresh obi.ini carries. It is a
-  starting value and not a limit: enhanced_resolution offers the full mode list, and the video
-  options screen still writes whatever the player picks.
-
-  Values are written even where the key already exists, which is the whole point when somebody ticks
-  this, and is why the caption says so in both languages. }
-{ One semicolon-separated string rather than an array, because Inno's Pascal Script has no typed
-  constants and cannot initialise an array where it is declared. Broken on key boundaries so a line
-  never splits a binding in half. }
-const
-  GameDefaultBindings =
-    'X0JOY=258;X1JOY=513;Y0JOY=772;Y1JOY=1027;' +
-    'Z0JOY=261;Z1JOY=518;R0JOY=775;R1JOY=2560;' +
-    'R2JOY=1032;U0JOY=5129;U1JOY=5130;P0JOY=781;' +
-    'P1JOY=1038;P2JOY=4623;K0JOY=1553;K1JOY=2322;' +
-    'K2JOY=1299;K3JOY=1812;K4JOY=2069;K8JOY=2072;' +
-    'K9JOY=3097;K10JOY=1306;K11JOY=1307;K12JOY=3100;' +
-    'K13JOY=3357;K14JOY=3614;K15JOY=3871;K16JOY=4128;' +
-    'K17JOY=4385;K18JOY=1314;K19JOY=1315;K20JOY=1316;' +
-    'K21JOY=293;K22JOY=2048;K23JOY=550;K24JOY=2048;' +
-    'K25JOY=807;K26JOY=2560;K27JOY=1064;K28JOY=2560;' +
-    'K29JOY=297;K30JOY=1280;K31JOY=554;K32JOY=1280;' +
-    'K33JOY=811;K34JOY=1280;K35JOY=1068;K36JOY=1280;' +
-    'K37JOY=2605;K38JOY=2606;K39JOY=2607;K40JOY=2608;' +
-    'K41JOY=65535;K42JOY=65535;JOYENABLE=1;R3JOY=2560;' +
-    'P3JOY=4880;K5JOY=2582;K6JOY=2071;K7JOY=256';
-
-procedure ApplyGameDefaults;
-var
-  Ini, Rest, Entry, Failed: String;
-  Backed, Split, Written: Integer;
-  Ok: Boolean;
-begin
-  if not WizardIsComponentSelected('game_defaults') then
-    Exit;
-
-  Ini := ExpandConstant('{app}\obi.ini');
-  Backed := 0;
-  Ok := True;
-  CopyOptionalFile(Ini, ExpandConstant('{app}\obi.ini.previous'), Backed, Ok);
-
-  Failed := '';
-  Written := 0;
-  Rest := GameDefaultBindings + ';';
-  while Rest <> '' do begin
-    Split := Pos(';', Rest);
-    if Split = 0 then begin
-      Entry := Rest;
-      Rest := '';
-    end else begin
-      Entry := Copy(Rest, 1, Split - 1);
-      Rest := Copy(Rest, Split + 1, Length(Rest) - Split);
-    end;
-
-    Split := Pos('=', Entry);
-    { Every entry is written as KEY=VALUE above, so a missing separator is an edit to that table
-      rather than anything the machine can produce. Skipped rather than guessed at. }
-    if Split > 1 then begin
-      if SetIniString('options', Copy(Entry, 1, Split - 1),
-                      Copy(Entry, Split + 1, Length(Entry) - Split), Ini) then
-        Written := Written + 1
-      else
-        Failed := Failed + '[options] ' + Copy(Entry, 1, Split - 1) + #13#10;
-    end;
-  end;
-
-  { The game's own default, and it is meant to be overwritten. ApplyStartSize runs after this and
-    writes whatever the player chose on the starting resolution page. This used to be 1920x1080,
-    which was a guess made when the menus could only be enlarged by converting artwork for one
-    fixed size beforehand; the patch now sizes them from whatever resolution it finds, so there is
-    nothing left for a guess here to serve. }
-  if not SetIniString('options', 'screen_width', '640', Ini) then
-    Failed := Failed + '[options] screen_width' + #13#10;
-  if not SetIniString('options', 'screen_height', '480', Ini) then
-    Failed := Failed + '[options] screen_height' + #13#10;
-
-  { A count rather than a decoration. Every write above reports its own failure, but a table that
-    parsed into nothing would report nothing at all and leave this component looking as though it
-    had worked, which is the one way this can fail silently. }
-  if (Written = 0) and (Failed = '') then
-    Failed := 'the controller layout table parsed into no entries' + #13#10;
-
-  if Failed <> '' then
-    MsgBox(UserMessage('SettingsFailed', Failed), mbError, MB_OK);
 end;
 
 { D-pad up is held down for ever under Wine, and this unbinds it.
@@ -1929,27 +1937,45 @@ end;
   It belongs to the same 0x14xx family as the shipped U0JOY=5129 and U1JOY=5130, which are the U
   axis left unbound for the same reason.
 
-  NOT gated on the game_defaults component. That component is a preference, it is off unless asked
-  for, and it writes a whole controller layout; this is a defect that makes the game unplayable with
-  a pad attached, so gating it behind an optional component would leave most people broken. It does
-  run after ApplyGameDefaults, because that component's own table sets P0JOY=781 and the last write
-  is the one that counts.
+  Written where the file has no binding for it yet and where it still has the one the game ships
+  with, 781. Anything else was chosen on the controls screen and stays.
+
+  The game fills the whole D-pad from its built in layout only while P0JOY is missing, and reads the
+  file alone once it is there. So a file without the other three directions gets them in the same
+  step, with the built in layout's own numbers, or they would be gone.
+
+  The dev menu's "PS1 controller layout" keeps the same rule for the layout it writes.
 
   Windows never reaches this, so a Windows installation is untouched. }
 procedure ApplyWinePovFix;
 var
-  Ini: String;
+  Ini, Bound: String;
 begin
   if not RunningUnderWine then
     Exit;
 
   Ini := ExpandConstant('{app}\obi.ini');
+  Bound := Trim(GetIniString('options', 'P0JOY', '', Ini));
+  if (Bound <> '') and (Bound <> '781') then begin
+    Log('wine: P0JOY (D-pad up) is ' + Bound + ', set by the player or by an earlier run, and stays');
+    Exit;
+  end;
+
   if SetIniString('options', 'P0JOY', '5133', Ini) then
     Log('wine: P0JOY (D-pad up) set to 5133, the game''s own "none", because Wine reports the '
         + 'POV hat as permanently pushed up')
   else
     Log('wine: P0JOY could not be written to ' + Ini + '. D-pad up will read as held down; set it '
         + 'to none on the controls screen to fix it by hand.');
+
+  if Bound = '' then begin
+    if GetIniString('options', 'P1JOY', '', Ini) = '' then
+      SetIniString('options', 'P1JOY', '1038', Ini);
+    if GetIniString('options', 'P2JOY', '', Ini) = '' then
+      SetIniString('options', 'P2JOY', '271', Ini);
+    if GetIniString('options', 'P3JOY', '', Ini) = '' then
+      SetIniString('options', 'P3JOY', '528', Ini);
+  end;
 end;
 
 { The resolution the game starts at, which is one pair of numbers in its own settings file.
@@ -2015,15 +2041,14 @@ begin
   if not RestoreCarryOver then
     MsgBox(UserMessage('RestoreFailed', CarryOverDir), mbError, MB_OK);
 
+  KeepControlSettings;
   ApplyChosenSettings;
+
+  BackUpGameSettings;
   ApplySoundProvider;
-  ApplyGameDefaults;
-
-  { After ApplyGameDefaults, which writes the game's own 640x480 into a settings file it may have
-    just created. This is the one that puts the player's answer there. }
   ApplyStartSize;
-
   ApplyWinePovFix;
+
   InstallCompleteSaves;
   ConvertMovies;
   RetireConvertedMenuArt;
@@ -2103,6 +2128,12 @@ var
 begin
   Result := '';
   NeedsRestart := False;
+
+  { For a run that never showed the resolution page. The settings are still in the folder here. }
+  PreselectStartSize;
+
+  if FileExists(ExpandConstant('{app}\engine_fixes.ini')) then
+    FoundPatchSettings := True;
 
   { First, because a clean reinstall removes the folder the steps below would inspect. The rescue is
     checked before the delete, which is the only point where checking it is still worth anything. }

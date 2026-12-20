@@ -38,7 +38,7 @@ resolution, frame rate, field of view, HUD scaling, decals, view distance, the g
 the conversation animation repair, the camera handback repair and the Christmas set, which brings the
 developer overlay with it. Offered but not ticked: large
 textures, input, sound, the movie player, dismemberment, the developer overlay, the diagnostics,
-the multiplayer, a set of finished saved games, and a starting controller layout and display mode.
+the multiplayer, and a set of finished saved games.
 The tiers are the `Types:` column of each row in `src/openphantom_patch.iss`, which is the list to
 trust over this paragraph.
 
@@ -48,8 +48,23 @@ its own source. This directory does not repeat those.
 The wizard asks three questions of its own and writes the answers into the settings files: how the
 cutscenes are scaled (`[fmv_player] Scaling`), the frame rate cap (`[framerate_fix] TargetFps`,
 `MatchDisplayRefresh` and `RefreshDivisor`, where the default answer is the screen's own rate with
-the fraction left automatic), and the starting resolution, one key in the game's own `obi.ini`,
-whenever the resolution patch is installed.
+the fraction left automatic), and the starting resolution, one pair of keys in the game's own
+`obi.ini`, whenever the resolution patch is installed. A folder whose game already has a resolution
+of the player's starts that page on "Leave the setting as it is", so a reinstall keeps it.
+
+**The player's controls are theirs.** The installer never writes a key or pad binding on Windows. Up
+to `2.0.1` a component ticked in a full installation wrote a PlayStation controller layout into
+`obi.ini`, and every update put it over the bindings a player had made. The layout is a row of the
+dev menu now, `PS1 controller layout` under Controls, off until somebody turns it on. Under Wine one
+binding is still written, D-pad up set to none, where the file has none or the game's own, because
+Wine reports the D-pad as held up.
+
+The patch's own control settings are kept as well. `engine_fixes.ini` is replaced on every update,
+because its sections and standard values change between releases, and afterwards the settings named
+in `KeptControlSettings` are written from the old file into the new one: free look, strafe, the
+camera follow, the air steer, the mouse speed, the pad's tuning, and the keys for the dev menu, the
+spawner and the chat. The picture, frame rate and fog settings start from the new file, and the old
+one is beside it as `engine_fixes.ini.previous`.
 
 ## Version numbers
 
@@ -137,7 +152,6 @@ src/
   openphantom_patch.iss    the patch and the libVLC runtime
   dsoal.iss                the audio wrapper
   complete_saves.iss       the optional saved games
-  game_defaults.iss        the optional starting settings written into obi.ini
   is3_extract/             the extractor, a small C project of its own
 output/                    the built installer, ignored
 ```
@@ -176,13 +190,6 @@ the subtitles resolving all twelve of their sites, the music heartbeat never sta
 opening. Earlier builds of this same script were also installed with the network disconnected, on
 a different target folder, and completed without pausing for anything; that is the claim the
 offline form exists to support and nothing in the script has since touched a network.
-
-**The starting settings component**, installed onto a fresh installation: every binding byte for
-byte the layout it was taken from, `JOYENABLE` on, and the game starting at the chosen size rather
-than the engine's own 640x480. The backup beside it, `obi.ini.previous`, held the two lines the
-sound provider had just written; that is preserving a player's file when there is not yet a
-player's file to preserve. The resolution is a starting value and not a limit; the
-player changed it in the game's own video options afterwards and the new mode stuck.
 
 **The bundled saved games never overwrite a slot the player already has.** They used to: the copy
 went through the same helper the carry-over restore uses, which overwrites because that is what

@@ -11,7 +11,7 @@
 ;
 ; To refresh: take the files out of OpenPhantom-patch-X.Y.Z.zip into dist\patch, keeping the folder
 ; layout, since every row below names a path inside it.
-#define PatchVersion       "1.0.1"
+#define PatchVersion       "1.0.2"
 ;
 ; ISCC /DPatchSrc=... takes the same layout from another folder, for a test build that leaves
 ; dist\patch as the last release had it.
@@ -139,7 +139,8 @@ Source: "{#PatchSrc}\dinput.dll"; DestDir: "{app}"; \
 ; Replaced on every installation. This is not a preference file: it names one section per DLL, and
 ; DLLs are added, renamed and removed between releases, so a file kept from an older one carries dead
 ; sections and lacks the new keys, which looks configured and behaves like defaults. The previous file
-; is copied to engine_fixes.ini.previous first, on both installation paths.
+; is copied to engine_fixes.ini.previous first, on both installation paths, and the player's control
+; settings are written from it into the new file afterwards; see KeepControlSettings.
 Source: "{#PatchSrc}\engine_fixes.ini"; DestDir: "{app}"; \
     Components: patch; Flags: ignoreversion
 

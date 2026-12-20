@@ -393,7 +393,7 @@ static void test_controls_group(void)
     ut_check(overlay_model_row_count() ==
                  OPEN_ABOVE_ROWS + OVERLAY_LEVELS_ENTRY_FIRST +
                  OVERLAY_PICTURE_ROW_COUNT + OVERLAY_FOG_ROW_COUNT + OVERLAY_CONTROLS_FIXED_ROWS,
-             "open, its eight rows sit between the picture and the multiplayer group\'s heading");
+             "open, its ten rows sit between the picture and the multiplayer group\'s heading");
 
     ut_check(overlay_model_row(CTRL_ROW(0), &row) && row.kind == OVERLAY_ROW_CHEAT &&
                  strcmp(row.label, "Enhanced controller mode (the four below)") == 0,
@@ -425,38 +425,50 @@ static void test_controls_group(void)
              "and is unavailable with strafe off too, because the angle it steers by is built "
              "from the sideways input and there would be nothing to aim with");
 
-    ut_check(overlay_model_row(CTRL_ROW(5), &row) && row.kind == OVERLAY_ROW_VALUE &&
+    ut_check(overlay_model_row(CTRL_ROW(5), &row) && row.kind == OVERLAY_ROW_CHEAT &&
+                 strcmp(row.label, "PS1 controller layout") == 0,
+             "then the pad\'s button layout, under the four rows the one-click switch sets, since "
+             "it is not one of them");
+    ut_check(!row.on && row.available,
+             "off with no obi.ini beside the program, and available, since it writes a file");
+    ut_check(overlay_model_row(CTRL_ROW(6), &row) && row.kind == OVERLAY_ROW_INFO &&
+                 (strcmp(row.label, "  Takes effect after a restart") == 0 ||
+                  strcmp(row.label, "  Takes effect straight away") == 0),
+             "with a line under it saying when a change takes effect");
+    ut_check(!overlay_model_activate(CTRL_ROW(6)), "and the line does nothing when clicked");
+
+    ut_check(overlay_model_row(CTRL_ROW(7), &row) && row.kind == OVERLAY_ROW_VALUE &&
                  strcmp(row.label, "Mouse speed") == 0,
              "then the mouse speed, which is here because the game\'s own controls screen no "
              "longer offers it and mouse look still ships on, and which carries that screen\'s "
              "name too");
-    ut_check(overlay_model_row(CTRL_ROW(6), &row) && row.kind == OVERLAY_ROW_SLIDER &&
+    ut_check(overlay_model_row(CTRL_ROW(8), &row) && row.kind == OVERLAY_ROW_SLIDER &&
                  row.available,
              "with a track of its own beneath it, and unlike the field of view it is always "
              "available: both of its ends are fixed, so nothing has to be published first");
 
-    ut_check(overlay_model_row(CTRL_ROW(7), &row) && row.kind == OVERLAY_ROW_INFO &&
+    ut_check(overlay_model_row(CTRL_ROW(9), &row) && row.kind == OVERLAY_ROW_INFO &&
                  strcmp(row.label, "+ What these do") == 0,
              "then a fold that says what each row does, closed by default and marked with a "
              "plus the same way the free camera\'s is");
-    ut_check(overlay_model_row(CTRL_ROW(8), &row) && row.kind == OVERLAY_ROW_GROUP &&
+    ut_check(overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_GROUP &&
                  strcmp(row.label, "Multiplayer") == 0,
              "and the multiplayer group\'s heading comes straight after, so the group took "
              "nothing from below it");
 
-    ut_check(overlay_model_activate(CTRL_ROW(7)), "clicking the fold\'s summary is accepted");
+    ut_check(overlay_model_activate(CTRL_ROW(9)), "clicking the fold\'s summary is accepted");
     overlay_model_rebuild();
-    ut_check(overlay_model_row(CTRL_ROW(8), &row) && row.kind == OVERLAY_ROW_INFO &&
+    ut_check(overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_INFO &&
                  strcmp(row.label, "    Controller mode: the best modern feel") == 0,
              "the first line sits immediately below the summary and names the first row");
-    ut_check(!overlay_model_activate(CTRL_ROW(8)),
+    ut_check(!overlay_model_activate(CTRL_ROW(10)),
              "but a line itself does nothing when clicked; only the summary is interactive");
-    ut_check(overlay_model_row(CTRL_ROW(8u + OVERLAY_CONTROLS_LINE_COUNT), &row) &&
+    ut_check(overlay_model_row(CTRL_ROW(10u + OVERLAY_CONTROLS_LINE_COUNT), &row) &&
                  row.kind == OVERLAY_ROW_GROUP && strcmp(row.label, "Multiplayer") == 0,
              "and the multiplayer group\'s heading is pushed down the screen by the lines");
-    ut_check(overlay_model_activate(CTRL_ROW(7)), "the same summary row closes it back up");
+    ut_check(overlay_model_activate(CTRL_ROW(9)), "the same summary row closes it back up");
     overlay_model_rebuild();
-    ut_check(overlay_model_row(CTRL_ROW(8), &row) && row.kind == OVERLAY_ROW_GROUP,
+    ut_check(overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_GROUP,
              "and the lines are gone again");
 }
 
@@ -794,7 +806,7 @@ static void test_where_a_default_comes_from(void)
                  limits.standard == FOG_BAND_DEFAULT,
              "the fog thickness goes back to FOG_BAND_DEFAULT, which is the band the game ships "
              "with and happens to be the top of the track as well");
-    ut_check(overlay_model_slider_limits(CTRL_ROW(6), &limits) && limits.has_standard &&
+    ut_check(overlay_model_slider_limits(CTRL_ROW(8), &limits) && limits.has_standard &&
                  limits.standard == SENSITIVITY_DEFAULT,
              "the mouse speed goes back to what the game's own controls screen used to set");
     ut_check(limits.standard > limits.minimum && limits.standard < limits.maximum,

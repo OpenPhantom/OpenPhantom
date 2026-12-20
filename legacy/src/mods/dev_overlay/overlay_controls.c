@@ -8,6 +8,7 @@
 #include "overlay_number.h"
 #include "overlay_reason.h"
 #include "overlay_row_fill.h"
+#include "pad_layout_row.h"
 #include "sensitivity_row.h"
 #include "strafe_row.h"
 
@@ -28,6 +29,9 @@ static const char *const CONTROLS_LINES[OVERLAY_CONTROLS_LINE_COUNT] = {
     "  heading like the original's follow",
     "Steer a jump: change direction in",
     "  the air, as the game did before",
+    "PS1 controller layout: the pad's buttons",
+    "  as on the PlayStation; off gives your",
+    "  own buttons back",
     "Mouse speed: how far a mouse move turns"
 };
 
@@ -44,15 +48,18 @@ static const overlay_number_t SENSITIVITY_NUMBERS = {
 
 /* The slots, in drawn order. The one-click switch first, so a reader meets it before the four
  * rows whose names give no hint that a pad wants all of them; then the two the scheme is built
- * on, then the two built on them, each directly under what it depends on; then the mouse speed,
- * the one number here, with its slider on its own line so the handle never covers it; then the
- * fold, last, so its lines are the tail of the group. */
+ * on, then the two built on them, each directly under what it depends on; then the pad's button
+ * layout, under the four the one-click switch sets because it is not one of them; then the mouse
+ * speed, the one number here, with its slider on its own line so the handle never covers it; then
+ * the fold, last, so its lines are the tail of the group. */
 typedef enum controls_slot {
     CONTROLS_CONTROLLER_MODE = 0,
     CONTROLS_FREE_LOOK,
     CONTROLS_STRAFE,
     CONTROLS_CAMERA_FOLLOW,
     CONTROLS_AIR_CONTROL,
+    CONTROLS_PAD_LAYOUT,
+    CONTROLS_PAD_LAYOUT_NOTE,
     CONTROLS_SENSITIVITY,
     CONTROLS_SENSITIVITY_TRACK,
     CONTROLS_SUMMARY
@@ -125,6 +132,20 @@ void overlay_controls_row(uint32_t slot, const char *editing_text, overlay_row_t
         }
         return;
 
+    case CONTROLS_PAD_LAYOUT:
+        overlay_row_label(out->label, "PS1 controller layout");
+        out->on = pad_layout_row_get();
+        return;
+
+    case CONTROLS_PAD_LAYOUT_NOTE:
+        /* Always drawn, so a slot stays its id; only the words change. A player who switched it
+         * on and saw nothing change is told why, and one whose game takes it at once is told so. */
+        out->kind = OVERLAY_ROW_INFO;
+        overlay_row_label(out->label, pad_layout_row_waits_for_restart()
+                                          ? "  Takes effect after a restart"
+                                          : "  Takes effect straight away");
+        return;
+
     case CONTROLS_SENSITIVITY:
         out->kind = OVERLAY_ROW_VALUE;
         overlay_row_label(out->label, "Mouse speed");
@@ -190,6 +211,8 @@ bool overlay_controls_toggle(uint32_t slot)
             return false;      /* nothing to steer by without strafe; the row already says so */
         }
         return air_control_row_set(!air_control_row_get());
+    case CONTROLS_PAD_LAYOUT:
+        return pad_layout_row_set(!pad_layout_row_get());
     case CONTROLS_SUMMARY:
         fold_open = !fold_open;
         return true;

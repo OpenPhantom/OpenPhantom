@@ -1894,8 +1894,8 @@ cap. The log lines to look for:
 
 ## The Controls group
 
-Five switches and the mouse speed, all of them `[enhanced_input]` keys, drawn under Enhanced
-resolution. They were Utilities rows until a player asked for one switch that turned the pad's
+Six switches and the mouse speed, drawn under Enhanced resolution. All but the controller layout
+are `[enhanced_input]` keys. They were Utilities rows until a player asked for one switch that turned the pad's
 scheme on, and a switch that sets four rows wants the four rows under it, under a heading that
 says what they are together.
 
@@ -1950,6 +1950,31 @@ So this row is not an addition to the game, it is what gives back what our own s
 it is offered wherever that scheme is on. With free look on and the sideways walk off it still
 steers, with fewer directions, because a lone forward key is a turn toward the camera. With both
 off it is greyed out, because the engine is already doing the job.
+
+`PS1 controller layout` (`pad_layout_row.c`, `pad_layout_file.c`, `pad_layout_live.c`) gives a pad
+the buttons the PlayStation release has. It is off until somebody turns it on, and it took the
+place of an installer component that wrote the same layout over the player's own bindings on every
+update. It is the one row here whose settings are the game's own: the pad's bindings are numbers
+under `[options]` in `obi.ini`, and this row writes those.
+
+Turning it on copies every pad binding in the file into a section of its own there,
+`[openphantom_own_pad_layout]`, and then writes the layout. Turning it off puts that copy back and
+removes the section. With no copy, as in a folder where the old installer wrote the layout, the pad
+keys are removed and the game falls back to the layout built into it. The row reads ON while the
+file holds that layout exactly, so a button changed on the game's controls screen turns it to OFF,
+and the next press keeps the changed set aside in its turn. Keyboard bindings are never touched.
+
+A press takes effect at once. The game reads its bindings only as it starts, so the row calls the
+game's own routine that loads the pad's table, at `0x004698D3`, and then its switch between the
+binding sets, at `0x004658C1`, with the set already in force, so the same set is installed again
+from the new table. Both are found by pattern. In a build where they are not, the file is written
+and the log says the layout is in force on the next start.
+
+A line under the row says which of the two a player has: `Takes effect straight away`, or
+`Takes effect after a restart` when the routines were not found or the last change could not be
+put in force. It is always drawn, so the rows below keep their ids.
+
+Under Wine the layout is written with D-pad up unbound, because Wine reports it as held down.
 
 ## The Window group
 

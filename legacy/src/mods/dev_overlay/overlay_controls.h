@@ -6,9 +6,10 @@
  * Together under one heading, with the one-click switch at the top, they read as the scheme they
  * are.
  *
- * Every row writes the [enhanced_input] section of the settings file and none calls the DLL that
- * reads it, so the group works with enhanced_input.dll deleted and a choice takes effect on that
- * DLL's next once-a-second read. The rows themselves live in their own files, one setting each;
+ * Every row but one writes the [enhanced_input] section of the settings file and none calls the DLL
+ * that reads it, so the group works with enhanced_input.dll deleted and a choice takes effect on
+ * that DLL's next once-a-second read. The controller layout is the one: the pad's buttons belong
+ * to the game, so that row writes the game's own obi.ini and has the game read it again. The rows themselves live in their own files, one setting each;
  * this file is only the order they are drawn in and the ways one is acted on.
  */
 #ifndef DEV_OVERLAY_OVERLAY_CONTROLS_H
@@ -20,18 +21,19 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* The one-click switch, free look, strafe, the two built on free look, the mouse speed with its
- * slider, and a fold that says what each of them does, in the slot after the slider so that its
+/* The one-click switch, free look, strafe, the two built on free look, the PlayStation controller
+ * layout with a line under it saying when it takes effect, the mouse speed with its slider, and a
+ * fold that says what each of them does, in the slot after the slider so that its
  * lines are the last rows of the group and a slot stays its id whether or not it is open. */
-#define OVERLAY_CONTROLS_FIXED_ROWS  8u
-#define OVERLAY_CONTROLS_SUMMARY_SLOT 7u
+#define OVERLAY_CONTROLS_FIXED_ROWS  10u
+#define OVERLAY_CONTROLS_SUMMARY_SLOT 9u
 
 /* Each row of the scheme gets a line and one or two continuations, since what a row does is a
  * sentence wider than the panel, and the mouse speed gets one line. */
-#define OVERLAY_CONTROLS_LINE_COUNT 13u
+#define OVERLAY_CONTROLS_LINE_COUNT 16u
 #define OVERLAY_CONTROLS_ROWS_MAX   (OVERLAY_CONTROLS_FIXED_ROWS + OVERLAY_CONTROLS_LINE_COUNT)
 
-/* How many rows the group draws right now: the eight, or the eight and the lines. */
+/* How many rows the group draws right now: the ten, or the ten and the lines. */
 uint32_t overlay_controls_row_count(void);
 
 /* Folds the lines, so the panel opens the way the groups do: folded. */

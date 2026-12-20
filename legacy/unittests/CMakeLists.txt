@@ -824,6 +824,9 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/free_look_row.c
     dev_overlay/strafe_row.c
     dev_overlay/controller_mode_row.c
+    dev_overlay/pad_layout_file.c
+    dev_overlay/pad_layout_live.c
+    dev_overlay/pad_layout_row.c
     dev_overlay/overlay_controls.c
     # a group's rows written as a table; the three groups under it are built out of it
     dev_overlay/overlay_kit.c
@@ -1154,6 +1157,10 @@ add_unit_test(hats_tuning_row dev_overlay dev_overlay/hats_tuning_row.c
 # The candy canes' five keys, with the same clamp.
 add_unit_test(candy_canes_row dev_overlay dev_overlay/candy_canes_row.c
     dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
+
+# The PlayStation controller layout in obi.ini: written over a player's bindings, kept aside and
+# put back. It works on a file of its own beside the test.
+add_unit_test(pad_layout_file dev_overlay dev_overlay/pad_layout_file.c)
 
 # The button that turns the Festive group on or off: the rule of a press, a feature without its DLL,
 # and what the button covers.

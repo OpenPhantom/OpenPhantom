@@ -535,6 +535,9 @@ add_engine_fix(dev_overlay
     free_look_row.c
     strafe_row.c
     controller_mode_row.c
+    pad_layout_file.c
+    pad_layout_live.c
+    pad_layout_row.c
     overlay_controls.c
     overlay_picture.c
     overlay_fog.c

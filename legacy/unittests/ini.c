@@ -6,8 +6,9 @@
  * along with the two contracts the header states: that a section cannot read another section's
  * key, and that an absent key yields the default.
  *
- * The parsing underneath is Windows' own, and the point of pinning it here is that a change in it
- * would otherwise reach every setting in the project silently.
+ * The parsing underneath is Windows' own, and for an integer the read cache's copy of its rules;
+ * the point of pinning both here is that a change in either would otherwise reach every setting
+ * in the project silently.
  *
  * ini_read_section adds one rule worth pinning: the profile API cannot say "the buffer was too
  * small"; it fills what it can and returns a length two short of the buffer, and a caller that took
@@ -77,6 +78,66 @@ static void check_a_whole_section(void)
     WritePrivateProfileStringA(SECTION, NULL, NULL, ini_path());
     ut_check(ini_read_section(SECTION, buffer, sizeof buffer) == 0u,
              "with the section removed it reads as empty again");
+}
+
+/* How the profile API reads an integer, measured on Windows 11 and pinned here, through the read
+ * cache and past it. The cached read parsed in base 10 from 2026-09-13 and read every 0x key as
+ * 0, which silenced Scroll Lock and Alt+Enter; the two paths have to agree on every case. */
+typedef struct int_case {
+    const char *text;
+    int32_t     expected;
+    const char *why;
+} int_case_t;
+
+static const int_case_t INT_CASES[] = {
+    { "145",         145,         "decimal" },
+    { "0x91",        145,         "0x is hexadecimal, Scroll Lock's 0x91" },
+    { "0x0D",        13,          "Enter's 0x0D" },
+    { "0X0D",        0,           "an upper case X is no prefix: the 0 before it is the number" },
+    { "0x",          0,           "a prefix with no digits is 0" },
+    { "0o17",        15,          "0o is octal" },
+    { "0b101",       5,           "0b is binary" },
+    { "012",         12,          "a leading zero is still decimal" },
+    { "+12",         12,          "a plus sign is taken" },
+    { "-5",          -5,          "a minus sign is taken" },
+    { "- 5",         0,           "a sign with a blank after it is no number" },
+    { "+-3",         0,           "two signs are no number" },
+    { " 12",         12,          "a leading blank is skipped" },
+    { "12abc",       12,          "the digits end at the first letter" },
+    { "abc",         0,           "no digits at all is 0, not the default" },
+    { "0xg",         0,           "nor are digits of the wrong base" },
+    { "",            777,         "an empty value is the default" },
+    { "4294967295",  -1,          "a number past 31 bits wraps" },
+    { "99999999999", 1215752191,  "and one past 32 bits keeps its low 32" },
+    { "0x1FFFFFFFF", -1,          "in hexadecimal too" }
+};
+
+/* A key name too long for the read cache, so ini_read_int goes to the profile API directly. */
+#define LONG_KEY "a_key_name_longer_than_the_read_cache_keeps_by_far"
+
+static void check_integers(void)
+{
+    size_t i;
+
+    ut_section("integers as the profile API reads them, through the cache and past it");
+    ut_check(strlen(LONG_KEY) >= 48u, "the long key is past the cache's 48 characters");
+    for (i = 0; i < sizeof INT_CASES / sizeof INT_CASES[0]; ++i) {
+        const int_case_t *c = &INT_CASES[i];
+        int32_t           cached;
+        int32_t           direct;
+        int32_t           passed;
+
+        (void)ini_write_string(A, "number", c->text);
+        (void)ini_write_string(A, LONG_KEY, c->text);
+        cached = ini_read_int(A, "number", 777);
+        passed = ini_read_int(A, LONG_KEY, 777);
+        direct = (int32_t)GetPrivateProfileIntA(A, "number", 777, ini_path());
+        ut_checkf(cached == c->expected && passed == c->expected && direct == c->expected,
+                  "\"%s\" reads %d through the cache, %d past it and %d from the profile API: %s",
+                  c->text, (int)cached, (int)passed, (int)direct, c->why);
+    }
+    (void)ini_write_string(A, "number", NULL);
+    (void)ini_write_string(A, LONG_KEY, NULL);
 }
 
 int main(void)
@@ -162,6 +223,7 @@ int main(void)
     ut_check(ini_path() != NULL && ini_path()[0] != '\0', "the path is never empty");
 
     check_a_whole_section();
+    check_integers();
 
     return ut_summary("the settings file");
 }

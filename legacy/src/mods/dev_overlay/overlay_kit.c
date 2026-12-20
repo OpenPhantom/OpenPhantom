@@ -218,6 +218,7 @@ void overlay_kit_fill(const overlay_kit_entry_t *rows, uint32_t entries, uint32_
         }
     }
 
+    out->inset = here.entry->inset;
     switch (here.entry->type) {
     case OVERLAY_KIT_TOGGLE:
         out->kind = OVERLAY_ROW_CHEAT;
@@ -234,6 +235,12 @@ void overlay_kit_fill(const overlay_kit_entry_t *rows, uint32_t entries, uint32_
     case OVERLAY_KIT_NOTE:
         out->kind = OVERLAY_ROW_INFO;
         name_it(here.entry, out);
+        return;
+
+    case OVERLAY_KIT_DIVIDER:
+        out->kind = OVERLAY_ROW_INFO;
+        out->divider = true;
+        overlay_row_label(out->label, "");
         return;
 
     case OVERLAY_KIT_NUMBER:

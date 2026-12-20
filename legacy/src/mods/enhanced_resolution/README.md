@@ -53,6 +53,12 @@ the mode table that the aspect gate anchors.
 | `MenuScale` | `0` | how many times its authored size to draw the 640x480 menu canvas at. `0` is automatic: the ratio comes from a converted artwork set when one is mounted, and from the display's own resolution when one is not. A number sets it by hand, up to the 4095/640 ceiling the run length format imposes. Declines when `WidenMenuCursorArea` is `0`, since a scaled menu inside the shipped cursor cage has buttons the pointer cannot reach. It is no longer half a feature without converted artwork: menu bitmaps are replicated to the canvas as they load. See **Menus at any resolution** below |
 | `MenuArtDirectory` | `menu_hd` | a folder of converted artwork to mount ahead of the game's own archives, or empty for none. Optional now, no longer required: a picture that is already the size the canvas wants passes straight through the replication, so a converted set is a one time cost paid instead of a per load one. It was undocumented here until the replication made it optional |
 
+Both key rows take a Windows virtual key code in decimal or with a lower case `0x`, the forms
+the Windows profile API reads. From 2026-09-13 until the 1.0.1 Christmas Beta the settings
+file's read cache parsed every number in decimal, so the shipped `0x91` and `0x0D` read as 0 and
+both keys were switched off; `common/ini.c` now reads a cached value by the profile API's own
+rules.
+
 ## Engine locations
 
 | Site | Retail VA | What |

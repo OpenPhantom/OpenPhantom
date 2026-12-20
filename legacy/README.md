@@ -48,6 +48,15 @@ included here or distributed with this project.
 | `crash_report` | On a crash: exception code, address, module, registers and the engine frames from the stack |
 | `sound_lifetime_fix` | Stops a pinned voice keeping the address of a local whose function has returned, which crashed a load made with blaster bolts in flight |
 | `camera_handback_fix` | Gives the camera back after a conversation that took it and never returned it |
+| `snow_mode` | Christmas snow, falling around the camera and lying on the floors, behind one switch that is off by default; in multiplayer each player turns it on for themselves |
+| `santa_hats` | A Santa hat on every character's head, built in code and following animation and cutscenes, behind one switch that is off by default; in multiplayer each player turns it on for themselves |
+| `snowballs` | Grenades, thermal detonators and Gungan energy balls are snowballs on the ground, in the hand, on the status bar and in flight, and burst into snow with sounds to match, behind one switch that is off by default; they hurt as much as grenades, and in multiplayer each player turns it on to see it |
+| `candy_canes` | Lightsaber blades are candy canes, striped and with a hooked end, behind one switch that is off by default; the reach and the damage are unchanged, and in multiplayer each player turns it on to see it |
+| `presents` | The pickups are wrapped presents, in the colours of what is inside, behind one switch that is off by default; what they give is unchanged, and in multiplayer each player turns it on to see it |
+| `holiday_bolts` | Blaster bolts are red and green in turn, behind one switch that is off by default; the aim and the damage are unchanged, and in multiplayer each player turns it on to see it |
+| `jingle_bells` | Sleigh bells on a lightsaber's swing and on a pickup, made in code and played along with the game's own sounds, behind one switch that is off by default; in multiplayer each player turns it on to hear it |
+| `snowmen` | Snowmen at fixed spots outdoors in the eight levels that have snow, lit as the floor is, behind one switch that is off by default; they are a picture only and stop nobody |
+| `santa_sleighs` | STAPs, tanks, MTTs and the Coruscant taxi look like Santa's sleighs, and the player can fly one parked nearby, from a controller or the keyboard; two switches, both off by default. In multiplayer each player turns the look on to see it, and the one to fly is single player only |
 | `diagnostics` | Observation only, per subsystem, off by default |
 
 Each directory under `src/mods` has a `README.md` with its settings, the engine locations it

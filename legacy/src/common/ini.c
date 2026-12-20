@@ -142,6 +142,48 @@ const char *ini_path(void)
     return ini_file_path;
 }
 
+/* What GetPrivateProfileIntA makes of a value, so a cached read answers what an uncached one
+ * does. Measured against the profile API on Windows 11: an empty value is the default; leading
+ * blanks are skipped; one sign, + or -; then 0x for hexadecimal, 0o for octal and 0b for binary,
+ * in lower case only ("0X0D" reads 0, the zero before the X); otherwise decimal, a leading zero
+ * included ("012" is 12); the digits end at the first character that is not one, and no digit at
+ * all reads 0, not the default; a number past 32 bits wraps ("4294967295" is -1). The cache read
+ * used strtol in base 10 from 2026-09-13, which read every 0x key as 0. */
+static int32_t parse_profile_int(const char *text, int32_t default_value)
+{
+    uint32_t total = 0;
+    uint32_t base = 10;
+    bool     negative = false;
+
+    if (text[0] == '\0') {
+        return default_value;
+    }
+    while (*text != '\0' && (unsigned char)*text <= ' ') {
+        ++text;
+    }
+    if (*text == '+' || *text == '-') {
+        negative = (*text == '-');
+        ++text;
+    }
+    if (text[0] == '0' && (text[1] == 'x' || text[1] == 'o' || text[1] == 'b')) {
+        base = (text[1] == 'x') ? 16u : (text[1] == 'o') ? 8u : 2u;
+        text += 2;
+    }
+    for (;; ++text) {
+        char     c = *text;
+        uint32_t digit = (c >= '0' && c <= '9')   ? (uint32_t)(c - '0')
+                         : (c >= 'a' && c <= 'f') ? (uint32_t)(c - 'a') + 10u
+                         : (c >= 'A' && c <= 'F') ? (uint32_t)(c - 'A') + 10u
+                                                  : 99u;
+
+        if (digit >= base) {
+            break;
+        }
+        total = total * base + digit;
+    }
+    return (int32_t)(negative ? 0u - total : total);
+}
+
 int32_t ini_read_int(const char *section, const char *key, int32_t default_value)
 {
     char value[INI_VALUE_MAX];
@@ -152,9 +194,7 @@ int32_t ini_read_int(const char *section, const char *key, int32_t default_value
     if (strcmp(value, ABSENT) == 0) {
         return default_value;
     }
-    /* What the profile API's own integer reader does with the text: a leading sign, decimal
-     * digits, and anything that is not a number reads as zero, not as the default. */
-    return (int32_t)strtol(value, NULL, 10);
+    return parse_profile_int(value, default_value);
 }
 
 bool ini_read_bool(const char *section, const char *key, bool default_value)

@@ -3,10 +3,10 @@
 
 #include "cheats_internal.h"
 #include "cheats_openphantom.h"
-#include "floor_probe.h"
 #include "overlay_input.h"
 #include "player_slot.h"
 
+#include "common/floor_probe.h"
 #include "common/logging.h"
 
 #include <stddef.h>

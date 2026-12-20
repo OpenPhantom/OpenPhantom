@@ -58,6 +58,14 @@
 ; Tagged with an i in front, the prefix the installer has always used. The patch's tag has a v.
 #define AppVer "2.0.1"
 
+; A name behind the number for a build handed out between two releases, given as
+; ISCC "/DAppLabel=Beta". A release leaves it out.
+#ifdef AppLabel
+  #define AppVerText AppVer + " " + AppLabel
+#else
+  #define AppVerText AppVer
+#endif
+
 ; The extractor that turns the disc's GAMEDATA\GOBS\BIG.Z into big.lab. Built from src\is3_extract\.
 #define ExtractorExe "src\is3_extract\build\Release\is3_extract.exe"
 
@@ -70,7 +78,7 @@
 ; rather than a second copy of it.
 AppId={{7C5AF842-8C19-4B17-CCA0-9AE3A49BD10E}
 AppName={#GameName}
-AppVersion={#AppVer}
+AppVersion={#AppVerText}
 
 ; AppName is the game, so these are the only place the installer says where it came from. All three
 ; links go to the project rather than to a personal page.
@@ -96,6 +104,8 @@ OutputBaseFilename=OpenPhantom_Installer
 ; The version resource of the produced installer. Without this Inno stamps its own compiler version
 ; on it, so the file properties would name Inno's release rather than ours.
 VersionInfoVersion={#AppVer}
+VersionInfoTextVersion={#AppVerText}
+VersionInfoProductTextVersion={#AppVerText}
 ; Built installers are kept out of the repository; they are rebuilt from this script.
 OutputDir=output
 ; TPM.EXE and not WMAIN.EXE, for the reason set out above [Icons]: WMAIN.EXE carries no icon.
@@ -151,9 +161,9 @@ Name: "german";  MessagesFile: "compiler:Languages\German.isl"
 
 ; Inno's own welcome text names only the program. This is the one page everybody sees.
 [Messages]
-english.WelcomeLabel1=The OpenPhantom installer
+english.WelcomeLabel1=The OpenPhantom installer {#AppVerText}
 english.WelcomeLabel2=This installs Star Wars Episode I: The Phantom Menace from your own disc, and then the OpenPhantom patches that make it run properly on a current machine.%n%nBy J0nny and Chip-Biscuit.
-german.WelcomeLabel1=Das OpenPhantom Installationsprogramm
+german.WelcomeLabel1=Das OpenPhantom Installationsprogramm {#AppVerText}
 german.WelcomeLabel2=Es installiert Star Wars Episode I: Die dunkle Bedrohung von Ihrer eigenen CD und danach die OpenPhantom-Patches, mit denen es auf einem heutigen Rechner sauber läuft.%n%nVon J0nny und Chip-Biscuit.
 
 [Types]
@@ -352,6 +362,7 @@ english.CompDismember=Lightsaber dismemberment (mod)
 english.CompCrashRep=Writes a crash report
 english.CompSoundLife=Fixes a save and load crash
 english.CompDiag=Logs for fault finding. Everything off until you switch it on
+english.CompFestive=Christmas: snow, Santa hats, snowballs, a sleigh and more. All off until you switch it on
 english.CompMultiplayer=Co-op for up to four players, on your own network or over the internet
 english.CompDsoal=Restores the 3D sound audio option
 english.DsoundTaken=A different dsound.dll is already in the game folder and could not be moved aside:%n%n      %1%n%nNothing was installed. Sound support needs that exact name, and this installer never deletes a file it did not put there.%n%nUsually the game is still running. Close it and start again, or go back and untick sound support.
@@ -457,6 +468,7 @@ german.CompDismember=Lichtschwert-Amputation (Mod)
 german.CompCrashRep=Schreibt einen Absturzbericht
 german.CompSoundLife=Behebt einen Absturz beim Speichern und Laden
 german.CompDiag=Protokolle zur Fehlersuche. Alles aus, bis Sie es einschalten
+german.CompFestive=Weihnachten: Schnee, Weihnachtsmützen, Schneebälle, ein Schlitten und mehr. Alles aus, bis Sie es einschalten
 german.CompMultiplayer=Koop für bis zu vier Spieler, im eigenen Netzwerk oder über das Internet
 german.CompDsoal=Wiederherstellung der 3D-Klang-Audio-Option
 german.DsoundTaken=Im Spielverzeichnis liegt bereits eine fremde dsound.dll, die nicht beiseitegelegt werden konnte:%n%n      %1%n%nEs wurde nichts installiert. Die Klang-Unterstützung braucht genau diesen Namen, und dieses Installationsprogramm löscht keine Datei, die es nicht selbst angelegt hat.%n%nMeist läuft das Spiel noch. Beenden Sie es und starten Sie erneut, oder gehen Sie zurück und wählen Sie die Klang-Unterstützung ab.

@@ -172,6 +172,12 @@ static void the_other_groups(void)
     ut_check(strcmp(session_lock_word((uint32_t)OVERLAY_GROUP_OPENPHANTOM_FRAMERATE),
                     SESSION_LOCK_WORD) == 0,
              "and those groups keep the sentence they always wrote");
+    a_row(&row);
+    ut_check(!session_lock_take((uint32_t)OVERLAY_GROUP_OPENPHANTOM_FESTIVE, 0u, &row) &&
+                 row.available &&
+                 !session_lock_holds_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM_FESTIVE),
+             "Festive is not taken: snow and hats are each player's own picture, in a session "
+             "too");
     session(false);
     session_lock_refresh();
 }

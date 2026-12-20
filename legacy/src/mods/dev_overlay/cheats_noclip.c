@@ -137,9 +137,8 @@
 #include "cheats_openphantom.h"
 #include "cheats_internal.h"
 
-#include "floor_probe.h"
-
 #include "common/detour.h"
+#include "common/floor_probe.h"
 #include "common/logging.h"
 #include "common/memory.h"
 #include "common/signature.h"

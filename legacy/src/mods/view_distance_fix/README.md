@@ -637,6 +637,16 @@ edge 2-64, the authored profile survives every ratio, the easing agrees between 
 repeated evaluation is bit-identical. Offline verification passes on both retail builds,
 including the table/bucket cross-check and the three-hit count on the ecx append blocks.
 
+**The fade after the opening window starts somewhere else in the 1.0.1 Christmas Beta, and that is not yet
+played.** When `LevelOpenSeconds` ends, the fog used to fade in from twice the level's authored
+band. With the field of view coupling the band a level heads for can be far nearer than that: the
+race faded from 20..64 to 6.65..21.29 over about eight seconds at every start, which
+`LevelOpenSeconds=5` in an older ini still switches on. The fade now starts from the band the
+window held when `LevelOpenFogStart` and `LevelOpenFogEnd` set one, and otherwise from twice the
+band the level is heading for, read after the cut is marked unobserved so it is the predicted one
+and not the raised cut. `fog_open_fade_test` checks the start point
+(`fog_regime_open_fade_from`); the change has been built and unit tested only.
+
 **Accepted in game**, in the v0.4.1 build, which was played through by hand.
 
 The fog regime in particular was settled by running it, not by reading it: the vertex

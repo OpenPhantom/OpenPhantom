@@ -8,6 +8,7 @@
 #include "overlay_cheats.h"
 #include "overlay_controls.h"
 #include "overlay_dismember.h"
+#include "overlay_festive.h"
 #include "overlay_fog.h"
 #include "overlay_framerate.h"
 #include "overlay_freecam.h"
@@ -68,6 +69,8 @@ uint32_t overlay_row_source_count(overlay_group_t group)
         return overlay_menu_extras_row_count();   /* two, and the fold's lines while open */
     case OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER:
         return overlay_multiplayer_row_count();   /* three, and the line after a press */
+    case OVERLAY_GROUP_OPENPHANTOM_FESTIVE:
+        return overlay_festive_row_count();
     case OVERLAY_GROUP_OPENPHANTOM:
     default:
         /* Every cheat but free camera and the jump-boost scale; the numbering is in
@@ -208,6 +211,11 @@ void overlay_row_source_fill(overlay_group_t group, uint32_t id, overlay_row_t *
         out->id = MULTIPLAYER_FIRST_ID + id;
         overlay_multiplayer_row(id, overlay_edit_capturing_row(out->id), out);
         return;
+    case OVERLAY_GROUP_OPENPHANTOM_FESTIVE:
+        /* The fog's shape: the typed numbers need to know what is being typed. */
+        out->id = FESTIVE_FIRST_ID + id;
+        overlay_festive_row(id, overlay_edit_text_for(out->id), out);
+        return;
     case OVERLAY_GROUP_OPENPHANTOM:
     default:
         /* The group's own order, slot to id, so a typed row sits under its toggle. */
@@ -237,6 +245,8 @@ bool overlay_row_source_slider_set(const overlay_row_t *row, float fraction)
         return overlay_picture_slider_set(row->id - PICTURE_FIRST_ID, fraction);
     case OVERLAY_GROUP_OPENPHANTOM_FOG:
         return overlay_fog_slider_set(row->id - FOG_FIRST_ID, fraction);
+    case OVERLAY_GROUP_OPENPHANTOM_FESTIVE:
+        return overlay_festive_slider_set(row->id - FESTIVE_FIRST_ID, fraction);
     case OVERLAY_GROUP_OPENPHANTOM_CONTROLS:
         return overlay_controls_slider_set(row->id - CONTROLS_FIRST_ID, fraction);
     case OVERLAY_GROUP_OPENPHANTOM:
@@ -254,6 +264,8 @@ bool overlay_row_source_slider_value(const overlay_row_t *row, float fraction, c
         return overlay_picture_slider_value(row->id - PICTURE_FIRST_ID, fraction, out, size);
     case OVERLAY_GROUP_OPENPHANTOM_FOG:
         return overlay_fog_slider_value(row->id - FOG_FIRST_ID, fraction, out, size);
+    case OVERLAY_GROUP_OPENPHANTOM_FESTIVE:
+        return overlay_festive_slider_value(row->id - FESTIVE_FIRST_ID, fraction, out, size);
     case OVERLAY_GROUP_OPENPHANTOM_CONTROLS:
         return overlay_controls_slider_value(row->id - CONTROLS_FIRST_ID, fraction, out, size);
     case OVERLAY_GROUP_OPENPHANTOM:
@@ -270,6 +282,8 @@ bool overlay_row_source_slider_limits(const overlay_row_t *row, overlay_number_t
         return overlay_picture_slider_limits(row->id - PICTURE_FIRST_ID, out);
     case OVERLAY_GROUP_OPENPHANTOM_FOG:
         return overlay_fog_slider_limits(row->id - FOG_FIRST_ID, out);
+    case OVERLAY_GROUP_OPENPHANTOM_FESTIVE:
+        return overlay_festive_slider_limits(row->id - FESTIVE_FIRST_ID, out);
     case OVERLAY_GROUP_OPENPHANTOM_CONTROLS:
         return overlay_controls_slider_limits(row->id - CONTROLS_FIRST_ID, out);
     case OVERLAY_GROUP_OPENPHANTOM:

@@ -46,6 +46,20 @@ set(OPENPHANTOM_VERSION_PATCH 1)
 set(OPENPHANTOM_VERSION
     "${OPENPHANTOM_VERSION_MAJOR}.${OPENPHANTOM_VERSION_MINOR}.${OPENPHANTOM_VERSION_PATCH}")
 
+# A name behind the number, for a build handed out between two releases: -DOPENPHANTOM_LABEL="Beta"
+# makes 1.0.1 read "1.0.1 Beta" in the file properties and in the first line of engine_fixes.log.
+# A release leaves it empty. The multiplayer compares this text, so a labelled build and the
+# release of the same number do not play together. It keeps 23 characters of it
+# (MOD_IDENTITY_VERSION_MAX), so a longer one stops here.
+set(OPENPHANTOM_LABEL "" CACHE STRING "A name behind the version number; empty for a release")
+if(NOT OPENPHANTOM_LABEL STREQUAL "")
+    set(OPENPHANTOM_VERSION "${OPENPHANTOM_VERSION} ${OPENPHANTOM_LABEL}")
+endif()
+string(LENGTH "${OPENPHANTOM_VERSION}" OPENPHANTOM_VERSION_LENGTH)
+if(OPENPHANTOM_VERSION_LENGTH GREATER 23)
+    message(FATAL_ERROR "\"${OPENPHANTOM_VERSION}\" is longer than 23 characters")
+endif()
+
 # Gives one target the project's version resource. The module name goes into the description and
 # the original file name, so a properties dialog names the file it is actually looking at rather
 # than the project. Called by add_engine_fix, by the loader and by the converter, which is the

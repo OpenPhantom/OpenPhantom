@@ -24,7 +24,7 @@ _Static_assert(PAD_BUTTON_LEFT_THUMB == XINPUT_GAMEPAD_LEFT_THUMB &&
                PAD_BUTTON_RIGHT_THUMB == XINPUT_GAMEPAD_RIGHT_THUMB &&
                PAD_BUTTON_X == XINPUT_GAMEPAD_X && PAD_BUTTON_Y == XINPUT_GAMEPAD_Y &&
                PAD_BUTTON_START == XINPUT_GAMEPAD_START,
-               "the button bits in pad_input.h are XInput's");
+               "the button bits in pad_buttons.h are XInput's");
 _Static_assert(PAD_BUTTON_DPAD_UP == XINPUT_GAMEPAD_DPAD_UP &&
                PAD_BUTTON_DPAD_DOWN == XINPUT_GAMEPAD_DPAD_DOWN &&
                PAD_BUTTON_DPAD_LEFT == XINPUT_GAMEPAD_DPAD_LEFT &&
@@ -33,7 +33,7 @@ _Static_assert(PAD_BUTTON_DPAD_UP == XINPUT_GAMEPAD_DPAD_UP &&
                PAD_BUTTON_LEFT_SHOULDER == XINPUT_GAMEPAD_LEFT_SHOULDER &&
                PAD_BUTTON_RIGHT_SHOULDER == XINPUT_GAMEPAD_RIGHT_SHOULDER &&
                PAD_BUTTON_A == XINPUT_GAMEPAD_A && PAD_BUTTON_B == XINPUT_GAMEPAD_B,
-               "the button bits in pad_input.h are XInput's");
+               "the button bits in pad_buttons.h are XInput's");
 
 #define SECTION           "dev_overlay"
 #define PAD_SECTION       "controller_input"   /* the slot is that DLL's setting; read, not owned */
@@ -84,47 +84,6 @@ void pad_shape_stick(int16_t raw_x, int16_t raw_y, float deadzone, float *out_x,
     scale = (deadzone < 1.0f) ? ((magnitude - deadzone) / (1.0f - deadzone)) / magnitude : 0.0f;
     *out_x = x * scale;
     *out_y = y * scale;
-}
-
-uint32_t pad_buttons_named(const char *words)
-{
-    static const struct {
-        const char *name;
-        uint32_t    bit;
-    } NAMES[] = {
-        { "A", PAD_BUTTON_A }, { "B", PAD_BUTTON_B }, { "X", PAD_BUTTON_X }, { "Y", PAD_BUTTON_Y },
-        { "LB", PAD_BUTTON_LEFT_SHOULDER }, { "RB", PAD_BUTTON_RIGHT_SHOULDER },
-        { "LS", PAD_BUTTON_LEFT_THUMB }, { "RS", PAD_BUTTON_RIGHT_THUMB },
-        { "View", PAD_BUTTON_BACK }, { "Back", PAD_BUTTON_BACK },
-        { "Menu", PAD_BUTTON_START }, { "Start", PAD_BUTTON_START },
-        { "Up", PAD_BUTTON_DPAD_UP }, { "Down", PAD_BUTTON_DPAD_DOWN },
-        { "Left", PAD_BUTTON_DPAD_LEFT }, { "Right", PAD_BUTTON_DPAD_RIGHT }
-    };
-    uint32_t bits = 0;
-    const char *at = words;
-
-    while (at != NULL && *at != '\0') {
-        char     word[16];
-        uint32_t n = 0;
-        uint32_t i;
-
-        while (*at == ' ' || *at == ',' || *at == '+') {
-            at++;
-        }
-        while (*at != '\0' && *at != ' ' && *at != ',' && *at != '+' && n + 1u < sizeof word) {
-            word[n++] = *at++;
-        }
-        word[n] = '\0';
-        if (n == 0) {
-            break;
-        }
-        for (i = 0; i < sizeof NAMES / sizeof NAMES[0]; ++i) {
-            if (_stricmp(word, NAMES[i].name) == 0) {
-                bits |= NAMES[i].bit;
-            }
-        }
-    }
-    return bits;
 }
 
 void pad_input_install(void)

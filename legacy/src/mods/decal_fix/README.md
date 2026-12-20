@@ -21,6 +21,7 @@ match, the DLL changes nothing and says so.
 | `StateSet` | `0` | | bits to set in the same word. Both ship at 0, so the word reaches the engine as it left `bapvrt_drawPolyDecals`. They exist to settle which removed state costs the decal in single runs instead of one rebuild per suspect: that word asks for at least two things Direct3D 9 removed, ZBIAS (bit `0x00100000`, state 47) and `TEXTUREMAPBLEND=DECALALPHA` (bit `0x00000400`, state 21), and a translation layer may honour, drop or mistranslate either |
 | `ScorchReach` | `1` | | a burn reaches every polygon its mark touches. Three things in the engine's burn stopped it: the cell query around an impact is capped at 1.9 units while the polygon test uses the mark's full size; a quad is tested against the mark's sphere as two triangles that do not cover it, so a mark centred just across a quad's fourth edge skips that quad; and a neighbour that slopes away from the shot by a little more than the shot's own angle is refused as facing away. All three give a blast mark cut along a straight line with part missing (issue 28). The cap is stepped over, the second triangle becomes the one that covers the quad, and a neighbour is refused only past about 45 degrees. A repair: a mark that fits inside one polygon is unchanged |
 | `SubmitTrace` | `0` | | a measurement: sample the x87 status word either side of every decal submit and name any submit across which the stack pointer moved; see the section below |
+| `PrintPoolRepair` | `1` | | ground prints keep appearing in a long level. Every footprint and wet print goes through one pool of 256 slots, and the engine never frees a static print whose first projection came within its short life, so after about 256 of those in one level no print of any kind appears until the next level. Once a frame the slots the engine has forgotten are freed, and the log says once per level how many. A repair: a print the engine still draws is never touched. On when the key is absent too, so every installation gets it with an older `engine_fixes.ini`, as framerate_fix does with `MatchDisplayRefresh`, `MoverSubstepClock` and `CameraTargetPair` |
 | `DryAtStart` | `1` | | a freshly spawned or restored body starts dry. The game lays wet footprints for eight seconds after a footstep in water, timed on a clock that starts with the process, and a new body's last-wet time is written as zero, so for the first eight seconds after launch every character that has never touched water leaves wet prints on dry ground. The two stores of that zero write a time long past instead. A repair: nothing differs once eight seconds have passed |
 
 `DepthBias=0` is not the same as `Enabled=0`. It is an amount, not a switch, and it ships at 0,
@@ -40,6 +41,8 @@ turns off `NeutraliseZBias`, which is the byte that brings the decals back.
 | `inter_sphereVsTriangle` | `0x0046DBCA` | detoured; every caller gets the original, except a call returning into the site above, which is handed vertices 0, 2 and 3 of the same quad |
 | the facing test in `fx_scorchProjectPoly` | `0x00457126` | the operand of `fcomp` against a shared zero, repointed to a cell of this DLL's holding 0.7, **only** when `ScorchReach=1`; the cell it pointed at is read and must hold zero first |
 | the wet stamp in `bapobj_init` | `0x0041235F` | the immediate of `mov [thing+0x108],0` at `0x00412359`, repointed from 0 to a time long past, **only** when `DryAtStart=1`; found by an address-free pattern over the five stores around it |
+| the print pool | `0x006C5218` | 256 slots of `0x48` bytes; its address is read out of `fxprint_tick`'s walk at `0x0043A454` (operand at `+0x0A`) and must lie wholly inside the image. A slot's in use word is cleared, the store the tick makes itself, **only** when `PrintPoolRepair=1` |
+| the level pointer | `0x008A0060` | **read, never patched**, out of the two loads of it in `render_prepareFrame` at `0x0043F58B`, which must agree; with the level clock at `+0x54` it only decides when a level is over, for the once a level log line |
 | the wet stamp in `bapobj_restoreObject` | `0x00410FFA` | the same store at `0x00410FF4`, the one field the restore clears after copying the saved record back; both immediates are written or neither |
 
 ## Why a decal needs help at all
@@ -156,6 +159,26 @@ stamp with the clock as before. The restore's clear is kept in the same spirit: 
 from a previous process was on a different clock and must not come back, and now it comes back
 as "long ago" instead of "now".
 
+## Prints that stop appearing
+
+`fxprint_tick` at `0x0043A44E` walks the 256 slot print pool once a frame. A slot holding a static
+print is projected onto the ground once and never visited again, and the tick frees a slot only
+on a pass that projects it and only when the print's short life is already over by then. A
+static print whose first projection came within that life is therefore never freed. Each one
+costs a slot for the rest of the level, and after about 256 of them no footprint or wet print
+appears until `fxprint_reset` empties the pool at the next level. The print already on the
+ground is a decal record of its own and does not depend on the slot.
+
+`PrintPoolRepair` sweeps the pool after every frame through the shared frame hook and frees
+exactly those slots: in use, static, and projected already. The rule and the sweep are
+`common/print_pool.c`, which snow_mode's footprints use as well; freeing a slot twice is freeing
+it once, so with both DLLs loaded the pool ends each frame as either would leave it alone. The
+count is said once per level, when the level pointer changes or the level clock goes back by
+more than a tenth of a second, so a reload into the same record still starts a new count; less
+than that is framerate_fix's `MoverSubstepClock` letting the clock run a substep ahead. A level
+that needed nothing freed says nothing, and neither does the last level of a session, which ends
+with the process.
+
 ## The mark cut in half
 
 `fx_scorch` (`0x00456E8B`) gathers the cells around the impact with a box of the mark's size
@@ -219,6 +242,10 @@ across a submit, so the pop that hunt is after is not in the decal path. Off as 
   `view_distance_fix`'s vertex-fog regime. Unrelated to decals and unchanged here.
 
 ## Testing status: accepted in game (2026-08-07, the dry start 2026-09-12, the reach 2026-09-13)
+
+**The print pool repair is not yet played.** It is built and its rule is unit tested, the sweep
+is the one snow_mode's footprints have run since the Festive work, and the per level count is
+tested on its own; the long level that runs out of prints has not been played with it.
 
 Ground shadows, scorch marks and footprints are back under `dxwrapper` with `Dd7to9=1`, with
 `NeutraliseZBias=1` and `DepthBias=0.0`. The single byte at `0x00488270` is the whole fix.

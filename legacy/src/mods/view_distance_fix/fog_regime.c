@@ -61,7 +61,7 @@
  * screen. Reported on the podrace, twice.
  *
  * So the band is held out here while that settles, and the real one arrives afterwards. It does
- * not arrive at full strength: see FOG_OPEN_FADE_FROM_AUTHORED.
+ * not arrive at full strength: see FOG_OPEN_FADE_FROM_TARGET.
  *
  * The same numbers the no-fog cheat uses, and for the same reason: far enough that the ramp finds
  * nothing to fog, near enough that dividing by the band width stays comfortably inside float32. */
@@ -74,8 +74,8 @@
  * position instead, and the ordinary easing brings it in over FogSettleSeconds. Where it starts
  * from is the constant below. */
 
-/* The fade starts from the LEVEL'S OWN band, not from the one the coupling is heading for. That
- * choice makes this independent of when anything else happens.
+/* Where the fade starts is fog_regime_open_fade_from: the band the window held, when it held one,
+ * and otherwise twice the band the level is heading for, never the level's authored band.
  *
  * Three attempts read the target at the moment the window closed, and all three read it against
  * the RAISED draw distance, because the scale is applied at the end of a frame and governs the
@@ -83,13 +83,13 @@
  * deferring by a frame, and giving the raise back a tenth of a second early all produced the same
  * wrong number: Mos Espa faded in to a band ending at 27.1 against a world stopping at 22.
  *
- * The band is recomputed every frame anyway, so the close does not need a correct target at all.
- * It needs a starting point that is visually clear and belongs to this level, and the authored
- * band doubled is exactly that: on Mos Espa it is 20..64 against a draw edge of 22, about five per
- * cent fogged where the geometry stops. The ordinary easing then walks it to whatever the target
- * is by the time each frame asks, which is the right one as soon as the restored scale has been
- * through the renderer, whenever that happens to be. Nothing here has to know when. */
-#define FOG_OPEN_FADE_FROM_AUTHORED 2.0f
+ * The authored band doubled replaced them, and it was the wrong anchor in the other direction:
+ * with the field of view coupling the target can be far nearer than the authored band, and the
+ * race faded from 20..64 to 6.65..21.29 over about eight seconds at every start. The target is
+ * now read after the cut is marked unobserved, so target_now predicts both sides of the cut from
+ * the level's own draw distance at the restored scale, the same prediction the level opened
+ * with, and the raised cut the renderer still reports plays no part. The ordinary easing then
+ * walks the band to whatever the target is by the time each frame asks. */
 
 
 
@@ -461,6 +461,7 @@ static void stand_aside_for_the_other_writer(fog_holder_t holder)
 static bool run_opening_window(float seconds)
 {
     fog_regime_band_t open_band;
+    fog_regime_band_t target;
 
     if (!(fog_state.open_left > 0.0f)) {
         return false;
@@ -495,14 +496,17 @@ static bool run_opening_window(float seconds)
         fog_trace_aside('o', fog_state.written.start, fog_state.written.end);
         return true;
     }
-    /* See FOG_OPEN_FADE_FROM_AUTHORED. The cut is marked unobserved so the first report at the
+    /* See FOG_OPEN_FADE_FROM_TARGET. The cut is marked unobserved so the first report at the
      * restored scale is snapped to rather than eased towards: the settled cut spent the window
      * climbing to the raised value, and easing back down from it would be the same slow slide
-     * this window exists to prevent. */
-    fog_state.open_left     = 0.0f;
-    fog_state.cut_observed  = false;
-    fog_state.current.start = fog_state.authored.start * FOG_OPEN_FADE_FROM_AUTHORED;
-    fog_state.current.end   = fog_state.authored.end * FOG_OPEN_FADE_FROM_AUTHORED;
+     * this window exists to prevent. It is marked before the target is read, so the target is
+     * the predicted one and not one taken from the raised cut. */
+    fog_state.open_left    = 0.0f;
+    fog_state.cut_observed = false;
+    target_now(&target);
+    fog_regime_open_fade_from(&fog_state.current,
+                              fog_state.config.open_fog_end > fog_state.config.open_fog_start,
+                              &target, &fog_state.current);
     write_band(&fog_state.current);
     log_info("the opening window is over, fog fades in from %.1f..%.1f towards this level's",
              (double)fog_state.current.start, (double)fog_state.current.end);

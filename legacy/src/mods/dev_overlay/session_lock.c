@@ -208,6 +208,8 @@ static bool row_is_locked(uint32_t group, uint32_t slot)
     case OVERLAY_GROUP_OPENPHANTOM_SPAWN:
         return the_spawner_is_held();
     default:
+        /* Festive among them: all of it is each player's own picture and sound, in a session too,
+         * and nothing of it reaches the other machines. */
         return false;
     }
 }

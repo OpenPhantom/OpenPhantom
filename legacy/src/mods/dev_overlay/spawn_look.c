@@ -4,7 +4,6 @@
 #include "actor_loader.h"
 #include "cheats_internal.h"
 #include "entity_names.h"
-#include "floor_probe.h"
 #include "npc_census.h"
 #include "npc_foreign.h"
 #include "npc_spawn_link.h"
@@ -19,6 +18,7 @@
 #include "world_camera.h"
 #include "world_probe.h"
 
+#include "common/floor_probe.h"
 #include "common/memory.h"
 #include "common/text.h"
 

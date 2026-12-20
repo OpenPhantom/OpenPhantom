@@ -489,6 +489,10 @@ static void test_the_word_on_every_band(void)
 {
     static const struct { const char *heading; const char *word; } BANDS[] = {
         { "Cheats",          ""      },
+        /* Four switches and none of them on, which a band says by saying nothing, as it does
+         * for the cheats. Neither snow_mode.dll nor santa_hats.dll is loaded in a test process,
+         * so every row under it is greyed as well. */
+        { "Festive",         ""      },
         { "Free camera",     ""      },
         /* One choice under it and no switch, so in a level the band reads the word the behaviour
          * settled on. EMPTY here, and that is the rule rather than a gap: with no level the

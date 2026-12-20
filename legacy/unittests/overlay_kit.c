@@ -211,6 +211,31 @@ static void test_each_kind(void)
              "blank line and never as another row's text");
 }
 
+static void test_divider_and_inset(void)
+{
+    static const overlay_kit_entry_t LAID_OUT[] = {
+        { .type = OVERLAY_KIT_TOGGLE, .label = "A switch", .get_on = get_on, .set_on = set_on },
+        { .type = OVERLAY_KIT_NUMBER, .label = "Its number", .inset = true, .number = number,
+          .set_number = set_number, .format = format, .parse = parse, .minimum = 1.0f,
+          .maximum = 5.0f, .step = 0.01f, .coarse = 0.10f },
+        { .type = OVERLAY_KIT_DIVIDER }
+    };
+
+    ut_section("a divider, and rows that belong to the one above");
+    a_world();
+    ut_check(overlay_kit_count(LAID_OUT, 3u) == 4u, "a divider is one row");
+    overlay_kit_fill(LAID_OUT, 3u, 0u, NULL, &row);
+    ut_check(!row.inset && !row.divider, "a row is neither unless its entry says so");
+    overlay_kit_fill(LAID_OUT, 3u, 1u, NULL, &row);
+    ut_check(row.inset, "a number that says it belongs to the switch above is set in");
+    overlay_kit_fill(LAID_OUT, 3u, 2u, NULL, &row);
+    ut_check(row.kind == OVERLAY_ROW_SLIDER && row.inset, "and its track with it");
+    overlay_kit_fill(LAID_OUT, 3u, 3u, NULL, &row);
+    ut_check(row.kind == OVERLAY_ROW_INFO && row.divider && row.label[0] == '\0' &&
+                 row.available, "a divider is a note with no words");
+    ut_check(!overlay_kit_activate(LAID_OUT, 3u, 3u), "and nothing happens when it is pressed");
+}
+
 static void test_when_a_row_cannot_be_used(void)
 {
     ut_section("a row that is not offered, and why not");

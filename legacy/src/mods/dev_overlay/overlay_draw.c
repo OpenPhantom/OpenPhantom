@@ -11,7 +11,7 @@
  * arrived at by trying the other thing, and deleting the account of it would leave a wall of
  * rectangles nobody can safely change.
  *
- * Two seams have been taken. What the panel has to be WIDE enough for, which is the word in each
+ * Three seams have been taken. What the panel has to be WIDE enough for, which is the word in each
  * chip and the widest name and chip on screen, went to overlay_chip.c: a measurement rather than a
  * drawing, three callers had to agree about it, and two of them were once separate copies of the
  * same conditional.
@@ -23,8 +23,9 @@
  * a colour is a colour that drifts. The marks themselves stayed here and are exported: a fill, a
  * framed fill, a string centred in a band, and the width of a string.
  *
- * The seam, if it grows again, is the row painters: the group band, the track, the note and the
- * value row are four blocks that share only the layout and the palette.
+ * The third is the note, which went to overlay_note_row.c with the divider and the column a row's
+ * name starts in. The seam, if this file grows again, is the rest of the row painters: the group
+ * band, the track and the value row are three blocks that share only the layout and the palette.
  */
 #include "overlay_draw.h"
 
@@ -41,6 +42,7 @@
 #include "overlay_input.h"
 #include "overlay_layout.h"
 #include "overlay_model.h"
+#include "overlay_note_row.h"
 #include "overlay_number.h"
 #include "overlay_reason.h"
 #include "overlay_slider.h"
@@ -54,11 +56,10 @@
 #include <stdint.h>
 
 /* In text heights. */
-#define NAME_X       2.25f
 #define GROUP_X      1.50f
 #define CHIP_PAD     0.50f
-/* The mark a choice carries, and where it sits: inside the indent every row already has, so a
- * list that becomes a choice moves no text. NAME_X is 2.25, so the mark ends half a text height
+/* The mark a choice carries, and where it sits: inside the indent every row already has, so a list
+ * that becomes a choice moves no text. A name starts at 2.25, so the mark ends half a text height
  * short of the name and begins half a text height inside the panel's own margin. */
 #define MARK_X       1.25f
 #define MARK_SIZE    0.50f
@@ -338,7 +339,7 @@ static void paint_slider_row(const layout_t *lay, float left, float right, float
      *
      * Indented to the same column as the note under the draw distance, so it is plainly
      * attached to the row above rather than a control of its own. */
-    const float x0   = left + NAME_X * lay->text_h;
+    const float x0   = overlay_note_row_name_x(lay, left, row);
     const float edge = right - OVERLAY_EDGE_PAD * lay->text_h;
     const float gap  = TRACK_GAP * lay->text_h;
     const float mid  = y + lay->row_h * 0.5f;
@@ -500,22 +501,6 @@ static float segment_width(const layout_t *lay, const overlay_row_t *row)
     return total;
 }
 
-static void paint_info_row(const layout_t *lay, float left, float right, float y,
-                           const overlay_row_t *row, char *scratch, size_t scratch_size)
-{
-    /* Full row width, no chip and no hover fill, because it is a note attached to the row
-     * above it, not a control of its own, and dimmed the same way an unavailable row's
-     * name is so it reads as secondary at a glance rather than as another cheat to look
-     * for. */
-    const float name_x = left + NAME_X * lay->text_h;
-    const float room = right - OVERLAY_EDGE_PAD * lay->text_h - name_x;
-    const char *label = overlay_draw_fit(row->label, room, scratch, scratch_size);
-
-    /* A refusal is the one note that is not secondary: it is the answer to something the player
-     * just tried. Every other note stays the dim grey it has always been. */
-    overlay_draw_write_in(label, name_x, y, lay->row_h, row->warn ? C_WARN : C_ROW_TEXT_DIM);
-}
-
 /* Every other row: the hover, the name, the leader and whatever stands on the right, which is a
  * chip, or the words of a choice, or nothing at all. */
 static void paint_value_row(const layout_t *lay, float left, float right, float y, uint32_t slot,
@@ -536,7 +521,7 @@ static void paint_value_row(const layout_t *lay, float left, float right, float 
                                            : 0.0f;
     const float chip_x1 = right - OVERLAY_EDGE_PAD * lay->text_h;
     const float chip_x0 = chip_x1 - chip_w;
-    const float name_x = left + NAME_X * lay->text_h;
+    const float name_x = overlay_note_row_name_x(lay, left, row);
     const float room = chip_x0 - GUTTER_MIN * lay->text_h - name_x;
     const char *label = overlay_draw_fit(row->label, room, scratch, scratch_size);
     const float lead_x0 = name_x + overlay_draw_width(label) + 0.5f * lay->text_h;
@@ -737,7 +722,7 @@ bool overlay_draw_paint(void)
         } else if (row.kind == OVERLAY_ROW_SLIDER) {
             paint_slider_row(&lay, left, right, y, index, i, &row, is_hot);
         } else if (row.kind == OVERLAY_ROW_INFO) {
-            paint_info_row(&lay, left, right, y, &row, scratch, sizeof scratch);
+            overlay_note_row_paint(&lay, left, right, y, &row, scratch, sizeof scratch);
         } else {
             paint_value_row(&lay, left, right, y, i, &row, is_hot, scratch, sizeof scratch);
         }

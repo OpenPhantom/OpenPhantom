@@ -157,4 +157,8 @@
  * same number the field is drawn with. */
 #define OVERLAY_EDGE_PAD 0.75f
 
+/* How much further in a row starts that belongs to the switch above it, in text heights. The
+ * panel's width is measured with it as well (overlay_chip.c). */
+#define OVERLAY_INSET 1.25f
+
 #endif /* DEV_OVERLAY_OVERLAY_LOOK_H */

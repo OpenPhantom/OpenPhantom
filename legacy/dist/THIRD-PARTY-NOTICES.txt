@@ -19,6 +19,7 @@ travel with the code.
              engine_fixes.ini
              characters.ini
              mods\camera_handback_fix.dll
+             mods\candy_canes.dll
              mods\controller_input.dll
              mods\crash_report.dll
              mods\crt_copy_fix.dll
@@ -34,12 +35,20 @@ travel with the code.
              mods\fmv_player.dll
              mods\framerate_fix.dll
              mods\ground_clip_fix.dll
+             mods\holiday_bolts.dll
              mods\hud_ratio_scaling.dll
              mods\imuse_fix.dll
+             mods\jingle_bells.dll
              mods\large_textures.dll
              mods\multiplayer.dll
+             mods\presents.dll
              mods\render_guard.dll
+             mods\santa_hats.dll
+             mods\santa_sleighs.dll
              mods\sfx_volume_save_fix.dll
+             mods\snow_mode.dll
+             mods\snowballs.dll
+             mods\snowmen.dll
              mods\sound_lifetime_fix.dll
              mods\variable_fov.dll
              mods\view_distance_fix.dll

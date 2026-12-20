@@ -20,13 +20,15 @@ static const overlay_tab_t GROUP_TAB[OVERLAY_GROUP_COUNT] = {
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_CONTROLS  */
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_WINDOW    */
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_FRAMERATE */
-    OVERLAY_TAB_OPENPHANTOM    /* OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER */
+    OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER */
+    OVERLAY_TAB_OPENPHANTOM    /* OVERLAY_GROUP_OPENPHANTOM_FESTIVE   */
 };
 
 /* The order the headings are drawn in, and it is this table rather than the enum.
  *
  * The three at the top are the three used while somebody is standing in a level, which is where
- * this panel is opened from; the level selection and everything that is set once sit below them.
+ * this panel is opened from, with the seasonal switches beside the cheats; the level selection
+ * and everything that is set once sit below them.
  * The enum keeps the order it grew in, because a row id is derived from it and the ids are what
  * the typed value and the hotkey capture remember a row by.
  *
@@ -39,6 +41,7 @@ static const overlay_group_t DRAW_ORDER[] = {
     OVERLAY_GROUP_ORIGINAL_TOGGLES,
     OVERLAY_GROUP_ORIGINAL_ACTIONS,
     OVERLAY_GROUP_OPENPHANTOM,
+    OVERLAY_GROUP_OPENPHANTOM_FESTIVE,   /* the fun switches sit together, near the top */
     OVERLAY_GROUP_OPENPHANTOM_FREECAM,
     OVERLAY_GROUP_OPENPHANTOM_SPAWN,
     OVERLAY_GROUP_OPENPHANTOM_MODELSWAP,
@@ -79,7 +82,8 @@ static const overlay_group_t DRAWN_UNDER[OVERLAY_GROUP_COUNT] = {
     OVERLAY_GROUP_OPENPHANTOM_CONTROLS,
     OVERLAY_GROUP_OPENPHANTOM_WINDOW,
     OVERLAY_GROUP_OPENPHANTOM_FRAMERATE,
-    OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER
+    OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER,
+    OVERLAY_GROUP_OPENPHANTOM_FESTIVE
 };
 
 #define DRAW_ORDER_COUNT (sizeof DRAW_ORDER / sizeof DRAW_ORDER[0])
@@ -121,7 +125,9 @@ static const char *const TITLE[OVERLAY_GROUP_COUNT] = {
     [OVERLAY_GROUP_OPENPHANTOM_FRAMERATE]  = "Frame rate",
     /* What this machine's own player has to do with the multiplayer: the chat's key, and the
      * two buttons that ask a session to let the player go or to bring them to the host. */
-    [OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER] = "Multiplayer"
+    [OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER] = "Multiplayer",
+    /* Seasonal things, snow first. */
+    [OVERLAY_GROUP_OPENPHANTOM_FESTIVE]    = "Festive"
 };
 
 overlay_tab_t overlay_headings_tab(overlay_group_t group)

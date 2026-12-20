@@ -162,6 +162,16 @@ void fog_regime_target_band(const fog_regime_config_t *config,
  * a given amount of REAL time is the same whatever the frame rate. */
 float fog_regime_ease(float current, float target, float seconds, float settle_seconds);
 
+/* Where the fog fades in from when a level's opening window closes. A window that held a band of
+ * its own (`held`, LevelOpenFogStart and LevelOpenFogEnd) hands that band on, so nothing jumps;
+ * one that held the fog out of sight hands on FOG_OPEN_FADE_FROM_TARGET times `target`, the band
+ * the level is heading for. Never the level's authored band: at a wide field of view the target
+ * is far nearer than that, and the race faded from 20..64 to 6.65..21.29 over about eight seconds
+ * at every start. */
+#define FOG_OPEN_FADE_FROM_TARGET 2.0f
+void fog_regime_open_fade_from(const fog_regime_band_t *window, bool held,
+                               const fog_regime_band_t *target, fog_regime_band_t *out);
+
 /* ==============================================================================================
  * The engine side.
  * ============================================================================================ */

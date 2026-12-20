@@ -16,6 +16,17 @@
 #include <math.h>
 #include <stdbool.h>
 
+void fog_regime_open_fade_from(const fog_regime_band_t *window, bool held,
+                               const fog_regime_band_t *target, fog_regime_band_t *out)
+{
+    if (held) {
+        *out = *window;
+        return;
+    }
+    out->start = target->start * FOG_OPEN_FADE_FROM_TARGET;
+    out->end   = target->end * FOG_OPEN_FADE_FROM_TARGET;
+}
+
 float fog_regime_depth_limit(float cut_units)
 {
     /* No field of view, no clamp, no guard beyond the one that keeps the band positive: the view

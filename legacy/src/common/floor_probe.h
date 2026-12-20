@@ -1,10 +1,11 @@
 /* floor_probe.h: "is there a floor under this point, and how far down is it".
  *
- * Two cheats need the same answer for different reasons. Jump boost asks whether a fall that has
+ * Three callers need the same answer for different reasons. Jump boost asks whether a fall that has
  * just begun has anywhere to land, because a fall with nothing beneath it must be handed back to
  * the engine untouched. The free camera asks how far the player would drop if it put them where
  * the camera is, because a drop past a certain height is one the engine was never built to finish.
- * One signature, resolved once, rather than the same twenty-nine bytes written out twice.
+ * santa_sleighs asks where a sleigh can be parked. One signature, resolved once in each DLL that
+ * asks.
  */
 #ifndef OPENPHANTOM_FLOOR_PROBE_H
 #define OPENPHANTOM_FLOOR_PROBE_H

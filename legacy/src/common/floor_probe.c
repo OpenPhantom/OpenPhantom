@@ -1,4 +1,4 @@
-/* floor_probe.c: the engine's own "what is the floor under this point", wrapped for two callers.
+/* floor_probe.c: the engine's own "what is the floor under this point", wrapped for its callers.
  *
  * bapmap_probeFloor is named and typed by the decompilation of this engine:
  *
@@ -24,7 +24,7 @@
  * the CAMERA, which often is not, and that use has been removed; see the teleport in
  * cheats_free_camera.c for what it cost.
  */
-#include "floor_probe.h"
+#include "common/floor_probe.h"
 
 #include "common/logging.h"
 #include "common/signature.h"

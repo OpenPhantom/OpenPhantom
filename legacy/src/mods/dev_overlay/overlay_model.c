@@ -1,6 +1,6 @@
 /* overlay_model.c: the panel's state and the list of rows that follows from it.
  *
- * The Original tab shows two headings and the OpenPhantom tab twelve, and the structure carries
+ * The Original tab shows two headings and the OpenPhantom tab thirteen, and the structure carries
  * more, on purpose: the diagnostics and the developer tools that will hang off this panel are
  * groups beside the cheats, not a second panel, and a shape that already folds and searches them
  * costs nothing now.
@@ -74,6 +74,7 @@
 #include "overlay_cheats.h"
 #include "overlay_controls.h"
 #include "overlay_dismember.h"
+#include "overlay_festive.h"
 #include "overlay_modelswap.h"
 #include "overlay_fog.h"
 #include "overlay_framerate.h"
@@ -716,6 +717,8 @@ bool overlay_model_activate(uint32_t index)
     case OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER:
         /* The two buttons; the key row was taken above, where its capture starts. */
         return overlay_multiplayer_toggle(row.id - MULTIPLAYER_FIRST_ID);
+    case OVERLAY_GROUP_OPENPHANTOM_FESTIVE:
+        return overlay_festive_toggle(row.id - FESTIVE_FIRST_ID);
     case OVERLAY_GROUP_ORIGINAL_TOGGLES:
         (void)cheats_original_toggle(row.id);
         return true;

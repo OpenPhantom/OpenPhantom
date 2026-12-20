@@ -22,7 +22,10 @@
    sources have no heading of their own and their rows simply continue the group above them, which
    is why the fog and the game's own screens step by no heading at all. */
 #define CHEAT_ROW(n) (1u + (uint32_t)(n))
-#define FC_ROW(n)    (CHEAT_ROW(OVERLAY_CHEATS_ROW_COUNT) + 1u + (uint32_t)(n))
+/* The Festive heading follows the cheats. No test that walks this chain unfolds it, so the
+ * chain steps over its body to the free camera's heading. */
+#define FEST_ROW(n)  (CHEAT_ROW(OVERLAY_CHEATS_ROW_COUNT) + 1u + (uint32_t)(n))
+#define FC_ROW(n)    (FEST_ROW(0u) + 1u + (uint32_t)(n))
 #define SPAWN_ROW(n) (FC_ROW(OVERLAY_FREECAM_LINE_FIRST) + 1u + (uint32_t)(n))
 /* The appearance group sits between them. Its own rows are in the count only while it is
  * unfolded, and no test that walks this chain unfolds it, so the chain steps over its body
@@ -44,9 +47,9 @@
 #define MENU_ROW(n)  (UTIL_ROW(OVERLAY_UTILITIES_ROW_COUNT) + (uint32_t)(n))
 #define DIS_ROW(n)   (MENU_ROW(OVERLAY_MENU_EXTRAS_LINE_FIRST) + 1u + (uint32_t)(n))
 
-/* The twelve headings of the OpenPhantom tab. Two sources more than that draw rows there, under
- * the heading they belong to rather than under one of their own. */
-#define HEADINGS 12u
+/* The thirteen headings of the OpenPhantom tab. Two sources more than that draw rows there,
+ * under the heading they belong to rather than under one of their own. */
+#define HEADINGS 13u
 /* The rows on screen with the cheats and the free camera open, its fold shut. */
 #define FC_OPEN_ROWS (HEADINGS + OVERLAY_CHEATS_ROW_COUNT + OVERLAY_FREECAM_LINE_FIRST)
 /* And with the entity spawner open as well, its lists and fold shut: the groups below it count

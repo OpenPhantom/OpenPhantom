@@ -12,7 +12,12 @@
 ; To refresh: take the files out of OpenPhantom-patch-X.Y.Z.zip into dist\patch, keeping the folder
 ; layout, since every row below names a path inside it.
 #define PatchVersion       "1.0.1"
-#define PatchSrc           "dist\patch"
+;
+; ISCC /DPatchSrc=... takes the same layout from another folder, for a test build that leaves
+; dist\patch as the last release had it.
+#ifndef PatchSrc
+  #define PatchSrc         "dist\patch"
+#endif
 
 ; The rule above, checked rather than promised. Both numbers are set by hand in two files, and a
 ; copy of a version number has gone stale here before.
@@ -111,8 +116,12 @@ Name: "patch\dismemberment";       Description: "{cm:CompDismember}";   Types: e
 Name: "patch\dev_overlay";         Description: "{cm:CompDevOverlay}";  Types: everything custom
 Name: "patch\diagnostics";         Description: "{cm:CompDiag}";        Types: everything custom
 
-; A mode of its own rather than a repair, so it is offered and "full" leaves it out. Its section in
+; The Christmas set is one choice of nine DLLs, all of them off until the player switches them on in
+; the Cheatmenu. The menu comes with it, whether or not its own line is ticked.
+;
+; The multiplayer is a mode of its own, so it is offered and "full" leaves it out. Its section in
 ; engine_fixes.ini ships with Enabled=1, so ticking it is all a player has to do.
+Name: "patch\festive";             Description: "{cm:CompFestive}";     Types: everything full custom
 Name: "patch\multiplayer";         Description: "{cm:CompMultiplayer}"; Types: everything custom
 
 Name: "patch\fmv_player";          Description: "{cm:CompFmvPlayer}";   Types: everything custom
@@ -236,7 +245,25 @@ Source: "{#PatchSrc}\mods\crash_report.dll";        DestDir: "{app}\mods"; \
 Source: "{#PatchSrc}\mods\sound_lifetime_fix.dll";  DestDir: "{app}\mods"; \
     Components: patch\sound_lifetime_fix;  Flags: ignoreversion
 Source: "{#PatchSrc}\mods\dev_overlay.dll";         DestDir: "{app}\mods"; \
-    Components: patch\dev_overlay;         Flags: ignoreversion
+    Components: patch\dev_overlay patch\festive; Flags: ignoreversion
+Source: "{#PatchSrc}\mods\snow_mode.dll";           DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
+Source: "{#PatchSrc}\mods\santa_hats.dll";          DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
+Source: "{#PatchSrc}\mods\snowballs.dll";           DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
+Source: "{#PatchSrc}\mods\candy_canes.dll";         DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
+Source: "{#PatchSrc}\mods\presents.dll";            DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
+Source: "{#PatchSrc}\mods\holiday_bolts.dll";       DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
+Source: "{#PatchSrc}\mods\jingle_bells.dll";        DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
+Source: "{#PatchSrc}\mods\snowmen.dll";             DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
+Source: "{#PatchSrc}\mods\santa_sleighs.dll";       DestDir: "{app}\mods"; \
+    Components: patch\festive;             Flags: ignoreversion
 Source: "{#PatchSrc}\mods\diagnostics.dll";         DestDir: "{app}\mods"; \
     Components: patch\diagnostics;         Flags: ignoreversion
 Source: "{#PatchSrc}\mods\multiplayer.dll";         DestDir: "{app}\mods"; \

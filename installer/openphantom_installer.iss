@@ -149,7 +149,7 @@ SetupLogging=yes
 #ifdef SIGN
 SignTool=signtool
 #else
-#pragma message "Not signed. A release is built with sign_installer.ps1."
+#pragma message "Not signed. sign_installer.ps1 makes a signed build."
 #endif
 
 ; The installer stays in 32-bit mode. Windows then redirects its HKLM\SOFTWARE writes into

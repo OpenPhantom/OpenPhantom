@@ -94,7 +94,8 @@ ISCC openphantom_installer.iss
 `-A Win32` is not optional; the game is 32 bit and so is everything this project ships. The result is
 `output/OpenPhantom_Installer.exe`, and no build output is tracked here.
 
-A release is signed. With the signing service connected, so the certificate is in the personal store
+Installer 2.0.0 and 2.0.1 are signed. The Christmas Beta is not, and releases are unsigned for now.
+For a signed build, with the signing service connected, so the certificate is in the personal store
 with its key, this replaces the last line above:
 
 ```sh

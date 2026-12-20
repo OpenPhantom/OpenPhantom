@@ -13,6 +13,9 @@ OpenPhantom is a PC fix and modding project for Star Wars Episode I: The Phantom
 
 The project has two parts. The legacy patches are useful today: they modify the retail executable in memory so the game you already own runs with modern fixes. The new engine is the long-term work: a modern engine of our own that plays the game from your own copy, built for deeper modding and new features.
 
+<img width="1920" height="1080" alt="OpenPhantom-Christmas-README" src="https://github.com/user-attachments/assets/2c0d3404-0c75-46a9-95fe-80b8d39979c5" />
+
+
 <img width="1920" height="400" alt="Star Wars Episode I: The Phantom Menace running at ultrawide resolution with OpenPhantom." src="https://github.com/user-attachments/assets/ad9cd6fb-8bcd-4b25-8d0a-65e221888bfc" />
 
 *Ultrawide support with OpenPhantom.*

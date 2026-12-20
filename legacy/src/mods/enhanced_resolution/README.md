@@ -54,9 +54,10 @@ the mode table that the aspect gate anchors.
 | `MenuArtDirectory` | `menu_hd` | a folder of converted artwork to mount ahead of the game's own archives, or empty for none. Optional now, no longer required: a picture that is already the size the canvas wants passes straight through the replication, so a converted set is a one time cost paid instead of a per load one. It was undocumented here until the replication made it optional |
 
 Both key rows take a Windows virtual key code in decimal or with a lower case `0x`, the forms
-the Windows profile API reads. From 2026-09-13 until 1.0.2 the settings file's read cache
-parsed every number in decimal, so the shipped `0x91` and `0x0D` read as 0 and both keys were
-switched off; `common/ini.c` now reads a cached value by the profile API's own rules.
+the Windows profile API reads. From 2026-09-13 until the 1.0.1 Christmas Beta the settings
+file's read cache parsed every number in decimal, so the shipped `0x91` and `0x0D` read as 0 and
+both keys were switched off; `common/ini.c` now reads a cached value by the profile API's own
+rules.
 
 ## Engine locations
 

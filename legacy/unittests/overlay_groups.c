@@ -89,7 +89,7 @@ static void test_utilities_group(void)
                  OVERLAY_PICTURE_ROW_COUNT + OVERLAY_FOG_ROW_COUNT +
                  OVERLAY_CONTROLS_FIXED_ROWS +
                  OVERLAY_UTILITIES_ROW_COUNT + OVERLAY_MENU_EXTRAS_LINE_FIRST,
-             "open, it holds this panel\'s two rows and the two the game\'s own screens add");
+             "open, it holds this panel\'s own rows and the two the game\'s own screens add");
     ut_check(overlay_model_row(UTIL_ROW(0u) - 1u, &row) && row.kind == OVERLAY_ROW_GROUP &&
                  strcmp(row.label, "Menus") == 0,
              "named for what the rows under it answer: where the settings of this patch appear");
@@ -110,6 +110,13 @@ static void test_utilities_group(void)
              "named for what it binds, in the words a player would use for it");
     ut_check(row.id == UTILITIES_FIRST_ID + 1u,
              "and its id is the second of the group\'s own block of ids");
+
+    ut_check(overlay_model_row(UTIL_ROW(2), &row) && row.kind == OVERLAY_ROW_ACTION &&
+                 strcmp(row.label, "Make a support file (to report a bug)") == 0 && row.available,
+             "then the button that makes the support file");
+    ut_check(overlay_model_row(UTIL_ROW(3), &row) && row.kind == OVERLAY_ROW_INFO &&
+                 strcmp(row.label, "    One file with your log and settings") == 0 && !row.warn,
+             "with a line under it that says what the file is");
 }
 
 /* The two buttons under the chat's key, with no session, which is how every row here is seen in

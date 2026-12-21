@@ -831,6 +831,8 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/controls_file.c
     dev_overlay/controls_save_row.c
     dev_overlay/controls_extra_row.c
+    dev_overlay/support_text.c
+    dev_overlay/support_file.c
     dev_overlay/overlay_controls.c
     # a group's rows written as a table; the three groups under it are built out of it
     dev_overlay/overlay_kit.c
@@ -1104,6 +1106,9 @@ add_unit_test(limb_mode_pick dismemberment dismemberment/limb_mode_pick.c)
 # than a whole mouse count, and SendInput only takes whole ones, so the fraction owed has to
 # survive from one poll to the next or the stick is dead until it is pushed a long way.
 add_unit_test(look_counts controller_input controller_input/look_counts.c)
+
+# What the support file keeps of a player's files and what it blanks out.
+add_unit_test(support_text dev_overlay dev_overlay/support_text.c)
 
 # What makes the controller rumble: a hit and not a savegame, and a Force push once.
 add_unit_test(rumble_rule controller_input controller_input/rumble_rule.c)

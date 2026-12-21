@@ -5,6 +5,7 @@
 #include "open_key_row.h"
 #include "overlay_key_name.h"
 #include "overlay_row_fill.h"
+#include "support_file.h"
 
 #include "common/text.h"
 
@@ -12,12 +13,12 @@
  * reading decision and whoever changes it should have to change one list. */
 typedef enum utilities_slot {
     UTILITIES_DEV_MENU_SIZE = 0,
-    /* The chat's key stood after this one until it moved to a heading of its own. It was the last
-     * slot, so taking it out moved no slot and no id above it. */
-    UTILITIES_OPEN_KEY
+    UTILITIES_OPEN_KEY,
+    UTILITIES_SUPPORT,
+    UTILITIES_SUPPORT_NOTE
 } utilities_slot_t;
 
-_Static_assert((uint32_t)UTILITIES_OPEN_KEY + 1u == OVERLAY_UTILITIES_ROW_COUNT,
+_Static_assert((uint32_t)UTILITIES_SUPPORT_NOTE + 1u == OVERLAY_UTILITIES_ROW_COUNT,
                "the slot enum and OVERLAY_UTILITIES_ROW_COUNT have to end together, or the last "
                "row is either built and never drawn or drawn and never built");
 
@@ -56,6 +57,17 @@ void overlay_utilities_row(uint32_t slot, const char *editing_text, bool capturi
         out->value[sizeof out->value - 1] = '\0';
         return;
 
+    case UTILITIES_SUPPORT:
+        out->kind = OVERLAY_ROW_ACTION;
+        overlay_row_label(out->label, "Make a support file (to report a bug)");
+        return;
+
+    case UTILITIES_SUPPORT_NOTE:
+        out->kind      = OVERLAY_ROW_INFO;
+        out->available = false;   /* a note, never clicked */
+        support_file_note(out->label, sizeof out->label, &out->warn);
+        return;
+
     default:
         /* Past the end. Answered as an empty unavailable row rather than left as whatever the
          * caller's struct held: a caller asking for a slot that does not exist has a bug, and a
@@ -73,8 +85,7 @@ bool overlay_utilities_row_is_key(uint32_t slot)
 
 bool overlay_utilities_toggle(uint32_t slot)
 {
-    (void)slot;
-    return false;    /* no row here is a switch: one is typed, the other binds a key */
+    return (utilities_slot_t)slot == UTILITIES_SUPPORT && support_file_make();
 }
 
 bool overlay_utilities_commit(uint32_t slot, const char *text)

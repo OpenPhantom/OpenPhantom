@@ -28,8 +28,8 @@ settings now, and a player looking for any of those was looking under the wrong 
   level a new game starts at), **Engine** (the draw distance, the field of view, the fog and the
   subtitle size), **Controls** (the control scheme), **Multiplayer** (the key that opens the
   multiplayer chat, and two buttons for a player who is stuck in a session), **Window**,
-  **Frame rate**, **Menus** (this panel's own size and key, and whether this patch's settings
-  appear on the game's own screens) and **Dismemberment**. The three used while standing in a
+  **Frame rate**, **Menus** (this panel's own size and key, the support file, and whether this
+  patch's settings appear on the game's own screens) and **Dismemberment**. The three used while standing in a
   level, which is where the panel is opened from, are at the top, with **Festive** beside the
   cheats.
 
@@ -1633,15 +1633,32 @@ number this can default to that is right everywhere, so it is a row and not a co
 
 **It takes effect on the next frame, and it moves itself while it is being used.** Committing a
 value redraws the menu at the new size immediately, including the row that was just typed into.
-This row is near the bottom because a control that moves while you are working it is easier to
-find again at the end of a group than in the middle of one. Only the two key bindings sit below
-it, and each is used once.
+Under it sit the key binding and the support file's button.
 
 **The value is owned by `dev_menu_size_row.c`, not by the drawing.** The row is asked for the
 current scale on every frame and answers from memory, reading the ini only on the first ask of a
 session. Writing goes the other way, straight to the ini, so the setting survives a restart in the
 same place the drawing would have looked for it anyway. Nothing here calls into another mod, so
 this row works whatever else is or is not in the `mods` folder.
+
+## The support file
+
+`Make a support file (to report a bug)`, the third row under **Menus**, writes
+`openphantom_support.txt` into the game folder. A report without the log cannot be looked into, and
+asking for the log, then for the settings, then for the log before that takes a player days. The
+file holds all of it: the patch, Windows or Wine and the graphics card, the programs and libraries
+in the game folder and in `mods` with their sizes and days, the settings of `engine_fixes.ini`,
+`obi.ini` and `dxwrapper.ini` without their comments, and the logs of this run and the last one.
+Nothing is sent anywhere; the player attaches the file where they report the problem.
+
+It is made to be posted, so `support_text.c` blanks out the user name inside a path, internet
+addresses, and the multiplayer settings that name the player or say where they connect. The names
+of other players in a session can still stand in the log, and the top of the file says so. A log of
+more than two megabytes is sent as its first 400 KB and its last 1.6 MB, with a line where the rest
+was. The file is written beside itself and moved into place, so a press that fails leaves the older
+file whole. A line under the row says what came of it.
+
+`legacy/unittests/support_text.c` covers what is blanked and what is not.
 
 ## The panel had a row limit it could reach
 

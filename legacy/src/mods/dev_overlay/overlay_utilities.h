@@ -31,9 +31,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* In the order they are drawn: the panel's own size and the key that opens it. The key comes last
- * because it is the row nobody needs twice. */
-#define OVERLAY_UTILITIES_ROW_COUNT 2u
+/* In the order they are drawn: the panel's own size, the key that opens it, and the button that
+ * makes the support file with a line under it. */
+#define OVERLAY_UTILITIES_ROW_COUNT 4u
 
 /* Fills everything about one row except `group` and `id`, which belong to the caller's numbering.
  *
@@ -46,8 +46,7 @@ void overlay_utilities_row(uint32_t slot, const char *editing_text, bool capturi
 /* True when this slot binds a key, the same question for the other kind of edit. */
 bool overlay_utilities_row_is_key(uint32_t slot);
 
-/* Always false: no row here is a switch. Kept so every group answers the same four
- * questions. */
+/* Presses the button. False for any other slot, and when the support file could not be written. */
 bool overlay_utilities_toggle(uint32_t slot);
 
 /* Commits typed text to a value row. False when the slot is not a value row or the text is not a

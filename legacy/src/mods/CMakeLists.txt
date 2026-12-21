@@ -544,6 +544,8 @@ add_engine_fix(dev_overlay
     controls_file.c
     controls_save_row.c
     controls_extra_row.c
+    support_text.c
+    support_file.c
     overlay_controls.c
     overlay_picture.c
     overlay_fog.c

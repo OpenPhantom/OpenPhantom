@@ -144,7 +144,11 @@ void overlay_model_value_append(char digit)
      * refused outright rather than accepted and left to fail atof() later, the same "do not accept
      * what cannot mean anything" reasoning overlay_model_search_append() above applies to its own,
      * much wider, set of allowed characters. */
-    if (digit != '.' && (digit < '0' || digit > '9')) {
+    if (digit == '-') {
+        if (edit.typed[0] != '\0') {
+            return; /* Minus is only allowed at the start. */
+        }
+    } else if (digit != '.' && (digit < '0' || digit > '9')) {
         return;
     }
     if (digit == '.' && strchr(edit.typed, '.') != NULL) {

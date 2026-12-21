@@ -24,7 +24,7 @@
 
 /* The draw distance, its slider, the number in force, its two gates; the field of view and its
  * slider; the subtitle size and its slider. */
-#define OVERLAY_PICTURE_ROW_COUNT 9u
+#define OVERLAY_PICTURE_ROW_COUNT 13u
 
 /* The drawn slots, in order, and the order the table in overlay_picture.c builds them in.
  *
@@ -49,10 +49,14 @@ typedef enum overlay_picture_slot {
     OVERLAY_PICTURE_FOV,
     OVERLAY_PICTURE_FOV_TRACK,
     OVERLAY_PICTURE_SUBTITLE_SIZE,
-    OVERLAY_PICTURE_SUBTITLE_SIZE_TRACK
+    OVERLAY_PICTURE_SUBTITLE_SIZE_TRACK,
+    OVERLAY_PICTURE_CAMERA_PITCH,
+    OVERLAY_PICTURE_CAMERA_PITCH_TRACK,
+    OVERLAY_PICTURE_CAMERA_HEIGHT,
+    OVERLAY_PICTURE_CAMERA_HEIGHT_TRACK
 } overlay_picture_slot_t;
 
-_Static_assert((uint32_t)OVERLAY_PICTURE_SUBTITLE_SIZE_TRACK + 1u == OVERLAY_PICTURE_ROW_COUNT,
+_Static_assert((uint32_t)OVERLAY_PICTURE_CAMERA_HEIGHT_TRACK + 1u == OVERLAY_PICTURE_ROW_COUNT,
                "the slot enum and OVERLAY_PICTURE_ROW_COUNT have to end together, or the last "
                "row is either built and never drawn or drawn and never built");
 

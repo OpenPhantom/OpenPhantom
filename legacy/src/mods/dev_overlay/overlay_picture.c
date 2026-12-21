@@ -11,6 +11,7 @@
 #include "view_range_live_row.h"
 #include "view_range_row.h"
 
+#include "common/ini.h"
 #include "common/text.h"
 
 /* The slot enum and its assert are in overlay_picture.h, because session_lock.c addresses four
@@ -126,6 +127,92 @@ static bool draw_distance_host_word(char *out, size_t size, bool *on)
            overlay_host_number_word(value, view_range_row_format, out, size);
 }
 
+#define CAMERA_SECTION "enhanced_input"
+#define CAMERA_PITCH_KEY "CameraPitchOffset"
+#define CAMERA_HEIGHT_KEY "CameraHeightOffset"
+
+static float camera_clamp(float value, float low, float high, float fallback)
+{
+    /* Also reject NaN: both ordered comparisons are false for it. */
+    if (!(value >= low))
+        return value < low ? low : fallback;
+    if (value > high)
+        return high;
+    return value;
+}
+
+static bool camera_pitch_now(float *out)
+{
+    *out = camera_clamp(
+        ini_read_float(CAMERA_SECTION, CAMERA_PITCH_KEY, 10.0f),
+        -90.0f, 90.0f, 10.0f);
+    return true;
+}
+
+static bool camera_height_now(float *out)
+{
+    *out = camera_clamp(
+        ini_read_float(CAMERA_SECTION, CAMERA_HEIGHT_KEY, -1.0f),
+        -100.0f, 100.0f, -1.0f);
+    return true;
+}
+
+static bool camera_pitch_set(float value)
+{
+    return ini_write_float(CAMERA_SECTION, CAMERA_PITCH_KEY,
+                           camera_clamp(value, -90.0f, 90.0f, 10.0f), 2);
+}
+
+static bool camera_height_set(float value)
+{
+    return ini_write_float(CAMERA_SECTION, CAMERA_HEIGHT_KEY,
+                           camera_clamp(value, -100.0f, 100.0f, -1.0f), 2);
+}
+
+/* Reuse the existing locale-independent positive parser after removing a sign. */
+static bool camera_offset_parse(const char *text, float *out)
+{
+    bool negative = false;
+    float value;
+
+    if (text == NULL || out == NULL)
+        return false;
+
+    if (*text == '-') {
+        negative = true;
+        ++text;
+    }
+
+    /* view_range_row_parse also accepts a trailing x; camera values do not. */
+    for (const char *p = text; *p != '\0'; ++p) {
+        if (*p == 'x' || *p == 'X')
+            return false;
+    }
+
+    if (!view_range_row_parse(text, &value))
+        return false;
+
+    *out = negative ? -value : value;
+    return true;
+}
+
+static void camera_offset_format(float value, char *out, size_t size)
+{
+    text_format(out, size, "%.2f", (double)value);
+}
+
+static bool camera_pitch_standard(float *out)
+{
+    *out = 10.0f;
+    return true;
+}
+
+static bool camera_height_standard(float *out)
+{
+    *out = -1.0f;
+    return true;
+}
+
 static const overlay_kit_entry_t ROWS[] = {
     /* The accepted range is in the label rather than left for a player to discover by having a
      * number refused. Both ends are compile-time constants here, unlike the field of view, so
@@ -209,7 +296,33 @@ static const overlay_kit_entry_t ROWS[] = {
       .maximum    = SUBTITLE_SIZE_MAX,
       .step       = 0.01f,
       .coarse     = 0.10f,
-      .standard   = subtitle_size_standard }
+      .standard   = subtitle_size_standard },
+    {
+        .type = OVERLAY_KIT_NUMBER,
+        .label = "Camera pitch offset (-90 to 90)",
+        .number = camera_pitch_now,
+        .set_number = camera_pitch_set,
+        .format = camera_offset_format,
+        .parse = camera_offset_parse,
+        .minimum = -90.0f,
+        .maximum = 90.0f,
+        .step = 0.1f,
+        .coarse = 0.5f,
+        .standard = camera_pitch_standard
+    },
+    {
+        .type = OVERLAY_KIT_NUMBER,
+        .label = "Camera height offset (-2 to 2)",
+        .number = camera_height_now,
+        .set_number = camera_height_set,
+        .format = camera_offset_format,
+        .parse = camera_offset_parse,
+        .minimum = -2.0f,
+        .maximum = 2.0f,
+        .step = 0.01f,
+        .coarse = 0.1f,
+        .standard = camera_height_standard
+    }
 };
 
 #define ROW_ENTRIES ((uint32_t)(sizeof ROWS / sizeof ROWS[0]))

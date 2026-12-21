@@ -257,8 +257,8 @@ void enhanced_input_set_free_look(bool enabled)
  * frame count survives as the fallback for a frame clock that did not resolve, the one case where
  * there is nothing better to count.
  */
-#define SWITCH_POLL_SECONDS 1.0f
-#define SWITCH_POLL_FRAMES_UNCLOCKED 60u
+#define SWITCH_POLL_SECONDS 0.1f
+#define SWITCH_POLL_FRAMES_UNCLOCKED 6u
 
 static void poll_switches(void)
 {
@@ -302,6 +302,10 @@ static void poll_switches(void)
         frames  = 0;
     }
 
+    input_config_set_camera_offsets(
+        ini_read_float(INPUT_SECTION, "CameraPitchOffset", 10.0f),
+        ini_read_float(INPUT_SECTION, "CameraHeightOffset", -1.0f)
+    );
     strafe        = ini_read_bool(INPUT_SECTION, "Strafe", seen_strafe);
     free_look     = ini_read_bool(INPUT_SECTION, "FreeLook", seen_free_look);
     camera_follow = ini_read_bool(INPUT_SECTION, "CameraFollow", seen_camera_follow);

@@ -72,6 +72,7 @@
 
 #include "move_mode.h"
 #include "rider_floor.h"
+#include "sinking_water.h"
 
 #include "common/detour.h"
 #include "common/host_image.h"
@@ -272,4 +273,7 @@ void ground_clip_fix_install(void)
      * carried by a mover rather than pushed by a contact. Installed after it, and optional,
      * so a failure there leaves the contact guard standing. */
     (void)rider_floor_install();
+
+    /* The third is a swimmer, held to a water surface that goes down through the floor. */
+    (void)sinking_water_install();
 }

@@ -234,6 +234,8 @@ add_engine_fix(ground_clip_fix
     move_mode.c
     creeping_mover.c
     rider_floor.c
+    sinking_water.c
+    water_depth.c
 )
 
 add_engine_fix(sound_lifetime_fix

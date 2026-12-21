@@ -2,7 +2,8 @@
 
 **Produces:** `ground_clip_fix.dll` -> `mods\`
 
-Stops a character being pushed down through the floor it is standing on.
+Stops a character being pushed down through the floor it is standing on, and a swimmer being taken
+through the floor of a pool whose water is let out.
 
 ## Supported executables
 
@@ -128,12 +129,29 @@ An earlier attempt guarded the wrong invariant, refusing to leave a rider below 
 contact had selected. It never fired once. That is itself the evidence: the floor under them
 descends with them, so by that measure nothing was ever wrong.
 
+## The pool that drains
+
+Reported as falling through the world while waiting in a pool for the water to go down.
+
+The swim tick at `0x0044D2CB` puts the player's feet 0.72 under the surface on every step, then ends
+the swim if the water there is less than half a unit deep. It measures from the feet it has just
+placed, so the answer is always 0.72. Water that a level lowers past the pool's floor therefore
+takes the swimmer with it. The floor probe at `0x0040BE00` accepts a floor up to one unit above the
+feet; past that there is none, the swim turns into a fall, and after eight units the fall is a
+death, with the camera looking down from above.
+
+It is a fault of the 1999 game and none of these mods takes part in it. `SinkingWater` answers the
+one call that asks for the surface. While more than 0.22 of a unit stands over the floor the
+engine's own answer goes back untouched. Under that, the answer is the height that puts the feet on
+the floor, and the engine's own test ends the swim.
+
 ## Configuration: `[ground_clip_fix]`
 
 | Key | Default | Meaning |
 |---|---|---|
 | `Enabled` | `1` | off leaves the engine's own behaviour, and says so in the log |
 | `CrusherCarry` | `1` | guard both routes by which a crusher takes a character down with it. Off restores the engine's own behaviour, including the descent through the floor. Installed both-or-neither: either half alone leaves the fault in place, so a partial install would report success and change nothing |
+| `SinkingWater` | `1` | put a swimmer on the floor when the water sinks to it. Off lets the water take them through it, as in the retail game |
 
 ## Engine locations
 
@@ -141,6 +159,7 @@ descends with them, so by that measure nothing was ever wrong.
 |---|---|---|
 | contact handler, `enemy.c` | `0x436A68` | detoured; a contact push is taken back off a character nothing will collision test |
 | `bapmap_carryRider` | `0x40AF4C` | detoured over a 9-byte prologue, **only** when `CrusherCarry=1`; the engine's body still runs and only the rider position it hands back is refused |
+| the swim tick | `0x44D321` | one call redirected, **only** when `SinkingWater=1`; it asks how high the water stands over the feet |
 | `move_snapToGround` | `0x42ADB4` | detoured over a 6-byte prologue, **only** when `CrusherCarry=1`; the snap is declined for a character standing on a crusher the carry already refused, and only while the floor is below the feet |
 
 The contacted body comes from a global read out of the matched operand at `+0x07`, never written
@@ -188,6 +207,9 @@ because dropping one would let a mover already being refused start carrying agai
 its run.
 
 ## Testing status
+
+`SinkingWater` was worked out from the engine's code. The rule is unit tested in
+`legacy/unittests/water_depth.c`; the pool itself has not been played with it yet.
 
 **Accepted in the game, on both counts.** Bumped and jumped on in the level where the fault was
 reported: the character held her position for the whole run and no character in the level changed

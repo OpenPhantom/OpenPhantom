@@ -1075,6 +1075,9 @@ add_unit_test(move_mode ground_clip_fix ground_clip_fix/move_mode.c)
 
 add_unit_test(creeping_mover ground_clip_fix ground_clip_fix/creeping_mover.c)
 
+# When a swimmer is put on the floor of a pool whose water is let out.
+add_unit_test(water_depth ground_clip_fix ground_clip_fix/water_depth.c)
+
 # The camera hand-back's one decision, and it is mostly about what it refuses. Being too
 # permissive here does not fail loudly, it takes the camera off a cutscene or a death shot,
 # which reads as the engine misbehaving rather than as this module doing it.

@@ -68,7 +68,8 @@ being held off", which sets the pacing stamp to at least one second from now. Th
 `ai_runMenu` itself does when it refuses a visit, applied to the visits the script never makes. The
 moment the voice ends the script's gate passes and the node refreshes the stamp itself. A voice
 channel that never reported done would hold the box with the player in it, so one conversation is
-held for at most fifteen seconds, after which the engine closes it as it always did.
+held for at most fifteen seconds, after which the engine closes it as it always did. Time spent in
+the pause menu does not count.
 
 `enemy_isFacingTarget` is detoured. The original answers first and its answer stands, with one
 exception: when it says no, the second argument is set, a conversation is active with rows, and its

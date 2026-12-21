@@ -20,12 +20,13 @@ settings now, and a player looking for any of those was looking under the wrong 
 * **Original** holds two groups: the eleven codes the shipped console can switch on and off, and
   the sixteen it can only run once, typed in retail one backspace and one line of text at a
   time. Here they are both just rows in the same tab.
-* **OpenPhantom** shows thirteen headings, each named for what is under it rather than for the
+* **OpenPhantom** shows fourteen headings, each named for what is under it rather than for the
   DLL that reads it, in the order they are wanted: **Cheats**, **Festive** (seasonal switches,
   snow first), **Free camera** (that cheat with its key
   and its instructions), **Entity spawner** (any actor in the game, in front of you or where the
-  mouse puts it), **Appearance** (who the player looks like), **Level selection** (the skip, and the
-  level a new game starts at), **Engine** (the draw distance, the field of view, the fog and the
+  mouse puts it), **Appearance** (who the player looks like), **Cut content** (the
+  characters and models the game ships and never shows, to spawn or to look like), **Level
+  selection** (the skip, and the level a new game starts at), **Engine** (the draw distance, the field of view, the fog and the
   subtitle size), **Controls** (the control scheme), **Multiplayer** (the key that opens the
   multiplayer chat, and two buttons for a player who is stuck in a session), **Window**,
   **Frame rate**, **Menus** (this panel's own size and key, the support file, and whether this
@@ -67,7 +68,7 @@ setting that has to be looked at in the game costs one keypress each way instead
 does NOT survive is what was half done, a key capture waiting or a number half typed, because
 either would reach into the game. A folded heading carries a short word on the right saying what
 is under it, `2 on`, `ON`, the name of a chosen entry, or `session` when a running session has
-taken the whole group, so a list of thirteen bands answers most questions without being opened.
+taken the whole group, so a list of fourteen bands answers most questions without being opened.
 
 The word is worked out from the rows and not asked of each group, which is what keeps it from
 disagreeing with what the group draws. SWITCHES are counted: a list counts none of its entries,
@@ -788,14 +789,16 @@ longer named and the count at the end of the world carries them. Without it a wi
 a wish that never left looked the same in a log.
 
 **What is offered.** The list is shelved under headings: From this level, Figures, Creatures and
-droids, Vehicles, Pickups, Guns, each sorted by the name a person reads. A file is offered when the
+droids, Vehicles, Pickups, Guns, Cut characters and Cut models, each sorted by the name a person reads. A file is offered when the
 data say it is safe to raise, four gates in this order (`entity_offer.c`):
 
 * no clip at all: never. The spawn plays clip 0, the play refuses it on a file with no tracks and
   leaves the animation slot at -1, and the script opcodes then write in front of the track array.
   Eighteen files of the archive have no clip, and no retail level places one of them.
 * `inviso.baf`: never, the engine's own script anchor with no body.
-* a node named `head` or `chest`: a figure, as before.
+* a node named `head` or `chest`: a figure, as before. So is one of the ten cut models
+  (`cut_content.c`), which have neither and which no level gives a class, because no level places
+  them: each has a clip, so the spawn binds it, and each is raised to stand still.
 * a class the eleven retail levels place the file under: 1 to 3 a living thing, 10 to 27 a pickup
   (the player's pickup range), 4 with the nodes `turret` and `target` the one gun, `tripod.baf`.
   Class 0 (props, ships, quest items) and class 8 (the tank) are not proven for a copy and are left
@@ -804,13 +807,13 @@ data say it is safe to raise, four gates in this order (`entity_offer.c`):
 The classes live in the levels, which the panel never reads, so they are carried as generated data,
 `entity_class_data.h`, one row per archive file with its clip count and node facts, written by
 `tools/census_entity_classes.py` from `big.lab` and the retail levels (`--check` compares the
-committed table with the data). The unit test runs the rule over every row: 303 files, 204 offered,
-99 refused, not one of the clipless files among the offered. At run time the archive is read as
+committed table with the data). The unit test runs the rule over every row: 303 files, 214 offered,
+89 refused, not one of the clipless files among the offered. At run time the archive is read as
 before and held against the table, and a line says what the offer came to and how far the two
 agree.
 
 A pickup is raised as its own class, so the player takes it up as the level's own, and it runs the
-still script whatever the behaviour row says, which then reads `n/a`, as it does for the gun. Both
+still script whatever the behaviour row says, which then reads `n/a`, as it does for the gun and for a cut model. All
 are functions of the file name, so no behaviour number is added and every machine of a session
 builds the same copy. In a session a pickup the host takes is gone for everyone: its life ends on
 the host, and every client gives up its copy. One a client takes is taken on that client only, and
@@ -1059,6 +1062,44 @@ nothing holds the pool, and the host's stay where they are.
 
 On the loopback, or beside a multiplayer older than the copies, the group stays locked for the
 length of the session, since a copy nobody hands a key out for cannot be shown to anybody else.
+
+### Cut content
+
+The archive holds characters and models that no level shows: twenty five figures and ten things.
+They are in three places in the panel, always apart from what the game uses. The entity spawner's
+list ends with two shelves, **Cut characters** and **Cut models**. **Appearance** ends with a
+heading, **Cut characters**, over the twenty that can be worn. And **Cut content** is a heading of
+its own, under those two, which brings both together for these files alone:
+
+* **Cut character to spawn** and **Cut model to spawn** each open a list, and a pick closes it.
+* **Place with the mouse** places the pick. It is the entity spawner's own mode, with its keys, its
+  corners and its limits, and the pick is the spawner's own too, so the two groups always agree.
+  What a spawned character does and the remove are rows of **Entity spawner**, as a note says.
+* **Cut character to look like** opens the twenty. A second press on the one worn goes back to the
+  player's own body, as in **Appearance**.
+
+**What counts as cut** (`cut_content.h`): the file has a clip, none of the eleven retail levels
+places it, no script gives it and the program does not name it. Fourteen of them are loaded by
+Coruscant, which then never places one, and `spawn_actor` is the only thing in the game that brings
+a level's model out, always by a placement. The unit test holds every file against the generated
+table: it is in the archive, it has a clip, it has no placement.
+
+| | Files |
+|---|---|
+| Characters, to spawn and to look like | `21b`, `21bgrn`, `21bgry`, `2twigrn`, `barada`, `bugeye5`, `corbum1` to `corbum5`, `corhum3`, `corthug3`, `gungkid1`, `quarcor1`, `quifinal`, `r3poblk`, `r3poprp`, `senldr`, `teemto` |
+| Characters, to spawn only | `r2blu1`, `r2grn1`, `r2jabba`, `r2yel1`, `sebulbap` |
+| Models | `falcor`, `fedbox1`, `keymisc`, `keyyel`, `pwrbazk1`, `pwrpist1`, `shot2`, `shotblue`, `shotcurl`, `shotred` |
+
+The five that cannot be worn have no waist, chest and head for the player's own animations to move,
+which is what `r2d2.baf` lacks as well. A cut weapon or key is a model to look at and not a pickup:
+no level says what it would have given, so nothing takes it up. Left out are the eighteen files with
+no clip, which the engine cannot raise, and two specks too small to see, `particle` and `sprkwht`.
+
+The names are what the film calls the character where that is known, and what is seen where it is
+not. In a session the spawning rows follow the entity spawner's rule and the bodies are each
+player's own. Another player sees a cut body only with a build that knows it; an older one leaves the
+player in their own. The bodies are written in code and not in `characters.ini`, because a session
+compares that file and turns away a player whose copy differs.
 
 ## The eleven original toggle codes
 

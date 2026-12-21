@@ -27,7 +27,7 @@ static bool fold_open;
  * part out for itself, which is how the mode and the rows came to disagree in the first place. */
 static bool group_usable;
 
-static void read_the_group(void)
+const char *overlay_spawn_why_not(void)
 {
     spawn_reason_facts_t facts;
 
@@ -36,7 +36,7 @@ static void read_the_group(void)
      * points at, and two lists of one state are the pair that drifts. */
     spawn_reason_group_facts(&facts, session_lock_holds_the_spawner(), npc_spawn_link_active(),
                              npc_spawner_is_available(), npc_spawner_kind_count());
-    group_usable = spawn_reason_why(&facts, SPAWN_REASON_GROUP) == NULL;
+    return spawn_reason_why(&facts, SPAWN_REASON_GROUP);
 }
 
 /* The kind list's rows while it is open: a kind's index, or a shelf's heading written as -1 minus
@@ -182,7 +182,7 @@ static spawn_what_t what_is(uint32_t slot, uint32_t *index)
 
 uint32_t overlay_spawn_row_count(void)
 {
-    read_the_group();   /* once a rebuild, before any row of it is built */
+    group_usable = overlay_spawn_why_not() == NULL;   /* once a rebuild, before any row is built */
     if (list_open) {
         build_list();
     }
@@ -205,9 +205,8 @@ static bool chosen_kind(npc_spawner_kind_t *out)
     return chosen >= 0 && npc_spawner_kind((uint32_t)chosen, out);
 }
 
-/* The words a kind is shown by: the name a person reads and the stem behind it, or the stem. */
-static void kind_words(const npc_spawner_kind_t *kind, bool with_stem, char *out,
-                       uint32_t out_size)
+void overlay_spawn_kind_words(const npc_spawner_kind_t *kind, bool with_stem, char *out,
+                              uint32_t out_size)
 {
     const char *name = entity_name_of(kind->file);
 
@@ -220,14 +219,15 @@ static void kind_words(const npc_spawner_kind_t *kind, bool with_stem, char *out
     }
 }
 
-/* A pickup and the gun run one script whatever the behaviour row says (spawn_scripts.c), so for
- * those the row reads n/a rather than promising something that will not happen. */
+/* A pickup, the gun and a cut model run one script whatever the behaviour row says
+ * (spawn_scripts.c), so for those the row reads n/a rather than promising something that will not
+ * happen. */
 static bool behaviour_is_ignored(void)
 {
     npc_spawner_kind_t kind;
 
-    return chosen_kind(&kind) && (kind.section == ENTITY_SECTION_PICKUPS ||
-                                  kind.section == ENTITY_SECTION_GUNS);
+    return chosen_kind(&kind) && (kind.section == ENTITY_SECTION_GUNS ||
+                                  entity_offer_stands_still(kind.file));
 }
 
 static void key_chip(spawn_key_t which, bool capturing, overlay_row_t *out)
@@ -277,7 +277,7 @@ static void entry_row(uint32_t index, overlay_row_t *out)
     out->on = (npc_spawner_chosen() == (int32_t)index);
     /* The name and the stem, which a search finds either way, and for the level's own kinds how
      * many it placed, which says at a glance whether this is the level's crowd or its one boss. */
-    kind_words(&kind, true, words, sizeof words);
+    overlay_spawn_kind_words(&kind, true, words, sizeof words);
     if (kind.foreign) {
         text_format(line, sizeof line, "    %s", words);
     } else {
@@ -321,14 +321,14 @@ static void action_row(spawn_what_t what, overlay_row_t *out)
         out->available = group_usable && npc_spawner_chosen() >= 0 &&
                          spawn_place_state()->available;
         if (chosen_kind(&kind)) {
-            kind_words(&kind, false, out->value, sizeof out->value);
+            overlay_spawn_kind_words(&kind, false, out->value, sizeof out->value);
         }
         return;
     case SPAWN_KIND:
         overlay_row_label(out->label, list_open ? "Entity to spawn (pick one)" : "Entity to spawn");
         out->available = group_usable;   /* the rule already asked for a kind to offer */
         if (chosen_kind(&kind)) {
-            kind_words(&kind, false, out->value, sizeof out->value);
+            overlay_spawn_kind_words(&kind, false, out->value, sizeof out->value);
         } else {
             text_format(out->value, sizeof out->value, "None");
         }

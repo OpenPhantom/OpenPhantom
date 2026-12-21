@@ -4,6 +4,8 @@
  * the whole of the interaction: the swap decides for itself whether a row means "put this on" or
  * "go back", because going back is a model and not a separate row (character_model_select).
  *
+ * The characters no level shows come last, under a heading of their own (cut_content.h).
+ *
  * It sits next to the NPC spawner because both are about the bodies in the level rather than
  * about the picture or the controls, and because a player looking for "play as somebody else"
  * looks at the two of them in turn.

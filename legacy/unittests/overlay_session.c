@@ -90,6 +90,11 @@ static const taken_row_t EXPECTED[] = {
      * SEGMENT kind, so it also holds the lock to that kind. */
     { "Entity spawner", "Spawned entities" },
     { "Entity spawner", "Remove spawned entities" },
+    /* The cut content's three spawning rows go with the spawner they work through. The character to
+     * look like stays the player's, as the whole of Appearance does. */
+    { "Cut content", "Cut character to spawn" },
+    { "Cut content", "Cut model to spawn" },
+    { "Cut content", "Place with the mouse" },
     { "Level selection", "Skip to next level (debug)" },
     { "Engine", "Draw distance (1.0 to 2.5)" },
     { "Engine", "" },

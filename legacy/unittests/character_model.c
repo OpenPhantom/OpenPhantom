@@ -13,27 +13,31 @@
 #include "unittest.h"
 
 #include "character_model.h"
+#include "cut_content.h"
 
 #include <string.h>
 
 int main(void)
 {
-    ut_section("the roster is five names plus whatever the data file lists");
+    ut_section("the roster is five names, whatever the data file lists, and the cut characters");
     /* The actor table is read out of characters.ini by another module and nothing loaded it here,
-     * so what is left is the five the roster starts with. Those five are not a measurement: they
+     * so what is left is the five the roster starts with and the cut characters it ends with,
+     * which are written in code (cut_content.c). Those five are not a measurement: they
      * are the only assets a player can already be wearing, and their rows exist so that the model
      * he is in reads Current and so that going back is a row rather than a special case. Four of
      * them are the hero asset table's own four names and the fifth is Mace, who rides Qui-Gon's
      * slot. Which of the shipped assets may be WORN is measured on the live pair when a row is
      * chosen. */
-    ut_check(character_model_count() == 5u,
-             "with no actor table loaded the roster is the five a player can already be in");
+    ut_check(character_model_count() == 5u + CUT_CONTENT_WEARABLE,
+             "with no actor table loaded the roster is the five a player can already be in and the "
+             "cut characters");
     ut_check(character_model_name(0) != NULL, "the first row has a name");
     ut_check(character_model_name(1) != NULL, "so has the second");
     ut_check(character_model_name(2) != NULL, "so has the third");
     ut_check(character_model_name(3) != NULL, "so has Panaka's");
     ut_check(character_model_name(4) != NULL, "so has the Queen's");
-    ut_check(character_model_name(5) == NULL, "and a row past the end has none");
+    ut_check(character_model_name(5u + CUT_CONTENT_WEARABLE) == NULL,
+             "and a row past the end has none");
 
     ut_section("which row an asset name belongs to");
     ut_check(character_model_candidate_of("obiwan.baf") == 0, "obiwan is the first");
@@ -46,12 +50,14 @@ int main(void)
     ut_check(character_model_candidate_of("mace.b3d") == 2,
              "everything after the last dot is the file's, not the actor's");
 
+    ut_check(character_model_candidate_of("quifinal.baf") >= 5,
+             "and quifinal, the duel's Qui-Gon, is a cut character and has a row past the five");
+
     ut_section("an asset the roster does not carry has no row");
-    /* These three carry Obi-Wan's 48 nodes in his order and would translate perfectly, which is
+    /* The first two carry Obi-Wan's 48 nodes in his order and would translate perfectly, which is
      * the point: the answer here is about the ROSTER and not about compatibility. They reach the
      * panel through the actor table when it is loaded, like every other asset. */
-    ut_check(character_model_candidate_of("quifinal.baf") == -1, "quifinal has no row of its own");
-    ut_check(character_model_candidate_of("quigung.baf") == -1, "nor has quigung");
+    ut_check(character_model_candidate_of("quigung.baf") == -1, "quigung has no row of its own");
     ut_check(character_model_candidate_of("quiweap.baf") == -1, "nor has quiweap");
     ut_check(character_model_candidate_of("queennpc.baf") == -1,
              "nor has the Queen's stand in, whose name merely begins like hers");

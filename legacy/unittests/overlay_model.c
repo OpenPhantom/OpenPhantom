@@ -104,7 +104,7 @@ static void test_fresh_panel(void)
              "opened for the free camera, the spawner and the settings far more often than for a "
              "retail code, and the other way round cost a click on every game start");
     ut_check(overlay_model_row_count() == HEADINGS,
-             "every group starts folded, so that tab is its thirteen headings and nothing else");
+             "every group starts folded, so that tab is its fourteen headings and nothing else");
     ut_check(first_row_is_group(), "and the first of those rows is a heading");
     ut_check(overlay_model_search()[0] == '\0', "with nothing typed");
 
@@ -125,10 +125,10 @@ static void test_folding(void)
     overlay_model_set_tab(OVERLAY_TAB_OPENPHANTOM);
     overlay_model_rebuild();
     ut_check(overlay_model_row_count() == HEADINGS,
-             "the OpenPhantom tab shows thirteen headings now, named for what is under them: "
-             "cheats, festive, free camera, entity spawner, appearance, level selection, engine, "
-             "controls, multiplayer, window, frame rate, menus and dismemberment, all folded to "
-             "start with");
+             "the OpenPhantom tab shows fourteen headings now, named for what is under them: "
+             "cheats, festive, free camera, entity spawner, appearance, cut content, level "
+             "selection, engine, controls, multiplayer, window, frame rate, menus and "
+             "dismemberment, all folded to start with");
     overlay_model_toggle_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM);
     overlay_model_rebuild();
     ut_check(overlay_model_row_count() == HEADINGS + OVERLAY_CHEATS_ROW_COUNT,
@@ -257,10 +257,14 @@ static void test_cheats_end(void)
 
 static void test_levels_group(void)
 {
-    ut_section("the level selection group, under the appearance");
+    ut_section("the level selection group, under the cut content");
     ut_check(overlay_model_row(MSWAP_ROW(0u), &row) &&
+                 row.kind == OVERLAY_ROW_GROUP && strcmp(row.label, "Cut content") == 0,
+             "the cut content stands under the appearance, the second of the two groups whose "
+             "work it does");
+    ut_check(overlay_model_row(CUT_ROW(0u), &row) &&
                  row.kind == OVERLAY_ROW_GROUP && strcmp(row.label, "Level selection") == 0,
-             "its heading follows the appearance heading, both folded: what is chosen once is "
+             "its heading follows that one, both folded: what is chosen once is "
              "drawn below what is used while standing in a level");
     overlay_model_toggle_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM_LEVELS);
     overlay_model_rebuild();
@@ -580,11 +584,11 @@ static void test_group_folds_back(void)
     overlay_model_rebuild();
     ut_check(overlay_model_row_count() == HEADINGS + OVERLAY_CHEATS_ROW_COUNT,
              "folding the level selection, the spawner and the free camera leaves the cheats "
-             "open under the thirteen headings");
+             "open under the fourteen headings");
     overlay_model_toggle_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM);
     overlay_model_rebuild();
     ut_check(overlay_model_row_count() == HEADINGS,
-             "and folding the cheats leaves the thirteen headings alone");
+             "and folding the cheats leaves the fourteen headings alone");
 }
 
 static void test_original_actions_group(void)
@@ -623,7 +627,7 @@ static void test_typing_opens_the_hit_group(void)
     ut_section("typing opens the group that has hits, and clearing puts it back");
     overlay_model_reset();
     overlay_model_set_tab(OVERLAY_TAB_OPENPHANTOM);
-    ut_check(row_count_after("") == HEADINGS, "all thirteen headings folded to start with");
+    ut_check(row_count_after("") == HEADINGS, "all fourteen headings folded to start with");
     ut_check(row_count_after("zzzz") == HEADINGS,
              "a search nothing matches leaves them folded rather than opening any of them empty");
     ut_check(row_count_after("") == HEADINGS,

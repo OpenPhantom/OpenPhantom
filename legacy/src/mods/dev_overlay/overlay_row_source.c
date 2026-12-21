@@ -7,6 +7,7 @@
 
 #include "overlay_cheats.h"
 #include "overlay_controls.h"
+#include "overlay_cut.h"
 #include "overlay_dismember.h"
 #include "overlay_festive.h"
 #include "overlay_fog.h"
@@ -71,6 +72,8 @@ uint32_t overlay_row_source_count(overlay_group_t group)
         return overlay_multiplayer_row_count();   /* three, and the line after a press */
     case OVERLAY_GROUP_OPENPHANTOM_FESTIVE:
         return overlay_festive_row_count();
+    case OVERLAY_GROUP_OPENPHANTOM_CUT:
+        return overlay_cut_row_count();       /* five, and the lists while they are open */
     case OVERLAY_GROUP_OPENPHANTOM:
     default:
         /* Every cheat but free camera and the jump-boost scale; the numbering is in
@@ -215,6 +218,10 @@ void overlay_row_source_fill(overlay_group_t group, uint32_t id, overlay_row_t *
         /* The fog's shape: the typed numbers need to know what is being typed. */
         out->id = FESTIVE_FIRST_ID + id;
         overlay_festive_row(id, overlay_edit_text_for(out->id), out);
+        return;
+    case OVERLAY_GROUP_OPENPHANTOM_CUT:
+        out->id = CUT_FIRST_ID + id;
+        overlay_cut_row(id, out);
         return;
     case OVERLAY_GROUP_OPENPHANTOM:
     default:

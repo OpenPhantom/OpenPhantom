@@ -8,7 +8,10 @@
  *                                      write 0x14c bytes in front of the track array. No retail
  *                                      level places one of those eighteen files.
  *   2. inviso.baf                      never. The engine marks it a script anchor with no body.
- *   3. a node named head or chest      yes, a figure.
+ *   3. a node named head or chest,     yes, a figure; and a cut model (cut_content.h), which no
+ *      or a named cut model            level gives a class because no level places it. It has a
+ *                                      clip, the spawn binds any model that has one, and it is
+ *                                      raised to stand still.
  *   4. a class the retail levels give it:
  *        1 to 3                        yes, a living thing
  *        10 to 27                      yes, a pickup, the range the player's contact takes up
@@ -56,6 +59,8 @@ typedef enum entity_section {
     ENTITY_SECTION_VEHICLES,
     ENTITY_SECTION_PICKUPS,
     ENTITY_SECTION_GUNS,
+    ENTITY_SECTION_CUT_FIGURES,   /* cut_content.h: in the archive, and in no level */
+    ENTITY_SECTION_CUT_MODELS,
     ENTITY_SECTION_COUNT
 } entity_section_t;
 
@@ -94,6 +99,10 @@ uint32_t entity_offer_classes(const char *file);
 /* The class a copy of `file` is raised as when it is a pickup, else 0. From the table, so it is the
  * same on every machine that runs this build. */
 int32_t entity_offer_pickup_class(const char *file);
+
+/* Whether a copy of `file` only ever stands still: a pickup and a cut model. Both have no one to
+ * face, follow or fight, so their script and the behaviour row read this one answer. */
+bool entity_offer_stands_still(const char *file);
 
 /* The table's row for `file`, or NULL; row `index` of it; and the facts a row holds. For the unit
  * test and for the one check at run time that holds the archive as read against the table. */

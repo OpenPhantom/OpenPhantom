@@ -19,21 +19,34 @@
  *
  *   the word the group's heading carries when it is folded, in both of those states;
  *
- *   and a list entry that is offered but not chosen, which no overlay_dump.c pass holds.
+ *   a list entry that is offered but not chosen, which no overlay_dump.c pass holds;
+ *
+ *   and the Cut content group, whose rows pick and place through this same spawner.
  *
  * So npc_spawner.c is replaced here by the stand in below, the one file of the model's sources
  * this programme does not link. Everything else is real, the row builder included.
+ *
+ * SIZE NOTE. Over six hundred lines since the cut content joined it, which needs the same stand in.
+ * The seam, when it grows again, is the stand in itself: moved to a file of its own, the two groups
+ * could each have a programme.
  */
 #include "unittest.h"
 
+#include "character_model.h"
+#include "character_model_roster.h"
+#include "cut_content.h"
 #include "entity_offer.h"
 #include "npc_spawn_desc.h"
 #include "npc_spawn_save.h"
 #include "npc_spawner.h"
 #include "overlay_choice.h"
+#include "overlay_cut.h"
 #include "overlay_keys.h"
 #include "overlay_layout.h"
 #include "overlay_model.h"
+#include "overlay_modelswap.h"
+#include "overlay_reason.h"
+#include "overlay_row_ids.h"
 #include "overlay_spawn.h"
 #include "session_lock.h"
 #include "spawn_place.h"
@@ -52,9 +65,9 @@
 /* ============================================================================================
  * The stand in.
  *
- * Three kinds, one per shelf the group draws a heading for, and the third is a pickup: that is
- * the kind whose script ignores the behaviour, so choosing it is how a player locks the row of
- * words without locking anything else.
+ * Five kinds, one per shelf, and the third is a pickup: that is the kind whose script ignores the
+ * behaviour, so choosing it is how a player locks the row of words without locking anything else.
+ * The last two are cut content, a character and a model.
  * ========================================================================================== */
 
 typedef struct fake_kind {
@@ -66,13 +79,17 @@ typedef struct fake_kind {
 static const fake_kind_t KINDS[] = {
     { "ddroid", "ddroid.baf", (uint8_t)ENTITY_SECTION_LEVEL   },
     { "tusken", "tusken.baf", (uint8_t)ENTITY_SECTION_FIGURES },
-    { "health", "health.baf", (uint8_t)ENTITY_SECTION_PICKUPS }
+    { "health", "pwrhlth1.baf", (uint8_t)ENTITY_SECTION_PICKUPS },
+    { "barada", "barada.baf", (uint8_t)ENTITY_SECTION_CUT_FIGURES },
+    { "falcor", "falcor.baf", (uint8_t)ENTITY_SECTION_CUT_MODELS }
 };
 #define KIND_COUNT ((uint32_t)(sizeof KINDS / sizeof KINDS[0]))
 
 /* The pickup's place in the list above, so a check can say which one it means by name. */
 #define A_FIGHTER 0u
 #define A_PICKUP  2u
+#define A_CUT_ONE 3u
+#define A_FALCON  4u
 
 static struct {
     bool     available;
@@ -489,6 +506,133 @@ static void test_the_kind_list(void)
              "with the list shut, because the answer is on the row above it now");
 }
 
+/* Row `slot` of the Cut content group as the panel built it, or false. */
+static bool cut_row(uint32_t slot, overlay_row_t *out, uint32_t *at)
+{
+    const uint32_t count = overlay_model_row_count();
+    uint32_t       i;
+
+    for (i = 0; i < count; ++i) {
+        if (overlay_model_row(i, out) && out->kind != OVERLAY_ROW_GROUP &&
+            out->group == (uint32_t)OVERLAY_GROUP_OPENPHANTOM_CUT &&
+            out->id == CUT_FIRST_ID + slot) {
+            *at = i;
+            return true;
+        }
+    }
+    return false;
+}
+
+static void test_the_cut_content(void)
+{
+    uint32_t at = 0;
+    uint32_t i;
+
+    ut_section("the cut content group, with a level under it");
+    a_session_that_runs_no_copies(false);
+    a_level();
+    overlay_model_toggle_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM_SPAWN);
+    overlay_model_toggle_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM_CUT);
+    spawn_place_state()->available = true;
+    overlay_model_rebuild();
+    ut_check(overlay_cut_row_count() == OVERLAY_CUT_FIXED_ROWS, "five rows with its lists shut");
+    ut_check(cut_row(OVERLAY_CUT_CHARACTER_SLOT, &row, &at) && row.available &&
+                 strcmp(row.label, "Cut character to spawn") == 0 && strcmp(row.value, "None") == 0,
+             "a battle droid is the spawner's choice, and this group does not call it cut");
+    ut_check(cut_row(OVERLAY_CUT_PLACE_SLOT, &row, &at) && !row.available,
+             "so there is nothing to place from here");
+
+    ut_section("a cut character is picked and placed through the spawner");
+    (void)cut_row(OVERLAY_CUT_CHARACTER_SLOT, &row, &at);
+    ut_check(overlay_model_activate(at), "the row opens its list");
+    overlay_model_rebuild();
+    ut_check(overlay_cut_row_count() == OVERLAY_CUT_FIXED_ROWS + 1u &&
+                 cut_row(OVERLAY_CUT_CHARACTER_SLOT + 1u, &row, &at) &&
+                 row.kind == OVERLAY_ROW_CHOICE && row.available && !row.on &&
+                 strcmp(row.label, "    Barada (barada)") == 0,
+             "which holds the cut characters and nothing from another shelf");
+    ut_check(overlay_model_activate(at) && npc_spawner_chosen() == (int32_t)A_CUT_ONE,
+             "and a pick is the spawner's own choice");
+    overlay_model_rebuild();
+    ut_check(overlay_cut_row_count() == OVERLAY_CUT_FIXED_ROWS, "with the list shut again");
+    spawn_place_state()->asked_on = false;
+    ut_check(cut_row(OVERLAY_CUT_PLACE_SLOT, &row, &at) && row.available &&
+                 strcmp(row.value, "Barada") == 0 && overlay_model_activate(at) &&
+                 spawn_place_state()->asked_on,
+             "the placement row names it, and asks for the spawner's own mode");
+    spawn_place_state()->asked_on = false;
+
+    ut_section("and a cut model from the list under it");
+    (void)overlay_cut_toggle(OVERLAY_CUT_MODEL_SLOT);
+    overlay_model_rebuild();
+    ut_check(cut_row(OVERLAY_CUT_MODEL_SLOT + 1u, &row, &at) &&
+                 strcmp(row.label, "    Millennium Falcon (falcor)") == 0 &&
+                 overlay_model_activate(at) && npc_spawner_chosen() == (int32_t)A_FALCON,
+             "the other list holds the models");
+    overlay_model_toggle_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM_SPAWN);
+    overlay_model_rebuild();
+    {
+        const int32_t words = first_row_of_kind(OVERLAY_ROW_SEGMENT);
+
+        ut_check(words >= 0 && overlay_model_row((uint32_t)words, &row) && !row.available,
+                 "with a model chosen the behaviour row reads n/a, since it only stands still");
+    }
+
+    ut_section("the character to look like");
+    (void)overlay_cut_toggle(OVERLAY_CUT_LOOK_SLOT);
+    overlay_model_rebuild();
+    ut_check(overlay_cut_row_count() == OVERLAY_CUT_FIXED_ROWS + CUT_CONTENT_WEARABLE &&
+                 cut_row(OVERLAY_CUT_LOOK_SLOT + 1u, &row, &at) &&
+                 strcmp(row.label, "    Look like Barada") == 0 && !row.available,
+             "opens every cut character that can be worn, unavailable with no player's body here");
+    ut_check(!cut_row(OVERLAY_CUT_LOOK_SLOT + 1u + CUT_CONTENT_WEARABLE, &row, &at),
+             "and nothing past them");
+    (void)overlay_cut_toggle(OVERLAY_CUT_LOOK_SLOT);
+
+    ut_section("a session that runs no copies");
+    a_session_that_runs_no_copies(true);
+    for (i = OVERLAY_CUT_CHARACTER_SLOT; i <= OVERLAY_CUT_PLACE_SLOT; ++i) {
+        ut_checkf(cut_row(i, &row, &at) && !row.available &&
+                      row.reason == (uint32_t)OVERLAY_REASON_SPAWNER,
+                  "spawning row %u is taken, for the spawner's own reason", (unsigned)i);
+    }
+    ut_check(cut_row(OVERLAY_CUT_NOTE_SLOT + 1u, &row, &at) &&
+                 strcmp(row.label, "    Why: the session runs no copies") == 0,
+             "which the row under the note writes out");
+    ut_check(cut_row(OVERLAY_CUT_LOOK_SLOT + 1u, &row, &at) && row.available &&
+                 strcmp(row.label, "Cut character to look like") == 0,
+             "and what a player looks like stays theirs");
+    a_session_that_runs_no_copies(false);
+    spawn_place_state()->available = false;
+}
+
+/* The heading over the cut characters is a row of the group and not of the roster, so every row
+ * under it is one past its body's id: one off here and a press wears the neighbour. */
+static void test_the_cut_heading_in_the_appearance(void)
+{
+    const uint32_t heading = character_model_roster_cut_first();
+    uint32_t       slot;
+    bool           right = true;
+
+    ut_section("the cut characters in the Appearance group");
+    ut_check(overlay_modelswap_row_count() == character_model_count() + 1u,
+             "one row more than there are bodies");
+    overlay_modelswap_row(heading, &row);
+    ut_check(row.kind == OVERLAY_ROW_INFO && strcmp(row.label, "  Cut characters") == 0 &&
+                 !row.available && !overlay_modelswap_toggle(heading),
+             "the heading stands over the first of them and answers no press");
+    for (slot = 0; slot < overlay_modelswap_row_count(); ++slot) {
+        if (slot == heading) {
+            continue;
+        }
+        overlay_modelswap_row(slot, &row);
+        if (strcmp(row.label, character_model_name(slot > heading ? slot - 1u : slot)) != 0) {
+            right = false;
+        }
+    }
+    ut_check(right, "and every other row, above it and below, is the body it names");
+}
+
 int main(void)
 {
     test_the_group_a_player_meets();
@@ -498,5 +642,7 @@ int main(void)
     test_a_locked_row_of_words();
     test_the_word_on_the_heading();
     test_the_kind_list();
+    test_the_cut_content();
+    test_the_cut_heading_in_the_appearance();
     return ut_summary("the entity spawner group with a spawner behind it");
 }

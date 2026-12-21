@@ -80,5 +80,10 @@ int main(void)
              "and so does the small one asked to follow, case aside");
     ut_check(laid_out_as(SPAWN_BEHAVIOUR_ATTACK, "tripod.baf", "still"),
              "and the tripod gun, which the player mounts and fires");
+    ut_check(laid_out_as(SPAWN_BEHAVIOUR_FOLLOW, "falcor.baf", "still"),
+             "and a cut model, which has no one to follow");
+    ut_check(laid_out_as(SPAWN_BEHAVIOUR_STAND, "barada.baf", "stand") &&
+                 laid_out_as(SPAWN_BEHAVIOUR_ATTACK, "barada.baf", "shoot"),
+             "while a cut character does what the row says, with the clips it was given");
     return ut_summary("spawn scripts, archive");
 }

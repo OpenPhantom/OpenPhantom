@@ -503,6 +503,7 @@ static void test_the_word_on_every_band(void)
          * the kind list as well and the group carries two choices, which no one word can say. */
         { "Entity spawner",  ""      },
         { "Appearance",      ""      },  /* a list with nothing chosen: no model is worn here */
+        { "Cut content",     ""      },  /* its three lists are shut */
         { "Level selection", ""      },  /* its list is shut, so there is no entry to name */
         { "Engine",          "2 on"  },
         { "Controls",        ""      },

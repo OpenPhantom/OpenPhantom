@@ -71,11 +71,13 @@ add_unit_test(hud_layout hud_ratio_scaling hud_ratio_scaling/hud_layout.c)
 # The NPC spawner's compiled scripts are data; the checks are on the data's shape, and the clip
 # filling is refused without the archive, which a test process never has beside it.
 add_unit_test(spawn_scripts dev_overlay dev_overlay/spawn_scripts.c dev_overlay/actor_catalog.c
-    dev_overlay/entity_offer.c dev_overlay/entity_names.c)
+    dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
 # The same, with the installed game's archive where there is one: the clipless file refused and a
 # pickup's still script, the two claims the data alone cannot show.
 add_unit_test(spawn_scripts_archive dev_overlay dev_overlay/spawn_scripts.c
-    dev_overlay/actor_catalog.c dev_overlay/entity_offer.c dev_overlay/entity_names.c)
+    dev_overlay/actor_catalog.c dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
 # Without the game the program exits 77 and says why, and ctest shows it skipped, not passed.
 set_tests_properties(spawn_scripts_archive PROPERTIES SKIP_RETURN_CODE 77)
 # The panel's own savegame block, as bytes: the layout, the torn and the foreign, and the round
@@ -85,7 +87,8 @@ add_unit_test(npc_spawn_block dev_overlay dev_overlay/npc_spawn_block.c)
 add_unit_test(npc_spawn_list dev_overlay dev_overlay/npc_spawn_list.c)
 # The record a spawned copy is raised from, settled over its source.
 add_unit_test(npc_spawn_record dev_overlay dev_overlay/npc_spawn_record.c
-    dev_overlay/entity_offer.c dev_overlay/entity_names.c)
+    dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
 # Riding a copy, reading a block, and when a loaded block raises its copies.
 add_unit_test(npc_spawn_rules dev_overlay dev_overlay/npc_spawn_rules.c)
 # The panel's half of the spawn contract in a session: wishes, grants, epochs, with the engine
@@ -93,10 +96,14 @@ add_unit_test(npc_spawn_rules dev_overlay dev_overlay/npc_spawn_rules.c)
 add_unit_test(npc_spawn_session dev_overlay dev_overlay/npc_spawn_session.c)
 # The entity spawner's offer: the rule over made-up facts and over every file of the retail game,
 # whose facts are generated into the table the rule reads.
-add_unit_test(entity_offer dev_overlay dev_overlay/entity_offer.c dev_overlay/entity_names.c)
+add_unit_test(entity_offer dev_overlay dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
+# The cut content: every file of it held against the same table, a clip and no retail placement.
+add_unit_test(cut_content dev_overlay dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
 # What a loaded level offers as its own, counted over a level record laid out in memory.
 add_unit_test(npc_census dev_overlay dev_overlay/npc_census.c dev_overlay/entity_offer.c
-    dev_overlay/entity_names.c)
+    dev_overlay/entity_names.c dev_overlay/cut_content.c)
 # The placement mode: its state, the turn, the click lock, where the pointer puts the entity.
 add_unit_test(spawn_place dev_overlay dev_overlay/spawn_place.c)
 # Why the entity spawner cannot be used: the one rule the group's rows, the mode and the log read.
@@ -746,6 +753,9 @@ set(MODEL_SWAP_FAMILY
     dev_overlay/character_ground.c
     dev_overlay/character_model.c
     dev_overlay/character_model_roster.c
+    # The roster ends with the cut characters, by the names a person reads.
+    dev_overlay/cut_content.c
+    dev_overlay/entity_names.c
     dev_overlay/character_model_sites.c
     dev_overlay/character_mount.c
     dev_overlay/character_nodemap.c
@@ -906,6 +916,7 @@ set(OVERLAY_MODEL_SOURCES
     # answers nothing in a process that has none, which is what the rows are asked here. The
     # family brings local_look.c, which the cheats also say the player's size through.
     dev_overlay/overlay_modelswap.c
+    dev_overlay/overlay_cut.c
     ${MODEL_SWAP_FAMILY}
     # The archive catalogue, the same: there is no big.lab beside a test process, so it reads
     # nothing and the spawner's list holds no archive entries.
@@ -915,7 +926,6 @@ set(OVERLAY_MODEL_SOURCES
     # spawner reach: none of them resolves anything in a test process, so the mode reads
     # unavailable and the ghost is never bound.
     dev_overlay/entity_offer.c
-    dev_overlay/entity_names.c
     dev_overlay/npc_spawner_sites.c
     dev_overlay/spawn_ghost.c
     dev_overlay/spawn_keys.c
@@ -1004,7 +1014,8 @@ target_link_libraries(overlay_dump_test PRIVATE xinput)
 # heroes are characters.ini, found beside the configuration file and so beside the program; this
 # one program is built into a directory of its own with the shipped file copied in, and every other
 # program here goes on finding none.
-add_unit_test(character_model_roster dev_overlay dev_overlay/character_model_roster.c)
+add_unit_test(character_model_roster dev_overlay dev_overlay/character_model_roster.c
+    dev_overlay/cut_content.c dev_overlay/entity_names.c)
 set_target_properties(character_model_roster_test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/with_profiles)
 add_custom_command(TARGET character_model_roster_test POST_BUILD

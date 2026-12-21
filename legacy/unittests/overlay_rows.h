@@ -31,7 +31,9 @@
  * unfolded, and no test that walks this chain unfolds it, so the chain steps over its body
  * and lands on the heading after it. */
 #define MSWAP_ROW(n) (SPAWN_ROW(OVERLAY_SPAWN_FIXED_ROWS) + 1u + (uint32_t)(n))
-#define LVL_ROW(n)   (MSWAP_ROW(0u) + 1u + (uint32_t)(n))
+/* The cut content the same way, folded wherever this chain is walked. */
+#define CUT_ROW(n)   (MSWAP_ROW(0u) + 1u + (uint32_t)(n))
+#define LVL_ROW(n)   (CUT_ROW(0u) + 1u + (uint32_t)(n))
 #define PIC_ROW(n)   (LVL_ROW(OVERLAY_LEVELS_ENTRY_FIRST) + 1u + (uint32_t)(n))
 /* The fog is drawn under the picture's heading, so its rows follow the picture's with no heading
  * between them. */
@@ -47,9 +49,9 @@
 #define MENU_ROW(n)  (UTIL_ROW(OVERLAY_UTILITIES_ROW_COUNT) + (uint32_t)(n))
 #define DIS_ROW(n)   (MENU_ROW(OVERLAY_MENU_EXTRAS_LINE_FIRST) + 1u + (uint32_t)(n))
 
-/* The thirteen headings of the OpenPhantom tab. Two sources more than that draw rows there,
+/* The fourteen headings of the OpenPhantom tab. Two sources more than that draw rows there,
  * under the heading they belong to rather than under one of their own. */
-#define HEADINGS 13u
+#define HEADINGS 14u
 /* The rows on screen with the cheats and the free camera open, its fold shut. */
 #define FC_OPEN_ROWS (HEADINGS + OVERLAY_CHEATS_ROW_COUNT + OVERLAY_FREECAM_LINE_FIRST)
 /* And with the entity spawner open as well, its lists and fold shut: the groups below it count

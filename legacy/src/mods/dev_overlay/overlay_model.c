@@ -73,6 +73,7 @@
 
 #include "overlay_cheats.h"
 #include "overlay_controls.h"
+#include "overlay_cut.h"
 #include "overlay_dismember.h"
 #include "overlay_festive.h"
 #include "overlay_modelswap.h"
@@ -198,6 +199,7 @@ void overlay_model_reset(void)
     overlay_freecam_reset();             /* the "how to fly" fold, closed like the groups */
     overlay_levels_reset();              /* and the level list */
     overlay_spawn_reset();               /* and the spawner's list of the level's actors */
+    overlay_cut_reset();                 /* and the cut content's three */
     overlay_menu_extras_reset();         /* and the "what this adds" fold, the same */
     overlay_controls_reset();            /* and the "what these do" fold */
     overlay_window_reset();              /* and the window group's size list, same reason */
@@ -719,6 +721,8 @@ bool overlay_model_activate(uint32_t index)
         return overlay_multiplayer_toggle(row.id - MULTIPLAYER_FIRST_ID);
     case OVERLAY_GROUP_OPENPHANTOM_FESTIVE:
         return overlay_festive_toggle(row.id - FESTIVE_FIRST_ID);
+    case OVERLAY_GROUP_OPENPHANTOM_CUT:
+        return overlay_cut_toggle(row.id - CUT_FIRST_ID);
     case OVERLAY_GROUP_ORIGINAL_TOGGLES:
         (void)cheats_original_toggle(row.id);
         return true;

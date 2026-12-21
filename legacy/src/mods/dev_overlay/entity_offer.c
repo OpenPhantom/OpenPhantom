@@ -1,6 +1,7 @@
 /* entity_offer.c: see entity_offer.h. */
 #include "entity_offer.h"
 
+#include "cut_content.h"
 #include "entity_class_data.h"
 #include "entity_names.h"
 
@@ -31,11 +32,18 @@ static int32_t lowest_pickup_class(uint32_t classes)
     return 0;
 }
 
-/* The shelf of an offered file. The gun first, since the one gun is also raised as a living class 2
+/* The shelf of an offered file. Cut content has two of its own and never mixes with what the levels
+ * use. Of the rest the gun first, since the one gun is also raised as a living class 2
  * turret on one level; a pickup before a figure for the same reason; a figure by its body; the rest
  * are creatures unless the name table marks a vehicle. */
 static entity_section_t section_of(const char *file, const entity_facts_t *facts, int32_t pickup)
 {
+    switch (cut_content_kind(file)) {
+    case CUT_CHARACTER: return ENTITY_SECTION_CUT_FIGURES;
+    case CUT_MODEL:     return ENTITY_SECTION_CUT_MODELS;
+    case CUT_NONE:
+    default:            break;
+    }
     if (facts->mount) {
         return ENTITY_SECTION_GUNS;
     }
@@ -69,7 +77,8 @@ entity_offer_t entity_offer_judge(const char *file, const entity_facts_t *facts)
     }
     pickup    = lowest_pickup_class(facts->classes);
     mountable = facts->mount && has_class(facts->classes, ENTITY_MOUNT_CLASS);
-    if (!facts->body && (facts->classes & LIVING_CLASSES) == 0u && pickup == 0 && !mountable) {
+    if (!facts->body && (facts->classes & LIVING_CLASSES) == 0u && pickup == 0 && !mountable &&
+        cut_content_kind(file) != CUT_MODEL) {
         return offer;
     }
     offer.verdict      = ENTITY_OFFERED;
@@ -140,6 +149,11 @@ int32_t entity_offer_pickup_class(const char *file)
     return lowest_pickup_class(entity_offer_classes(file));
 }
 
+bool entity_offer_stands_still(const char *file)
+{
+    return entity_offer_pickup_class(file) != 0 || cut_content_kind(file) == CUT_MODEL;
+}
+
 const char *entity_section_title(entity_section_t section)
 {
     switch (section) {
@@ -149,6 +163,8 @@ const char *entity_section_title(entity_section_t section)
     case ENTITY_SECTION_VEHICLES:  return "Vehicles";
     case ENTITY_SECTION_PICKUPS:   return "Pickups";
     case ENTITY_SECTION_GUNS:      return "Guns";
+    case ENTITY_SECTION_CUT_FIGURES: return "Cut characters";
+    case ENTITY_SECTION_CUT_MODELS:  return "Cut models";
     case ENTITY_SECTION_COUNT:
     default:                       return "";
     }

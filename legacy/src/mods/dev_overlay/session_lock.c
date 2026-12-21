@@ -209,7 +209,9 @@ static bool row_is_locked(uint32_t group, uint32_t slot)
         return the_spawner_is_held();
     default:
         /* Festive among them: all of it is each player's own picture and sound, in a session too,
-         * and nothing of it reaches the other machines. */
+         * and nothing of it reaches the other machines. The cut content too: its spawning rows ask
+         * the spawner's own rule, which has asked the_spawner_is_held() already, and what a
+         * player looks like is not a session's to take. */
         return false;
     }
 }

@@ -630,6 +630,9 @@ add_engine_fix(dev_overlay
     # player's own clips and weapons is what makes it the only guard the swap needs.
     model_blade_guard.c
     overlay_modelswap.c
+    # The characters and models no level shows: what they are, and the group that brings them out.
+    cut_content.c
+    overlay_cut.c
     character_model.c
     character_model_sites.c
     character_model_roster.c

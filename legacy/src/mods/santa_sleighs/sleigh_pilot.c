@@ -14,10 +14,11 @@
 #include <stdint.h>
 #include <string.h>
 
-#define PAD_SECTION      "controller_input"   /* its slot and deadzone are that DLL's settings */
+#define PAD_SECTION      "controller_input"   /* its slot, deadzone and trigger threshold */
 #define PAD_SLOTS        4
 #define DEADZONE         0.24f
 #define TRIGGER_FROM     40u                  /* of 255 */
+#define ROLL_FROM        30                   /* that DLL's own default threshold */
 #define PAD_AGAIN        2000u                /* milliseconds; asking an empty slot is slow */
 #define KEY_STANDARD     'B'
 #define BUTTON_STANDARD  "Y"
@@ -31,6 +32,7 @@ static struct {
     bool            flipped;
     int32_t         slot;
     float           deadzone;
+    int32_t         roll_from;
 
     XINPUT_GAMEPAD  pad;                      /* all zero when none answers */
     uint64_t        pad_asked;
@@ -41,7 +43,8 @@ static struct {
     uint64_t        looked;
     bool            run_let_go;
     bool            jump_let_go;
-} pilot = { .key = KEY_STANDARD, .button = PAD_BUTTON_Y, .deadzone = DEADZONE };
+} pilot = { .key = KEY_STANDARD, .button = PAD_BUTTON_Y, .deadzone = DEADZONE,
+            .roll_from = ROLL_FROM };
 
 void sleigh_pilot_settings(void)
 {
@@ -59,6 +62,7 @@ void sleigh_pilot_settings(void)
     if (!(pilot.deadzone >= 0.0f && pilot.deadzone < 1.0f)) {
         pilot.deadzone = DEADZONE;
     }
+    pilot.roll_from = ini_read_int(PAD_SECTION, "TriggerThreshold", ROLL_FROM);
 }
 
 static bool in_front(void)
@@ -144,7 +148,12 @@ flight_wish_t sleigh_pilot_wish(const ride_sites_t *sites)
      * stick is at rest. */
     if (!stick_apply_radial_deadzone(pilot.pad.sThumbLX, pilot.pad.sThumbLY, pilot.deadzone,
                                      &right, &ahead)) {
-        right = -sites->read_axis(AXIS_TURN);
+        /* On foot a held trigger rolls the player: controller_input taps the arrow keys for it,
+         * and those are the turn keys, so the axis says nothing while one is held. */
+        right = ((int32_t)pilot.pad.bRightTrigger > pilot.roll_from ||
+                 (int32_t)pilot.pad.bLeftTrigger > pilot.roll_from)
+                    ? 0.0f
+                    : -sites->read_axis(AXIS_TURN);
         ahead = sites->read_axis(AXIS_FORWARDS);
     }
     wish.turn = -right;

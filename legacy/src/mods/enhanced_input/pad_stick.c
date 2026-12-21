@@ -1,6 +1,7 @@
 /* pad_stick.c: see pad_stick.h. */
 #include "pad_stick.h"
 
+#include "input_foreground.h"
 #include "input_mode.h"
 #include "strafe_walk.h"
 
@@ -102,6 +103,13 @@ void pad_stick_poll(void)
      * each have to remember is a gate one of them will not. A stick with nothing to say is a
      * state every consumer already handles, so this says exactly that. */
     if (!input_mode_is_gameplay()) {
+        pad_state.running = false;
+        return;
+    }
+
+    /* XInput answers whichever window is in front and the game runs on behind it, so a stick
+     * moved for another program would walk the player off a ledge. */
+    if (!input_foreground_is_ours()) {
         pad_state.running = false;
         return;
     }

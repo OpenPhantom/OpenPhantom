@@ -154,6 +154,11 @@ mechanism it actually reads from is not confirmed the way the other two paths ar
 polling and DirectInput's device state all draw from, and it now demonstrably reaches all three
 different consumers this DLL has been tested against.
 
+One more was found by reading and is guarded. A held trigger holds Alt down, and Escape with Alt
+down is Windows' own shortcut that sends the window behind the others, so Start pressed while a
+trigger was held did not pause and could hide the game. Alt is let go before the Escape now, and
+the trigger takes it again afterwards. This one has not been played yet.
+
 ### Why the triggers are Alt+tap-Left/Alt+tap-Right, and what is not confirmed about them
 
 The binding itself is not a guess: read directly off the game's own Controls/Options screen,

@@ -420,6 +420,10 @@ static void poll_once(void)
         bool start_down = (state.Gamepad.wButtons & XINPUT_GAMEPAD_START) != 0;
 
         if (start_down && !ci_state.start_was_down) {
+            /* A trigger holds Alt down, and Alt with Escape is Windows' own shortcut that sends
+             * the window behind the others; the game would not hear it as Escape either. The
+             * triggers below take Alt again if they still want it. */
+            set_alt_held(false);
             synthesize_pause_press();
         }
         ci_state.start_was_down = start_down;

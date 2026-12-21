@@ -43,7 +43,7 @@ The project has two parts. The legacy patches are useful today: they modify the 
 |---|---|
 | [`installer/`](installer/) | **Working** A wizard that installs the game from your own disc and then the parts of the patch you tick. It carries no game data; the disc is read on your machine. Everything it installs is inside the installer and nothing is downloaded. See its [README](installer/README.md) |
 | [`legacy/`](legacy/) | **Working** Fixes that patch the original 1999 executable in memory: field of view, resolutions, frame rate, mouse look, music, decals and more. A loader and one DLL per feature, built with CMake. See its [README](legacy/README.md) |
-| `engine/` | The new engine. Not started |
+| `engine/` | The new engine. In development, not released yet |
 | `editor/` | Tools for maps, assets and game content. In development, not released yet |
 
 ## Version numbers

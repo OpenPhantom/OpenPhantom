@@ -48,12 +48,13 @@ static struct {
     bool             building;
     bool             failed;
     bool             snap;          /* the next fade goes straight to its target */
+    bool             sheltered;     /* the player is under a roof */
     int              level;         /* the level table's row, -1 when the name did not read */
     char             name[LEVEL_NAME_MOST];
     uint8_t         *indoor;        /* painted cells, a bit each, or NULL */
     float            fade;
     ULONGLONG        last_tick;
-} cover = { { 0 }, false, false, false, false, true, -1, { 0 }, NULL, 1.0f, 0 };
+} cover = { { 0 }, false, false, false, false, true, false, -1, { 0 }, NULL, 1.0f, 0 };
 
 bool snow_cover_resolve(void)
 {
@@ -169,6 +170,7 @@ static void carry_fade(const float eye[3])
     } else if (cover.failed) {
         target = snow_cover_column_roofed(&cover.key, eye) ? 0.0f : 1.0f;
     }
+    cover.sheltered = target < 1.0f;
     cover.last_tick = now;
     cover.fade = cover.snap ? target
                             : snow_fade_toward(cover.fade, target, seconds, FADE_SECONDS);
@@ -212,6 +214,16 @@ void snow_cover_frame(uint32_t world, const float eye[3])
 bool snow_cover_holds(void)
 {
     return cover.keyed && (cover.gated || cover.building);
+}
+
+bool snow_cover_stands(void)
+{
+    return cover.keyed && !cover.gated && !cover.building;
+}
+
+bool snow_cover_player_sheltered(void)
+{
+    return cover.sheltered;
 }
 
 bool snow_cover_floor_covered(const void *face)

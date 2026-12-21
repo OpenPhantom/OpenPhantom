@@ -86,6 +86,7 @@ static struct {
     bool      placed;
     bool      on;            /* the print pass runs with our numbers */
     bool      waiting;       /* wanted, and the floor snow is still too thin */
+    bool      sheltered;     /* the player is under a roof */
     bool      warned_decals;
     bool      reported;
     uintptr_t window_operand;
@@ -207,6 +208,22 @@ static void note_waiting(bool waiting, float cover, float settle)
     prints.waiting = waiting;
 }
 
+static void set_window(void)
+{
+    print_window = (prints.on && !prints.sheltered) ? SNOW_PRINT_WINDOW_ON : SNOW_PRINT_WINDOW_OFF;
+}
+
+void snow_footprints_shelter(bool sheltered)
+{
+    prints.sheltered = sheltered;
+    set_window();
+}
+
+void snow_footprints_level_start(void)
+{
+    snow_footprints_apply(false, 0.0f, 0.0f);
+}
+
 void snow_footprints_apply(bool wanted, float cover, float settle)
 {
     bool ready = snow_print_ground_ready(cover, settle);
@@ -224,8 +241,8 @@ void snow_footprints_apply(bool wanted, float cover, float settle)
                   "so the prints stay as they were");
         return;
     }
-    print_window = on ? SNOW_PRINT_WINDOW_ON : SNOW_PRINT_WINDOW_OFF;
     prints.on = on;
+    set_window();
     if (!on) {
         log_info("footprints off: the wet test, the 4 second print life and the cap of 2 are as "
                  "the game shipped them");

@@ -25,11 +25,19 @@ bool snow_footprints_place(patch_journal_t *journal);
 /* Whether the operand stands repointed. */
 bool snow_footprints_installed(void);
 
-/* Puts the print pass on while `wanted` (snow live and Footprints=1) and the floor snow is thick
- * enough (snow_print_ground_ready of `cover` and `settle`), off otherwise, writing only what
- * differs. On the game thread, from the settings poll, so a change takes effect within the
- * second. */
+/* Puts the print pass on while `wanted` (Footprints=1, and it snows in the level being drawn) and
+ * the floor snow is thick enough (snow_print_ground_ready of `cover` and `settle`), off otherwise,
+ * writing only what differs. On the game thread, once per frame with a world in it and after the
+ * level has been judged: judged earlier, an indoor level got a print on its first step. */
 void snow_footprints_apply(bool wanted, float cover, float settle);
+
+/* Whether the player stands under a roof, where the floor has no snow. Under one only the game's
+ * own wet prints are laid. */
+void snow_footprints_shelter(bool sheltered);
+
+/* A level has begun and nothing is known about it yet: off until snow_footprints_apply says
+ * otherwise. The player takes steps before the first frame of a level is drawn. */
+void snow_footprints_level_start(void);
 
 /* Once a frame: while the prints are on, frees the pool slots the engine has forgotten. */
 void snow_footprints_frame(void);

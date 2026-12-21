@@ -330,6 +330,7 @@ english.DiscPageCaption=Find your game disc
 english.DiscPageDescription=This installer contains no game data
 english.DiscPageText=You need your own disc of Star Wars Episode I: The Phantom Menace, or an image of it.%n%nPick the top folder of the disc. That is the one holding TPM.EXE and GAMEDATA.
 english.DiscPageLabel=Disc or mounted image:
+english.PackedGame=This disc cannot be patched.%n%nIts game program, WMAIN.EXE, is packed differently from the English release, and the patches cannot read it. The Italian release is known to be like this.%n%nThis has worked for another language: install from an English disc, then copy LOCALIZE.LAB and, if it is there, VOICE.LAB from GAMEDATA\GOBS on this disc into the game folder. That brings back the text and voices of your language.%n%nInstall from this disc anyway?
 english.NotADisc=This folder is not the game disc.%n%nThese are missing:%n%n%1%nPick the top folder of the disc, not a folder inside it.
 english.TypeEverything=Full installation, everything
 english.TypeFull=The patched game, without the extras
@@ -435,6 +436,7 @@ german.DiscPageCaption=Spiel-CD suchen
 german.DiscPageDescription=Dieses Installationsprogramm enthält keine Spieldaten
 german.DiscPageText=Sie brauchen Ihre eigene CD von Star Wars Episode I: Die dunkle Bedrohung oder ein Abbild davon.%n%nWählen Sie das oberste Verzeichnis der CD. Das ist das mit TPM.EXE und GAMEDATA darin.
 german.DiscPageLabel=CD oder eingebundenes Abbild:
+german.PackedGame=Diese CD kann nicht gepatcht werden.%n%nIhr Spielprogramm, die WMAIN.EXE, ist anders verpackt als in der englischen Fassung, und die Patches können es nicht lesen. Bekannt ist das von der italienischen Ausgabe.%n%nBei einer anderen Sprachfassung hat dieser Weg geholfen: Installieren Sie von einer englischen CD. Kopieren Sie danach LOCALIZE.LAB und, falls vorhanden, VOICE.LAB aus GAMEDATA\GOBS dieser CD in das Spielverzeichnis. Das bringt die Texte und Stimmen Ihrer Sprache zurück.%n%nTrotzdem von dieser CD installieren?
 german.NotADisc=Dieses Verzeichnis ist nicht die Spiel-CD.%n%nDas fehlt:%n%n%1%nWählen Sie das oberste Verzeichnis der CD, nicht eines darin.
 german.TypeEverything=Vollständige Installation, alles
 german.TypeFull=Das gepatchte Spiel, ohne die Extras
@@ -1084,6 +1086,20 @@ begin
     WizardForm.PageDescriptionLabel.Caption := ExpandConstant('{cm:DiscPageDescription}');
 end;
 
+{ True when the disc's WMAIN.EXE was run through Petite, a packer that names a section of the program
+  after itself. The patches find the engine by the bytes of its code, and in a packed program there
+  are none to find. The Italian release is one. Only the packer is asked about: another pressing
+  whose program is merely a different size may patch well, and gets no warning. The section names
+  stand in the first kilobyte. }
+function GameIsPacked(const Root: String): Boolean;
+var
+  Data: AnsiString;
+begin
+  Result := False;
+  if LoadStringFromFile(AddBackslash(Root) + 'GAMEDATA\BIN\WMAIN.EXE', Data) then
+    Result := Pos('.petite', Copy(Data, 1, 1024)) > 0;
+end;
+
 { Leaving the disc page. Naming what is missing rather than saying the folder is wrong: on a disc
   that is merely the wrong pressing, that is the difference between a report and a shrug. }
 function DiscPageAccepted: Boolean;
@@ -1092,8 +1108,11 @@ var
 begin
   Result := True;
   Missing := MissingDiscParts(DiscPage.Values[0]);
-  if Missing = '' then
+  if Missing = '' then begin
+    if GameIsPacked(DiscPage.Values[0]) then
+      Result := MsgBox(ExpandConstant('{cm:PackedGame}'), mbError, MB_YESNO or MB_DEFBUTTON2) = IDYES;
     Exit;
+  end;
 
   MsgBox(UserMessage('NotADisc', Missing), mbError, MB_OK);
   Result := False;

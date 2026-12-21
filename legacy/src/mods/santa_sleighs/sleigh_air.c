@@ -136,6 +136,33 @@ static void __cdecl step_timers(void)
     engines_step(STEP_TIMERS);
 }
 
+/* Stands in the player's action slot while the engine reads the buttons. */
+static void __cdecl no_action(void)
+{
+}
+
+/* The engine's own, with the action slot shown as taken. Each action the buttons start, a Force
+ * push, a shot or a change of weapon, waits for an animation the flying mode never finishes, and
+ * stays in the slot after the landing, where no other action can start until a new level. Each of
+ * them refuses to start while the slot is taken, and the press that lands the sleigh is a Force
+ * push in the PlayStation layout. */
+static void __cdecl step_input(void)
+{
+    const uint32_t taken = (uint32_t)(uintptr_t)no_action;
+    const uint32_t empty = 0;
+    uint32_t       action = 1;
+
+    if (!memory_try_read(air.player + PLAYER_ACTION, &action, sizeof action) || action != 0u ||
+        !memory_try_write(air.player + PLAYER_ACTION, &taken, sizeof taken)) {
+        engines_step(STEP_INPUT);
+        return;
+    }
+    engines_step(STEP_INPUT);
+    if (memory_try_read(air.player + PLAYER_ACTION, &action, sizeof action) && action == taken) {
+        (void)memory_try_write(air.player + PLAYER_ACTION, &empty, sizeof empty);
+    }
+}
+
 static void __cdecl step_steer(void)
 {
     clear(PLAYER_MOVE_INPUT, 1u);
@@ -302,7 +329,7 @@ static void make_mode(void)
     flying[STEP_FLOOR_DRIFT]    = STEP_LEFT_OUT;
     flying[STEP_MODE]           = (uint32_t)(uintptr_t)step_pose;
     flying[STEP_GROUND_ACTIONS] = STEP_LEFT_OUT;
-    flying[STEP_INPUT]          = STEP_ENGINES;
+    flying[STEP_INPUT]          = (uint32_t)(uintptr_t)step_input;
     flying[STEP_MOVE]           = (uint32_t)(uintptr_t)step_move;
     flying[STEP_FLOOR]          = STEP_LEFT_OUT;
     flying[STEP_WALLS]          = (uint32_t)(uintptr_t)step_walls;
@@ -327,6 +354,14 @@ static void set_mode(uint32_t mode)
 static bool is_flying_mode(uint32_t mode)
 {
     return mode == (uint32_t)(uintptr_t)flying;
+}
+
+/* On foot the engine writes only the flat part of the player's step and still adds its height to
+ * where the player goes next. The floor hides that while they walk, but a flight that ended going
+ * down left its last drop there, and every jump after the landing sank by it each frame. */
+static void walk_level(void)
+{
+    clear(PLAYER_MOVED + 2u * sizeof(float), 1u);
 }
 
 static float far_apart(const float a[3], const float b[3])
@@ -355,6 +390,9 @@ void sleigh_air_stop(void)
         far_apart(at, air.at) <= JUMPED) {
         write_floats(PLAYER_POSITION, air.safe, 3u);
     }
+    if (air.flies && air.player == *air.sites.player) {
+        walk_level();
+    }
     air.flies = false;
 }
 
@@ -380,6 +418,7 @@ static air_end_t lose_player(void)
     if (!air.over_floor) {
         write_floats(PLAYER_POSITION, air.safe, 3u);
     }
+    walk_level();
     air.flies = false;
     return AIR_LOST;
 }
@@ -393,6 +432,9 @@ air_end_t sleigh_air_step(uint32_t player, player_step_fn_t engines, float going
     air.stand = air.sites.modes[RIDE_MODE_STAND];
     air.going_speed = going_speed;
     if (!air.flies || !read_floats(PLAYER_POSITION, at, 3u) || far_apart(at, air.at) > JUMPED) {
+        if (air.flies) {
+            walk_level();
+        }
         air.flies = false;
         engines();
         return AIR_LOST;
@@ -415,6 +457,7 @@ air_end_t sleigh_air_step(uint32_t player, player_step_fn_t engines, float going
         sleigh_bells_along(air.at, air.flight.speed, seconds);
     }
     if (air.landing && air.over_floor && flight_landed(&air.flight, air.over)) {
+        walk_level();
         air.flies = false;
         return AIR_LANDED;
     }

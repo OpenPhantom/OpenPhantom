@@ -68,6 +68,7 @@ static struct {
     sleigh_state_t state;
     int            level;            /* the one the sleigh is in */
     sleigh_place_t place;            /* where it is parked, or was when the player got in */
+    bool           stepped_away;     /* since it was left, so a press beside it is for getting in */
     float          light[3];         /* on it there */
     uint64_t       got_in;           /* milliseconds */
     bool           parked_drawn;     /* this frame */
@@ -157,6 +158,7 @@ static void bring_one(int level)
     ride.place = sleigh_park_spot(&ride.player, floor_height);
     ride.level = level;
     ride.state = STATE_PARKED;
+    ride.stepped_away = true;
     memcpy(ride.light, ride.player_light, sizeof ride.light);
     sleigh_bells_ring(ride.place.at);
     log_info("a sleigh is parked at %.1f %.1f %.1f, the player is at %.1f %.1f %.1f",
@@ -180,12 +182,16 @@ static void get_in(uint32_t player, const float at[3])
     log_info("the player is in the sleigh");
 }
 
+/* Landed, the sleigh stands where the player does, so the player is in reach of it until they walk
+ * away. Every press of the button there got them in or out again, a button the game also uses
+ * included, and a jump or a push on it became a ride that ended on the spot. */
 static void park_it(const float at[3])
 {
     ride.place = ride.player;
     memcpy(ride.place.at, at, sizeof ride.place.at);
     memcpy(ride.light, ride.player_light, sizeof ride.light);
     ride.state = STATE_PARKED;
+    ride.stepped_away = false;
     sleigh_bells_ring(at);
     log_info("the player has left the sleigh");
 }
@@ -216,13 +222,16 @@ static void fly(uint32_t player, player_step_fn_t engines)
     sleigh_view_follow(sleigh_air_pose(&nose, &lean), nose);
 }
 
-/* Only a player who stands or walks is brought a sleigh or gets in. */
+/* Only a player who stands or walks, with no action running, is brought a sleigh or gets in. An
+ * action started on foot waits for an animation that flying would never finish. */
 static bool stands(uint32_t player)
 {
     uint32_t mode = 0;
+    uint32_t action = 1;
 
     return memory_try_read(player + PLAYER_MODE, &mode, sizeof mode) &&
-           mode == ride.sites.modes[RIDE_MODE_STAND];
+           mode == ride.sites.modes[RIDE_MODE_STAND] &&
+           memory_try_read(player + PLAYER_ACTION, &action, sizeof action) && action == 0u;
 }
 
 /* The engine runs its steps only while the player is the one who moves, so a press in a menu, a
@@ -251,6 +260,8 @@ static void __cdecl hook_run_steps(void)
 
         if (ride.state == STATE_NONE) {
             bring_one(level);
+        } else if (!ride.stepped_away) {
+            ride.stepped_away = !sleigh_park_in_reach(&ride.place, at);
         } else if (pressed) {
             get_in(player, at);
         }

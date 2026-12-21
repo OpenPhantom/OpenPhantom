@@ -393,7 +393,7 @@ static void test_controls_group(void)
     ut_check(overlay_model_row_count() ==
                  OPEN_ABOVE_ROWS + OVERLAY_LEVELS_ENTRY_FIRST +
                  OVERLAY_PICTURE_ROW_COUNT + OVERLAY_FOG_ROW_COUNT + OVERLAY_CONTROLS_FIXED_ROWS,
-             "open, its ten rows sit between the picture and the multiplayer group\'s heading");
+             "open, its thirteen rows sit between the picture and the multiplayer group\'s heading");
 
     ut_check(overlay_model_row(CTRL_ROW(0), &row) && row.kind == OVERLAY_ROW_CHEAT &&
                  strcmp(row.label, "Enhanced controller mode (the four below)") == 0,
@@ -447,28 +447,40 @@ static void test_controls_group(void)
              "with a track of its own beneath it, and unlike the field of view it is always "
              "available: both of its ends are fixed, so nothing has to be published first");
 
-    ut_check(overlay_model_row(CTRL_ROW(9), &row) && row.kind == OVERLAY_ROW_INFO &&
+    ut_check(overlay_model_row(CTRL_ROW(9), &row) && row.kind == OVERLAY_ROW_ACTION &&
+                 strcmp(row.label, "Save my controls to a file") == 0 &&
+                 overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_ACTION &&
+                 strcmp(row.label, "Load my controls from the file") == 0,
+             "then the two buttons that save the player's controls and load them back, under "
+             "everything they carry");
+    ut_check(overlay_model_row(CTRL_ROW(11), &row) && row.kind == OVERLAY_ROW_INFO &&
+                 strcmp(row.label, "    File: my_controls.ini in the game folder") == 0 &&
+                 !row.warn,
+             "with a line under them that says where the file is before either is pressed");
+    ut_check(!overlay_model_activate(CTRL_ROW(11)), "and the line does nothing when clicked");
+
+    ut_check(overlay_model_row(CTRL_ROW(12), &row) && row.kind == OVERLAY_ROW_INFO &&
                  strcmp(row.label, "+ What these do") == 0,
              "then a fold that says what each row does, closed by default and marked with a "
              "plus the same way the free camera\'s is");
-    ut_check(overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_GROUP &&
+    ut_check(overlay_model_row(CTRL_ROW(13), &row) && row.kind == OVERLAY_ROW_GROUP &&
                  strcmp(row.label, "Multiplayer") == 0,
              "and the multiplayer group\'s heading comes straight after, so the group took "
              "nothing from below it");
 
-    ut_check(overlay_model_activate(CTRL_ROW(9)), "clicking the fold\'s summary is accepted");
+    ut_check(overlay_model_activate(CTRL_ROW(12)), "clicking the fold\'s summary is accepted");
     overlay_model_rebuild();
-    ut_check(overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_INFO &&
+    ut_check(overlay_model_row(CTRL_ROW(13), &row) && row.kind == OVERLAY_ROW_INFO &&
                  strcmp(row.label, "    Controller mode: the best modern feel") == 0,
              "the first line sits immediately below the summary and names the first row");
-    ut_check(!overlay_model_activate(CTRL_ROW(10)),
+    ut_check(!overlay_model_activate(CTRL_ROW(13)),
              "but a line itself does nothing when clicked; only the summary is interactive");
-    ut_check(overlay_model_row(CTRL_ROW(10u + OVERLAY_CONTROLS_LINE_COUNT), &row) &&
+    ut_check(overlay_model_row(CTRL_ROW(13u + OVERLAY_CONTROLS_LINE_COUNT), &row) &&
                  row.kind == OVERLAY_ROW_GROUP && strcmp(row.label, "Multiplayer") == 0,
              "and the multiplayer group\'s heading is pushed down the screen by the lines");
-    ut_check(overlay_model_activate(CTRL_ROW(9)), "the same summary row closes it back up");
+    ut_check(overlay_model_activate(CTRL_ROW(12)), "the same summary row closes it back up");
     overlay_model_rebuild();
-    ut_check(overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_GROUP,
+    ut_check(overlay_model_row(CTRL_ROW(13), &row) && row.kind == OVERLAY_ROW_GROUP,
              "and the lines are gone again");
 }
 

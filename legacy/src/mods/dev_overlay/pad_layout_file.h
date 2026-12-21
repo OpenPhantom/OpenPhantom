@@ -38,4 +38,15 @@ bool pad_layout_file_set_own(const char *path, bool wine);
 /* JOYENABLE, with the game's own answer of 1 for a file that does not carry it. */
 int32_t pad_layout_file_enabled(const char *path);
 
+/* Whether `name` is one of the game's pad bindings: a group letter, a number, JOY. */
+bool pad_layout_file_is_binding(const char *name);
+
+/* A binding or JOYENABLE: every key of [options] that belongs to the pad. */
+bool pad_layout_file_is_pad_key(const char *name);
+
+/* Under Wine, leaves D-pad up unbound in a file whose pad keys came from somewhere else: the value
+ * 781 becomes the game's "none", and a file with no D-pad rows gets the built in ones with up left
+ * out. Any other value is the player's own and stays. False when the file could not be written. */
+bool pad_layout_file_wine_dpad(const char *path);
+
 #endif /* DEV_OVERLAY_PAD_LAYOUT_FILE_H */

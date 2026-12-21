@@ -1894,8 +1894,8 @@ cap. The log lines to look for:
 
 ## The Controls group
 
-Six switches and the mouse speed, drawn under Enhanced resolution. All but the controller layout
-are `[enhanced_input]` keys. They were Utilities rows until a player asked for one switch that turned the pad's
+Six switches, the mouse speed and two buttons that save and load all of them, drawn under Enhanced
+resolution. All but the controller layout and the two buttons are `[enhanced_input]` keys. They were Utilities rows until a player asked for one switch that turned the pad's
 scheme on, and a switch that sets four rows wants the four rows under it, under a heading that
 says what they are together.
 
@@ -1975,6 +1975,22 @@ A line under the row says which of the two a player has: `Takes effect straight 
 put in force. It is always drawn, so the rows below keep their ids.
 
 Under Wine the layout is written with D-pad up unbound, because Wine reports it as held down.
+
+`Save my controls to a file` and `Load my controls from the file` (`controls_save_row.c`,
+`controls_file.c`) came from a player who wanted to keep their bindings safe and bring them back.
+Saving writes `my_controls.ini` in the game folder: every keyboard and pad binding under `[options]`
+in `obi.ini`, and the patch's control settings from `engine_fixes.ini`. Those are the same keys the
+installer carries over an update, listed in `KEPT_SETTINGS`, and the two lists change together. The
+file is written beside itself and moved into place, so a save that fails leaves the old file whole.
+
+Loading checks the file's `[openphantom_controls]` heading before it writes anything, then replaces
+the bindings in `obi.ini` with the saved ones. A binding the file does not carry is removed, so the
+game fills that row from its built in layout, the same as when the file was saved. Nothing else in
+`obi.ini` is touched. Under Wine, D-pad up bound to walking is left unbound, as the installer does.
+Bindings kept aside by the PS1 layout are dropped unless the loaded set is that layout, so switching
+it off later never brings an older set back over the loaded one. The game then reads both tables
+again, the keyboard's through its own loader at `0x0046951A`, and the line under the buttons says
+whether the result is in force now or after a restart. The clean reinstall keeps the file.
 
 ## The Window group
 

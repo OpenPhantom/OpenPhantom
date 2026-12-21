@@ -4,6 +4,7 @@
 #include "air_control_row.h"
 #include "camera_follow_row.h"
 #include "controller_mode_row.h"
+#include "controls_save_row.h"
 #include "free_look_row.h"
 #include "overlay_number.h"
 #include "overlay_reason.h"
@@ -32,7 +33,9 @@ static const char *const CONTROLS_LINES[OVERLAY_CONTROLS_LINE_COUNT] = {
     "PS1 controller layout: the pad's buttons",
     "  as on the PlayStation; off gives your",
     "  own buttons back",
-    "Mouse speed: how far a mouse move turns"
+    "Mouse speed: how far a mouse move turns",
+    "Save and load: every button and setting",
+    "  above, kept in a file of your own"
 };
 
 static bool fold_open;   /* the "what these do" row is showing its lines */
@@ -51,7 +54,8 @@ static const overlay_number_t SENSITIVITY_NUMBERS = {
  * on, then the two built on them, each directly under what it depends on; then the pad's button
  * layout, under the four the one-click switch sets because it is not one of them; then the mouse
  * speed, the one number here, with its slider on its own line so the handle never covers it; then
- * the fold, last, so its lines are the tail of the group. */
+ * the two buttons that save and load all of the above, under everything they carry; then the fold,
+ * last, so its lines are the tail of the group. */
 typedef enum controls_slot {
     CONTROLS_CONTROLLER_MODE = 0,
     CONTROLS_FREE_LOOK,
@@ -62,6 +66,9 @@ typedef enum controls_slot {
     CONTROLS_PAD_LAYOUT_NOTE,
     CONTROLS_SENSITIVITY,
     CONTROLS_SENSITIVITY_TRACK,
+    CONTROLS_SAVE,
+    CONTROLS_LOAD,
+    CONTROLS_SAVE_NOTE,
     CONTROLS_SUMMARY
 } controls_slot_t;
 
@@ -165,6 +172,24 @@ void overlay_controls_row(uint32_t slot, const char *editing_text, overlay_row_t
         sensitivity_row_format(sensitivity_row_get(), out->value, sizeof out->value);
         return;
 
+    case CONTROLS_SAVE:
+        out->kind = OVERLAY_ROW_ACTION;
+        overlay_row_label(out->label, "Save my controls to a file");
+        return;
+
+    case CONTROLS_LOAD:
+        out->kind = OVERLAY_ROW_ACTION;
+        overlay_row_label(out->label, "Load my controls from the file");
+        return;
+
+    case CONTROLS_SAVE_NOTE:
+        /* Says where the file is until a button is pressed, so a player knows where to copy it
+         * from, and then what the press came to. */
+        out->kind      = OVERLAY_ROW_INFO;
+        out->available = false;   /* a note, never clicked */
+        controls_save_row_note(out->label, sizeof out->label, &out->warn);
+        return;
+
     case CONTROLS_SUMMARY:
         /* A fold on one row, the same shape as the free camera's "how to fly": the marker is a
          * character in the label, so the drawer needs nothing new to draw it. */
@@ -213,6 +238,10 @@ bool overlay_controls_toggle(uint32_t slot)
         return air_control_row_set(!air_control_row_get());
     case CONTROLS_PAD_LAYOUT:
         return pad_layout_row_set(!pad_layout_row_get());
+    case CONTROLS_SAVE:
+        return controls_save_row_save();
+    case CONTROLS_LOAD:
+        return controls_save_row_load();
     case CONTROLS_SUMMARY:
         fold_open = !fold_open;
         return true;

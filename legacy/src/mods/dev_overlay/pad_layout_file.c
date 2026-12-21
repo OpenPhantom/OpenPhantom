@@ -1,6 +1,8 @@
 /* pad_layout_file.c: see pad_layout_file.h. */
 #include "pad_layout_file.h"
 
+#include "profile_section.h"
+
 #include "common/text.h"
 
 #include <windows.h>
@@ -12,10 +14,6 @@
 #define GAME_SECTION "options"
 #define ENABLE_KEY   "JOYENABLE"
 #define KEPT_MARK    "Kept"
-
-/* The [options] section of a played installation is under four kilobytes. */
-#define SECTION_MAX  16384u
-#define NAME_MAX_LEN 32u
 
 typedef struct pad_key {
     const char *name;
@@ -50,6 +48,9 @@ static const pad_key_t PS1_LAYOUT[] = {
 #define DPAD_UP_KEY  "P0JOY"
 #define DPAD_UP_NONE 5133u
 
+/* D-pad up bound to walking forward, as the game's built in layout and the PlayStation one have it. */
+#define DPAD_UP_BOUND 781u
+
 /* The rest of the D-pad as the game's built in layout has it. The game fills a group from that
  * layout only while the group's first key is missing, so a file that carries P0JOY has to carry
  * these three as well, or the other directions are gone. */
@@ -58,64 +59,7 @@ static const pad_key_t DPAD_REST[] = {
 };
 #define DPAD_REST_COUNT (sizeof DPAD_REST / sizeof DPAD_REST[0])
 
-/* One [options] section in memory, as the profile API hands it over: `key=value` runs, each ended
- * by a NUL, with a second NUL after the last. */
-typedef struct section_text {
-    char text[SECTION_MAX];
-} section_text_t;
-
-static void section_load(const char *path, const char *section, section_text_t *out)
-{
-    out->text[0] = '\0';
-    out->text[1] = '\0';
-    (void)GetPrivateProfileSectionA(section, out->text, (DWORD)sizeof out->text, path);
-    out->text[sizeof out->text - 2u] = '\0';
-    out->text[sizeof out->text - 1u] = '\0';
-}
-
-/* Splits one run into its name and value. False for a line that has no name or one too long to be
- * a binding. */
-static bool entry_split(const char *entry, char name[NAME_MAX_LEN], const char **value)
-{
-    const char *equals = strchr(entry, '=');
-    size_t      length;
-
-    if (equals == NULL) {
-        return false;
-    }
-    length = (size_t)(equals - entry);
-    while (length > 0u && entry[length - 1u] == ' ') {
-        --length;
-    }
-    if (length == 0u || length >= NAME_MAX_LEN) {
-        return false;
-    }
-    memcpy(name, entry, length);
-    name[length] = '\0';
-    *value = equals + 1;
-    while (**value == ' ') {
-        ++*value;
-    }
-    return true;
-}
-
-static const char *section_value(const section_text_t *section, const char *wanted)
-{
-    const char *entry;
-
-    for (entry = section->text; *entry != '\0'; entry += strlen(entry) + 1u) {
-        char        name[NAME_MAX_LEN];
-        const char *value;
-
-        if (entry_split(entry, name, &value) && _stricmp(name, wanted) == 0) {
-            return value;
-        }
-    }
-    return NULL;
-}
-
-/* A binding's name: one of the eight group letters, a number, JOY. */
-static bool is_binding(const char *name)
+bool pad_layout_file_is_binding(const char *name)
 {
     size_t at = 1;
 
@@ -128,9 +72,9 @@ static bool is_binding(const char *name)
     return at > 1u && _stricmp(name + at, "JOY") == 0;
 }
 
-static bool is_pad_key(const char *name)
+bool pad_layout_file_is_pad_key(const char *name)
 {
-    return is_binding(name) || _stricmp(name, ENABLE_KEY) == 0;
+    return pad_layout_file_is_binding(name) || _stricmp(name, ENABLE_KEY) == 0;
 }
 
 static bool write_number(const char *path, const char *name, uint32_t value)
@@ -155,18 +99,18 @@ static bool layout_names(const char *name)
 
 /* Removes the bindings of [options] that what is about to be written has no row for, so the game
  * fills those groups itself. `next` is the section to be written, NULL for the layout above. */
-static bool remove_others(const char *path, const section_text_t *options,
-                          const section_text_t *next)
+static bool remove_others(const char *path, const profile_section_t *options,
+                          const profile_section_t *next)
 {
     const char *entry;
     bool        ok = true;
 
-    for (entry = options->text; *entry != '\0'; entry += strlen(entry) + 1u) {
-        char        name[NAME_MAX_LEN];
+    PROFILE_FOR_EACH(entry, options) {
+        char        name[PROFILE_NAME_MAX_LEN];
         const char *value;
 
-        if (entry_split(entry, name, &value) && is_binding(name) &&
-            !((next == NULL) ? layout_names(name) : section_value(next, name) != NULL)) {
+        if (profile_entry_split(entry, name, &value) && pad_layout_file_is_binding(name) &&
+            !((next == NULL) ? layout_names(name) : profile_section_value(next, name) != NULL)) {
             ok = WritePrivateProfileStringA(GAME_SECTION, name, NULL, path) != 0 && ok;
         }
     }
@@ -175,19 +119,19 @@ static bool remove_others(const char *path, const section_text_t *options,
 
 /* Copies every pad key of [options] into the kept section in one write, behind a mark, so a
  * player who had no pad key at all is told apart from one whose keys were never kept. */
-static bool keep_own(const char *path, const section_text_t *options)
+static bool keep_own(const char *path, const profile_section_t *options)
 {
-    static section_text_t kept;
+    static profile_section_t kept;
     const char           *entry;
     size_t                used;
 
     text_format(kept.text, sizeof kept.text, "%s=1", KEPT_MARK);
     used = strlen(kept.text) + 1u;
-    for (entry = options->text; *entry != '\0'; entry += strlen(entry) + 1u) {
-        char        name[NAME_MAX_LEN];
+    PROFILE_FOR_EACH(entry, options) {
+        char        name[PROFILE_NAME_MAX_LEN];
         const char *value;
 
-        if (entry_split(entry, name, &value) && is_pad_key(name)) {
+        if (profile_entry_split(entry, name, &value) && pad_layout_file_is_pad_key(name)) {
             size_t length = strlen(name) + 1u + strlen(value) + 1u;
 
             if (used + length + 1u > sizeof kept.text) {
@@ -208,20 +152,20 @@ int32_t pad_layout_file_enabled(const char *path)
 
 bool pad_layout_file_is_ps1(const char *path)
 {
-    static section_text_t options;
+    static profile_section_t options;
     const char           *enabled;
     size_t                i;
 
     if (path == NULL) {
         return false;
     }
-    section_load(path, GAME_SECTION, &options);
-    enabled = section_value(&options, ENABLE_KEY);
+    profile_section_load(path, GAME_SECTION, &options);
+    enabled = profile_section_value(&options, ENABLE_KEY);
     if (enabled != NULL && atoi(enabled) == 0) {
         return false;                    /* the pad is switched off, so no layout is in force */
     }
     for (i = 0; i < PS1_LAYOUT_COUNT; ++i) {
-        const char   *text = section_value(&options, PS1_LAYOUT[i].name);
+        const char   *text = profile_section_value(&options, PS1_LAYOUT[i].name);
         unsigned long value;
 
         if (text == NULL) {
@@ -238,7 +182,7 @@ bool pad_layout_file_is_ps1(const char *path)
 
 bool pad_layout_file_set_ps1(const char *path, bool wine)
 {
-    static section_text_t options;
+    static profile_section_t options;
     bool                  ok;
     size_t                i;
 
@@ -248,7 +192,7 @@ bool pad_layout_file_set_ps1(const char *path, bool wine)
     if (pad_layout_file_is_ps1(path)) {
         return true;
     }
-    section_load(path, GAME_SECTION, &options);
+    profile_section_load(path, GAME_SECTION, &options);
     if (!keep_own(path, &options)) {
         return false;                    /* nothing of the player's has been changed yet */
     }
@@ -267,10 +211,28 @@ bool pad_layout_file_set_ps1(const char *path, bool wine)
     return ok;
 }
 
+bool pad_layout_file_wine_dpad(const char *path)
+{
+    UINT up = GetPrivateProfileIntA(GAME_SECTION, DPAD_UP_KEY, 0, path);
+    bool ok = true;
+    size_t i;
+
+    if (up == DPAD_UP_BOUND) {
+        return write_number(path, DPAD_UP_KEY, DPAD_UP_NONE);
+    }
+    if (up == 0u) {
+        ok = write_number(path, DPAD_UP_KEY, DPAD_UP_NONE);
+        for (i = 0; i < DPAD_REST_COUNT; ++i) {
+            ok = write_number(path, DPAD_REST[i].name, DPAD_REST[i].value) && ok;
+        }
+    }
+    return ok;
+}
+
 bool pad_layout_file_set_own(const char *path, bool wine)
 {
-    static section_text_t options;
-    static section_text_t kept;
+    static profile_section_t options;
+    static profile_section_t kept;
     const char           *entry;
     bool                  ok;
     size_t                i;
@@ -278,21 +240,21 @@ bool pad_layout_file_set_own(const char *path, bool wine)
     if (path == NULL) {
         return false;
     }
-    section_load(path, GAME_SECTION, &options);
-    section_load(path, PAD_LAYOUT_KEPT_SECTION, &kept);
+    profile_section_load(path, GAME_SECTION, &options);
+    profile_section_load(path, PAD_LAYOUT_KEPT_SECTION, &kept);
 
     /* With nothing kept the section is empty, so every binding goes and nothing is written. */
     ok = remove_others(path, &options, &kept);
-    if (section_value(&kept, KEPT_MARK) != NULL) {
-        for (entry = kept.text; *entry != '\0'; entry += strlen(entry) + 1u) {
-            char        name[NAME_MAX_LEN];
+    if (profile_section_value(&kept, KEPT_MARK) != NULL) {
+        PROFILE_FOR_EACH(entry, &kept) {
+            char        name[PROFILE_NAME_MAX_LEN];
             const char *value;
 
-            if (entry_split(entry, name, &value) && is_pad_key(name)) {
+            if (profile_entry_split(entry, name, &value) && pad_layout_file_is_pad_key(name)) {
                 ok = WritePrivateProfileStringA(GAME_SECTION, name, value, path) != 0 && ok;
             }
         }
-        if (section_value(&kept, ENABLE_KEY) == NULL) {
+        if (profile_section_value(&kept, ENABLE_KEY) == NULL) {
             ok = WritePrivateProfileStringA(GAME_SECTION, ENABLE_KEY, NULL, path) != 0 && ok;
         }
     }
@@ -307,7 +269,7 @@ bool pad_layout_file_set_own(const char *path, bool wine)
     }
 
     /* Dropped last, so a write refused half way leaves the player's bindings kept. */
-    if (ok && section_value(&kept, KEPT_MARK) != NULL) {
+    if (ok && profile_section_value(&kept, KEPT_MARK) != NULL) {
         ok = WritePrivateProfileStringA(PAD_LAYOUT_KEPT_SECTION, NULL, NULL, path) != 0;
     }
     return ok;

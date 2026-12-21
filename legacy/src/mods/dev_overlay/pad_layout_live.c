@@ -41,7 +41,17 @@ _Static_assert(sizeof SIG_INPUT_STARTUP == 92u, "the length measured against the
 _Static_assert(sizeof SIG_INPUT_STARTUP == sizeof MSK_INPUT_STARTUP, "mask length");
 #define STARTUP_STARTED_CELL 0x06u
 #define STARTUP_ENABLE_CALL  0x3Bu
+#define STARTUP_KEYS_CALL    0x48u
 #define STARTUP_LOAD_CALL    0x4Du
+
+/* The keyboard table's loader, 0x0046951A, called just before the pad's: its frame and the walk
+ * over the table's 124 rows. The witness for the call above it. */
+static const uint8_t SIG_LOAD_KEY_TABLE[] = {
+    0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x20, 0x53, 0x56, 0x57, 0xC7, 0x45, 0xF8, 0x00, 0x00, 0x00, 0x00,
+    0xEB, 0x09, 0x8B, 0x45, 0xF8, 0x83, 0xC0, 0x01, 0x89, 0x45, 0xF8, 0x83, 0x7D, 0xF8, 0x7C
+};
+/* push ebp / mov ebp,esp / sub esp,20h: what a jump put there by another patch would cover. */
+#define LOAD_KEY_TABLE_PROLOGUE 6u
 
 /* The pad table's loader, 0x004698D3: the second witness for the call above. */
 static const uint8_t SIG_LOAD_PAD_TABLE[] = {
@@ -72,13 +82,14 @@ _Static_assert(sizeof SIG_SET_INPUT_MODE == sizeof MSK_SET_INPUT_MODE, "mask len
 #undef X
 
 typedef void(__cdecl *set_enable_fn_t)(int32_t enabled);
-typedef void(__cdecl *load_table_fn_t)(void);
+typedef void(__cdecl *load_table_fn_t)(void);   /* either table's loader */
 typedef void(__cdecl *set_mode_fn_t)(int32_t mode);
 
 static struct {
     bool            tried;
     bool            found;
     set_enable_fn_t set_enable;
+    load_table_fn_t load_keys;
     load_table_fn_t load_table;
     set_mode_fn_t   set_mode;
     uint32_t        started_cell;
@@ -90,6 +101,7 @@ static bool resolve(void)
     uintptr_t startup;
     uintptr_t set_mode;
     uintptr_t enable = 0;
+    uintptr_t keys   = 0;
     uintptr_t load   = 0;
 
     if (live.tried) {
@@ -103,7 +115,10 @@ static bool resolve(void)
                                      sizeof SIG_SET_INPUT_MODE);
     if (startup == 0 || set_mode == 0 ||
         !patch_read_call_target(startup + STARTUP_ENABLE_CALL, &enable) ||
+        !patch_read_call_target(startup + STARTUP_KEYS_CALL, &keys) ||
         !patch_read_call_target(startup + STARTUP_LOAD_CALL, &load) ||
+        signature_find_at(keys, SIG_LOAD_KEY_TABLE, NULL, sizeof SIG_LOAD_KEY_TABLE,
+                          LOAD_KEY_TABLE_PROLOGUE) == 0 ||
         signature_find_at(load, SIG_LOAD_PAD_TABLE, MSK_LOAD_PAD_TABLE, sizeof SIG_LOAD_PAD_TABLE,
                           LOAD_PAD_TABLE_PROLOGUE) == 0 ||
         !memory_is_executable_range(enable, 1u) ||
@@ -115,6 +130,7 @@ static bool resolve(void)
         return false;
     }
     live.set_enable = (set_enable_fn_t)enable;
+    live.load_keys  = (load_table_fn_t)keys;
     live.load_table = (load_table_fn_t)load;
     live.set_mode   = (set_mode_fn_t)set_mode;
     live.found      = true;
@@ -137,6 +153,7 @@ bool pad_layout_live_apply(int32_t enabled)
         return false;
     }
     live.set_enable(enabled);
+    live.load_keys();
     live.load_table();
 
     /* The switch does nothing for the set already in force, so its cell is told another one

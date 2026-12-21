@@ -376,7 +376,7 @@ english.ReinstallOver=Install over it and keep what is already there
 english.ReinstallElsewhere=Install into a different folder instead
 english.ReinstallBrowse=Choose the folder to install into
 english.RemoveFailed=The installation in %1 could not be deleted.%n%nNothing was installed and your saved games are untouched.%n%nUsually the game is still running. Close it and start again.
-english.ConfirmClean=Everything in this folder will be deleted:%n%n      %1%n%nKept and put back afterwards: your saved games, your settings in obi.ini, your converted cutscenes, and your current ini files under the ending .previous.%n%nEverything else is gone, including files other patches left there. This cannot be undone.%n%nDelete the folder and install fresh?
+english.ConfirmClean=Everything in this folder will be deleted:%n%n      %1%n%nKept and put back afterwards: your saved games, your settings in obi.ini, your saved controls in my_controls.ini, your converted cutscenes, and your current ini files under the ending .previous.%n%nEverything else is gone, including files other patches left there. This cannot be undone.%n%nDelete the folder and install fresh?
 english.WrapperFound=The game folder already has a different graphics wrapper:%n%n%1%nTwo wrappers cannot work side by side. They use the same file names, so the game reaches only one of them and the other is never asked. Nothing reports this. You simply get settings that do nothing.%n%nDelete the installation first and install fresh? Your saved games, settings and converted cutscenes are kept.%n%nIf you choose No, nothing changes and our graphics wrapper cannot be installed. Untick it on the next page to keep yours.
 english.WrapperBlocks=Our graphics wrapper cannot be installed over the one that is already there:%n%n%1%nReplacing it would break a working setup that is not ours. Nothing was installed.%n%nGo back one page and untick the graphics wrapper. Or close Setup, move that file away yourself, and start again.%n%nEverything else in the patch installs either way.
 english.PreserveFailed=Your current ini files could not be backed up in:%n%n      %1%n%nNothing was installed. This version replaces them with its own and keeps yours under the ending .previous, so it stops rather than overwrite a file it could not back up first.%n%nUsually the folder is write protected or the game is still running.
@@ -481,7 +481,7 @@ german.ReinstallOver=Darüber installieren und alles Vorhandene stehen lassen
 german.ReinstallElsewhere=Stattdessen in ein anderes Verzeichnis installieren
 german.ReinstallBrowse=Wählen Sie das Verzeichnis, in das installiert werden soll
 german.RemoveFailed=Die Installation in %1 konnte nicht gelöscht werden.%n%nEs wurde nichts installiert und Ihre Spielstände sind unberührt.%n%nMeist läuft das Spiel noch. Beenden Sie es und starten Sie erneut.
-german.ConfirmClean=Der gesamte Inhalt dieses Verzeichnisses wird gelöscht:%n%n      %1%n%nAufbewahrt und danach zurückgelegt: Ihre Spielstände, Ihre Einstellungen in der obi.ini, Ihre umgewandelten Zwischensequenzen und Ihre jetzigen ini-Dateien mit der Endung .previous.%n%nAlles Übrige ist weg, auch was andere Patches dort abgelegt haben. Das lässt sich nicht rückgängig machen.%n%nVerzeichnis löschen und frisch installieren?
+german.ConfirmClean=Der gesamte Inhalt dieses Verzeichnisses wird gelöscht:%n%n      %1%n%nAufbewahrt und danach zurückgelegt: Ihre Spielstände, Ihre Einstellungen in der obi.ini, Ihre gespeicherte Steuerung in der my_controls.ini, Ihre umgewandelten Zwischensequenzen und Ihre jetzigen ini-Dateien mit der Endung .previous.%n%nAlles Übrige ist weg, auch was andere Patches dort abgelegt haben. Das lässt sich nicht rückgängig machen.%n%nVerzeichnis löschen und frisch installieren?
 german.WrapperFound=Im Spielverzeichnis liegt bereits ein anderer Grafik-Wrapper:%n%n%1%nZwei Wrapper können nicht nebeneinander arbeiten. Sie benutzen dieselben Dateinamen, das Spiel erreicht also nur einen von beiden und der andere wird nie gefragt. Gemeldet wird das nirgends. Sie bekommen einfach Einstellungen, die nichts bewirken.%n%nDie Installation zuerst löschen und frisch installieren? Ihre Spielstände, Einstellungen und umgewandelten Filme bleiben erhalten.%n%nBei Nein bleibt alles wie es ist, und unser Grafik-Wrapper kann nicht installiert werden. Wählen Sie ihn auf der nächsten Seite ab, um Ihren zu behalten.
 german.WrapperBlocks=Unser Grafik-Wrapper kann nicht über den vorhandenen installiert werden:%n%n%1%nIhn zu ersetzen würde eine funktionierende Einrichtung zerstören, die nicht uns gehört. Es wurde nichts installiert.%n%nGehen Sie eine Seite zurück und wählen Sie den Grafik-Wrapper ab. Oder beenden Sie die Installation, schieben Sie die Datei selbst weg und starten Sie erneut.%n%nAlles Übrige des Patches wird in beiden Fällen installiert.
 german.PreserveFailed=Ihre jetzigen ini-Dateien konnten nicht gesichert werden in:%n%n      %1%n%nEs wurde nichts installiert. Diese Fassung ersetzt sie durch ihre eigenen und legt Ihre mit der Endung .previous daneben. Deshalb bricht sie ab, statt eine Datei zu überschreiben, die sie vorher nicht sichern konnte.%n%nMeist ist das Verzeichnis schreibgeschützt oder das Spiel läuft noch.
@@ -1362,7 +1362,8 @@ begin
     Ok := False;
 end;
 
-{ obi.ini is the game's own settings and goes back as it was.
+{ obi.ini is the game's own settings and goes back as it was, and so does my_controls.ini, the
+  controls a player saved from the dev menu.
 
   The patch configurations come back under a .previous name instead. Each names one section per DLL
   and DLLs are renamed between releases, so a file kept from an older one looks configured and
@@ -1403,6 +1404,7 @@ begin
     Result := False;
 
   CopyOptionalFile(AppDir + 'obi.ini',          Backup + 'obi.ini',                   RescuedCount, Result);
+  CopyOptionalFile(AppDir + 'my_controls.ini',  Backup + 'my_controls.ini',           RescuedCount, Result);
   CopyOptionalFile(AppDir + 'engine_fixes.ini', Backup + 'engine_fixes.ini.previous', RescuedCount, Result);
   CopyOptionalFile(AppDir + 'dxwrapper.ini',    Backup + 'dxwrapper.ini.previous',    RescuedCount, Result);
 end;
@@ -1445,6 +1447,7 @@ begin
     Result := False;
 
   CopyOptionalFile(Backup + 'obi.ini',                   AppDir + 'obi.ini',                   Restored, Result);
+  CopyOptionalFile(Backup + 'my_controls.ini',           AppDir + 'my_controls.ini',           Restored, Result);
   CopyOptionalFile(Backup + 'engine_fixes.ini.previous', AppDir + 'engine_fixes.ini.previous', Restored, Result);
   CopyOptionalFile(Backup + 'dxwrapper.ini.previous',    AppDir + 'dxwrapper.ini.previous',    Restored, Result);
 end;
@@ -1794,7 +1797,8 @@ end;
   one of these has had the same standard value in each release since 0.2.1, so an old file cannot
   bring back a standard that was changed for a reason. The picture, the frame rate and the fog do
   change that way between releases and start from the new file. Check a new entry here against the
-  older releases before it goes in. }
+  older releases before it goes in. The dev menu's saved controls carry the same list, in
+  KEPT_SETTINGS of legacy/src/mods/dev_overlay/controls_file.c, and the two change together. }
 const
   KeptControlSettings =
     'enhanced_input/MouseLook;enhanced_input/MouseDegreesPerCount;' +

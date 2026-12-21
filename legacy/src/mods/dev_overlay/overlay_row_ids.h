@@ -86,7 +86,7 @@ _Static_assert(WINDOW_FIRST_ID + OVERLAY_WINDOW_ROWS_MAX <= FRAMERATE_FIRST_ID,
                "FRAMERATE_FIRST_ID");
 
 /* The control scheme's group, Enhanced input. */
-#define CONTROLS_FIRST_ID 224u
+#define CONTROLS_FIRST_ID 208u
 _Static_assert(FRAMERATE_FIRST_ID + OVERLAY_FRAMERATE_ROW_COUNT <= CONTROLS_FIRST_ID,
                "the Frame rate rows have grown into the Enhanced input group's ids: raise "
                "CONTROLS_FIRST_ID");

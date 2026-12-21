@@ -6,11 +6,11 @@
  * Together under one heading, with the one-click switch at the top, they read as the scheme they
  * are.
  *
- * Every row but one writes the [enhanced_input] section of the settings file and none calls the DLL
- * that reads it, so the group works with enhanced_input.dll deleted and a choice takes effect on
- * that DLL's next once-a-second read. The controller layout is the one: the pad's buttons belong
- * to the game, so that row writes the game's own obi.ini and has the game read it again. The rows themselves live in their own files, one setting each;
- * this file is only the order they are drawn in and the ways one is acted on.
+ * The rows write the settings file and none calls the DLL that reads it, so the group works with that
+ * DLL deleted and a choice takes effect on its next once-a-second read. The controller layout and
+ * the two buttons are different: the pad's buttons belong to the game, so those write the game's own
+ * obi.ini and have the game read it again. The rows themselves live in their own files; this file is
+ * only the order they are drawn in and the ways one is acted on.
  */
 #ifndef DEV_OVERLAY_OVERLAY_CONTROLS_H
 #define DEV_OVERLAY_OVERLAY_CONTROLS_H
@@ -22,18 +22,19 @@
 #include <stdint.h>
 
 /* The one-click switch, free look, strafe, the two built on free look, the PlayStation controller
- * layout with a line under it saying when it takes effect, the mouse speed with its slider, the two
- * buttons that save and load the player's controls with a line under them, and a fold that says what each of them does, in the slot after the slider so that its
- * lines are the last rows of the group and a slot stays its id whether or not it is open. */
-#define OVERLAY_CONTROLS_FIXED_ROWS  13u
-#define OVERLAY_CONTROLS_SUMMARY_SLOT 12u
+ * layout with a line under it saying when it takes effect, the mouse speed with its slider, faster
+ * turning and the rumble, the two buttons that save and load the player's controls with a line under
+ * them, and a fold that says what each of them does, last so that its lines are the last rows of
+ * the group and a slot stays its id whether or not it is open. */
+#define OVERLAY_CONTROLS_FIXED_ROWS  15u
+#define OVERLAY_CONTROLS_SUMMARY_SLOT 14u
 
 /* Each row of the scheme gets a line and one or two continuations, since what a row does is a
  * sentence wider than the panel, the mouse speed gets one line and the two buttons share two. */
-#define OVERLAY_CONTROLS_LINE_COUNT 18u
+#define OVERLAY_CONTROLS_LINE_COUNT 22u
 #define OVERLAY_CONTROLS_ROWS_MAX   (OVERLAY_CONTROLS_FIXED_ROWS + OVERLAY_CONTROLS_LINE_COUNT)
 
-/* How many rows the group draws right now: the thirteen, or the thirteen and the lines. */
+/* How many rows the group draws right now: the fixed ones, or those and the lines. */
 uint32_t overlay_controls_row_count(void);
 
 /* Folds the lines, so the panel opens the way the groups do: folded. */

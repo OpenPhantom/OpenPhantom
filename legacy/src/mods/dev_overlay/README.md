@@ -1894,10 +1894,11 @@ cap. The log lines to look for:
 
 ## The Controls group
 
-Six switches, the mouse speed and two buttons that save and load all of them, drawn under Enhanced
-resolution. All but the controller layout and the two buttons are `[enhanced_input]` keys. They were Utilities rows until a player asked for one switch that turned the pad's
-scheme on, and a switch that sets four rows wants the four rows under it, under a heading that
-says what they are together.
+Eight switches, the mouse speed and two buttons that save and load all of them, drawn under Enhanced
+resolution. All but the controller layout, the rumble and the two buttons are `[enhanced_input]`
+keys. They were Utilities rows until a player asked for one switch that turned the pad's scheme on,
+and a switch that sets four rows wants the four rows under it, under a heading that says what they
+are together.
 
 `Mouse speed` is `[enhanced_input] MouseDegreesPerCount`, named after the controls screen's own
 caption, and it has a track too. Unlike the field of view it needs nothing published, because both
@@ -1975,6 +1976,10 @@ A line under the row says which of the two a player has: `Takes effect straight 
 put in force. It is always drawn, so the rows below keep their ids.
 
 Under Wine the layout is written with D-pad up unbound, because Wine reports it as held down.
+
+`Turn faster while running (turn keys)` and `Controller rumble` (`controls_extra_row.c`) write
+`[enhanced_input] TurnFasterRunning` and `[controller_input] Rumble`. Both are off until a player
+turns them on, and the DLL that owns each key reads it again about once a second.
 
 `Save my controls to a file` and `Load my controls from the file` (`controls_save_row.c`,
 `controls_file.c`) came from a player who wanted to keep their bindings safe and bring them back.

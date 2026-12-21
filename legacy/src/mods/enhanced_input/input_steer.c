@@ -11,6 +11,7 @@
 #include "input_config.h"
 #include "input_gate.h"
 #include "mouse_look.h"
+#include "pad_run.h"
 #include "pad_stick.h"
 #include "player_record.h"
 #include "player_sites.h"
@@ -280,6 +281,17 @@ static bool steer_under_free_look(steer_substep_t *s)
     return true;
 }
 
+/* The turn keys' rate this substep. The run is asked for only with the switch on, so with it off
+ * nothing here differs from the rate alone. */
+static float key_turn_rate_now(void)
+{
+    const input_config_t *config = input_config();
+
+    return (config->turn_faster_running && pad_run_held())
+               ? config->key_turn_rate * config->run_turn_scale
+               : config->key_turn_rate;
+}
+
 /* Mouse look's own turn: the view yaw for this substep, the keyboard's and the pad's share
  * folded into it, the turn cell, and the upper body's lean. Without mouse look only the
  * damper's memory is dropped. */
@@ -325,7 +337,7 @@ static void steer_with_mouse_look(steer_substep_t *s)
             s->keyboard_axis != 0.0f) {
             input_state.pending_yaw_degrees +=
                 enhanced_input_clamp(s->keyboard_axis, -1.0f, 1.0f) *
-                input_config()->key_turn_rate * s->substep_seconds;
+                key_turn_rate_now() * s->substep_seconds;
         }
 
         /* And the pad's sideways deflection, on the same path and at the same rate. It is negated

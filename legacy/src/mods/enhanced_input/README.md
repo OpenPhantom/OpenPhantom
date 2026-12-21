@@ -32,6 +32,8 @@ images, including `obiold` and `netobi`, whose VAs differ by more than `0x1E000`
 | `MouseLookRigidCamera` | `1` | | force the camera's plain yaw arm. The engine's other arm eases toward its target and reads back the yaw it drew last frame, which would compound a per-frame correction instead of recomputing it |
 | `CameraJumpWatchDeg` | `0` | 0-180 | measurement: log a line whenever the drawn camera yaw moves more than this in one frame. `0` is off |
 | `KeyTurnRate` | `120` | 15-720 | degrees per second for the turn keys. The engine's own value is 120 and it is clamped there internally, so raising this also lifts that clamp |
+| `TurnFasterRunning` | `0` | | `1` turns `RunTurnScale` times as fast with the turn keys while Run is held. For the turn keys only, so with `Strafe=1`, where they walk sideways, and with `MouseLook=0` it changes nothing. Also in the developer menu, and read again about once a second |
+| `RunTurnScale` | `1.75` | 1-3 | how many times `KeyTurnRate` that is. Read once at startup |
 | `MouseSpikeLimitDegPerSec` | `3000` | 360-20000 | degrees per second. At **delivery** a step past it is held back and paid out on the next frame, not deleted; at the **door** a single frame's sample past it is cut to it before it is banked at all. A guard against a broken device, not against your hand |
 | `MouseLog` | `0` | | one line per sample the door bolt had to cut. A healthy session cuts nothing and logs nothing |
 | `MouseSmoothMaxMs` | `0` | 0-400 | the ceiling on how much delay the delivery filter may spend. The filter measures the device's own report interval and sizes itself from that, so this bounds it rather than setting it. `0` is a written decision and is obeyed: no smoothing. An absent key leaves the choice to the control mode |

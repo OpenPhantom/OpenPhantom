@@ -41,6 +41,8 @@ static const kept_setting_t KEPT_SETTINGS[] = {
     { "enhanced_input", "AirControl" },         { "enhanced_input", "PadStick" },
     { "enhanced_input", "PadControllerIndex" }, { "enhanced_input", "PadDeadzone" },
     { "enhanced_input", "PadRunThreshold" },    { "enhanced_input", "PadEngineRightStick" },
+    { "enhanced_input", "TurnFasterRunning" },  { "enhanced_input", "RunTurnScale" },
+    { "controller_input", "Rumble" },           { "controller_input", "RumbleStrength" },
     { "controller_input", "Enabled" },          { "controller_input", "LookEnabled" },
     { "controller_input", "LookVertical" },     { "controller_input", "PauseEnabled" },
     { "controller_input", "RollEnabled" },      { "controller_input", "ControllerIndex" },

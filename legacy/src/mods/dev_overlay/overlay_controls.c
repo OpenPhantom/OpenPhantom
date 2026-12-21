@@ -4,6 +4,7 @@
 #include "air_control_row.h"
 #include "camera_follow_row.h"
 #include "controller_mode_row.h"
+#include "controls_extra_row.h"
 #include "controls_save_row.h"
 #include "free_look_row.h"
 #include "overlay_number.h"
@@ -34,6 +35,10 @@ static const char *const CONTROLS_LINES[OVERLAY_CONTROLS_LINE_COUNT] = {
     "  as on the PlayStation; off gives your",
     "  own buttons back",
     "Mouse speed: how far a mouse move turns",
+    "Turn faster: the turn keys turn you",
+    "  quicker while you hold run",
+    "Rumble: the pad shakes when you are hurt",
+    "  and on a Force push",
     "Save and load: every button and setting",
     "  above, kept in a file of your own"
 };
@@ -54,7 +59,8 @@ static const overlay_number_t SENSITIVITY_NUMBERS = {
  * on, then the two built on them, each directly under what it depends on; then the pad's button
  * layout, under the four the one-click switch sets because it is not one of them; then the mouse
  * speed, the one number here, with its slider on its own line so the handle never covers it; then
- * the two buttons that save and load all of the above, under everything they carry; then the fold,
+ * the two switches that stand on none of the others, one for the keys and one for the pad; then the
+ * two buttons that save and load all of the above, under everything they carry; then the fold,
  * last, so its lines are the tail of the group. */
 typedef enum controls_slot {
     CONTROLS_CONTROLLER_MODE = 0,
@@ -66,6 +72,8 @@ typedef enum controls_slot {
     CONTROLS_PAD_LAYOUT_NOTE,
     CONTROLS_SENSITIVITY,
     CONTROLS_SENSITIVITY_TRACK,
+    CONTROLS_TURN_FASTER,
+    CONTROLS_RUMBLE,
     CONTROLS_SAVE,
     CONTROLS_LOAD,
     CONTROLS_SAVE_NOTE,
@@ -172,6 +180,16 @@ void overlay_controls_row(uint32_t slot, const char *editing_text, overlay_row_t
         sensitivity_row_format(sensitivity_row_get(), out->value, sizeof out->value);
         return;
 
+    case CONTROLS_TURN_FASTER:
+        overlay_row_label(out->label, "Turn faster while running (turn keys)");
+        out->on = turn_faster_row_get();
+        return;
+
+    case CONTROLS_RUMBLE:
+        overlay_row_label(out->label, "Controller rumble");
+        out->on = rumble_row_get();
+        return;
+
     case CONTROLS_SAVE:
         out->kind = OVERLAY_ROW_ACTION;
         overlay_row_label(out->label, "Save my controls to a file");
@@ -238,6 +256,10 @@ bool overlay_controls_toggle(uint32_t slot)
         return air_control_row_set(!air_control_row_get());
     case CONTROLS_PAD_LAYOUT:
         return pad_layout_row_set(!pad_layout_row_get());
+    case CONTROLS_TURN_FASTER:
+        return turn_faster_row_set(!turn_faster_row_get());
+    case CONTROLS_RUMBLE:
+        return rumble_row_set(!rumble_row_get());
     case CONTROLS_SAVE:
         return controls_save_row_save();
     case CONTROLS_LOAD:

@@ -38,7 +38,8 @@ static const uint8_t SIG_CONTROL_IS_HELD[] = {
 
 typedef uint32_t(__cdecl *is_held_fn_t)(int action, uint32_t *out);
 
-static detour_t run_detour;
+static detour_t  run_detour;
+static uintptr_t query;      /* control_isHeld, 0 when it did not resolve */
 
 static uint32_t __cdecl hook_is_held(int action, uint32_t *out)
 {
@@ -58,16 +59,30 @@ static uint32_t __cdecl hook_is_held(int action, uint32_t *out)
     return original(action, out);
 }
 
+bool pad_run_resolve(void)
+{
+    query = signature_find_detour_target(SIG_CONTROL_IS_HELD, NULL, sizeof SIG_CONTROL_IS_HELD,
+                                         CONTROL_IS_HELD_PROLOGUE);
+    if (query == 0) {
+        log_warning("the Run action query was not found, so the left stick cannot break into a "
+                    "run and TurnFasterRunning has no effect: the stick still steers and still "
+                    "carries a magnitude, but the gait stays whatever the Run key gives it");
+        return false;
+    }
+    return true;
+}
+
+bool pad_run_held(void)
+{
+    /* Through the detour where it stands, so the stick's run counts as well. */
+    return query != 0 && ((is_held_fn_t)query)(ACTION_RUN, NULL) != 0u;
+}
+
 bool pad_run_install(void)
 {
-    uintptr_t target = signature_find_detour_target(SIG_CONTROL_IS_HELD, NULL,
-                                                    sizeof SIG_CONTROL_IS_HELD,
-                                                    CONTROL_IS_HELD_PROLOGUE);
+    const uintptr_t target = query;
 
     if (target == 0) {
-        log_warning("the Run action query was not found, so the left stick cannot break into a "
-                    "run: the stick still steers and still carries a magnitude, but the gait stays "
-                    "whatever the Run key gives it");
         return false;
     }
     if (!detour_install(&run_detour, target, (const void *)hook_is_held,

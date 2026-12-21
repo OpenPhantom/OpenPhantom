@@ -45,6 +45,11 @@
 #define MIN_KEY_TURN_RATE      15.0f
 #define MAX_KEY_TURN_RATE     720.0f
 
+/* A taste value: 120 becomes 210 degrees per second, a half turn in under a second. */
+#define DEFAULT_RUN_TURN_SCALE  1.75f
+#define MIN_RUN_TURN_SCALE      1.0f
+#define MAX_RUN_TURN_SCALE      3.0f
+
 #define DEFAULT_STRAFE_TURN_RATE   240.0f
 #define MIN_STRAFE_TURN_RATE        30.0f
 #define MAX_STRAFE_TURN_RATE      2000.0f
@@ -97,6 +102,11 @@ static input_config_t config;
 const input_config_t *input_config(void)
 {
     return &config;
+}
+
+void input_config_set_turn_faster_running(bool enabled)
+{
+    config.turn_faster_running = enabled;
 }
 
 void input_config_set_air_control(bool enabled)
@@ -204,6 +214,10 @@ void input_config_load(void)
         ini_read_float(INPUT_SECTION, "KeyTurnRate", DEFAULT_KEY_TURN_RATE);
     config.key_turn_rate = numeric_clamp(config.key_turn_rate,
                                          MIN_KEY_TURN_RATE, MAX_KEY_TURN_RATE);
+    config.turn_faster_running = ini_read_bool(INPUT_SECTION, "TurnFasterRunning", false);
+    config.run_turn_scale =
+        numeric_clamp(ini_read_float(INPUT_SECTION, "RunTurnScale", DEFAULT_RUN_TURN_SCALE),
+                      MIN_RUN_TURN_SCALE, MAX_RUN_TURN_SCALE);
 
     mouse_look_load_config();
     free_look_load_config();

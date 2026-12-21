@@ -2,16 +2,21 @@
 
 **Produces:** `controller_input.dll` -> `mods\`
 
-The right stick looks around, Start pauses, the triggers roll. Nothing else about a controller is
-touched. Built to replace Xidi, a third-party WinMM-joystick wrapper, after a field investigation
+The right stick looks around, Start pauses, the triggers roll, and the pad can rumble. Nothing else
+about a controller is touched. Built to replace Xidi, a third-party WinMM-joystick wrapper, after a field investigation
 traced a reproducible, large single-frame stall (measured up to 419ms) to Xidi being actively
 polled.
 
 ## Supported executables
 
-Any. This DLL patches no engine code and resolves no pattern: it reads the pad through XInput on
-a thread of its own and hands the game what it already understands, mouse motion and key presses,
-through `SendInput`. The addresses below are where the game was read to prove those reach it.
+Any, for the stick, Start and the triggers. This DLL patches no engine code: it reads the pad
+through XInput on a thread of its own and hands the game what it already understands, mouse motion
+and key presses, through `SendInput`. The addresses below are where the game was read to prove those
+reach it.
+
+The rumble needs the retail `WMAIN.EXE`. It finds two routines by pattern to learn where the
+player's health and actions are kept, and where either is not found the pad stays still and the log
+says so.
 
 ## Why this exists
 
@@ -45,6 +50,8 @@ itself, not in how it gets loaded.
 | `Deadzone` | `0.24` | Radial deadzone on the right stick, 0 to just under 1. |
 | `LookSensitivity` | `4000.0` | Synthesised mouse counts per second at full stick deflection, 1 to 100000. |
 | `TriggerThreshold` | `30` | How far a trigger must travel (0-255) before roll engages. |
+| `Rumble` | `0` | The pad rumbles when the player is hurt and on a Force push. Read again about once a second. |
+| `RumbleStrength` | `1.0` | How strong the rumble is, 0 to 1. Read again with it. |
 
 ### The vertical axis is off
 
@@ -72,9 +79,24 @@ from, but this DLL does not read that setting and has no dependency on `enhanced
 run time. At that feature's own default (0.050 degrees per count), the default here turns at 200
 degrees per second at full deflection.
 
+### The rumble
+
+The game was made before pads had motors and has no rumble, so what is felt is decided here, in
+`rumble_rule.c`, from three things `rumble.c` reads and never writes:
+
+* **Being hurt.** The player's health going down together with the health bar's flash, which the
+  damage routine at `0x00459EDC` sets on every hit. The more a hit took, the stronger and longer the
+  pulse. A load or a new level changes the health without the flash and is not felt.
+* **Losing the last of it**: one long pulse.
+* **A Force push**, seen as the player's action becoming the push routine the game installs at
+  `0x0044BD06`. The longer it was charged, the stronger the pulse.
+
+It is off by default and has a row in the developer menu's Controls group. A pulse lasts at most
+0.6 seconds, and the motors stop when the game loses the focus.
+
 ## How it works
 
-No signature, no detour, no patch on the game. `XInputGetState` (Microsoft's own API, not Xidi,
+No detour and no patch on the game. `XInputGetState` (Microsoft's own API, not Xidi,
 not WinMM) reads the pad on this DLL's own dedicated background thread (`CreateThread`), polling
 at a fixed real-time interval and not once per rendered frame; see "Why a dedicated thread"
 below for why that matters. The right stick's horizontal deflection, after a radial deadzone, is
@@ -302,8 +324,11 @@ if the answer is yes, the honest fix is documentation, not code.
 
 ## Limitations
 
+* An explosion that does not hurt the player is not felt. The game keeps no shake of the camera that
+  could be read for it.
+* A game that ends in the middle of a pulse does not stop the motors itself.
 * Only XInput devices are read at all. See above.
-* Only the right stick, Start and the two triggers are handled *by this DLL*. The left stick is
+* Only the right stick, Start, the two triggers and the motors are handled *by this DLL*. The left stick is
   read by `enhanced_input`'s `PadStick`, also through XInput and for the reasons its own README
   gives, so movement is covered and is simply covered elsewhere. Face buttons are handled by
   neither; the game's own Controls screen still reads those.
@@ -321,6 +346,9 @@ if the answer is yes, the honest fix is documentation, not code.
   uninstall" convention). The OS reclaims the thread when the process exits.
 
 ## Testing status
+
+The rumble is built and its rules are unit tested in `legacy/unittests/rumble_rule.c`. It has not
+been played yet.
 
 Lifting the look arithmetic into `look_counts.c` is built, unit tested at 24 checks and played.
 The look feels as it did, the player's own words, including the slow push where the carry is

@@ -1,6 +1,7 @@
 /* controller_input.c: see controller_input.h for why this exists and why it works this way.
  *
- * No signature, no detour, no patch, no engine memory touched anywhere in this file. Reads the pad
+ * No signature, no detour, no patch, no engine memory touched anywhere in this file; rumble.c beside
+ * it reads four values of the game and writes none. Reads the pad
  * through XInputGetState, Microsoft's own API, not Xidi and not WinMM. Writes out through
  * SendInput, the same mechanism any external macro or accessibility tool uses. Both ends are plain
  * Win32, on this DLL's own dedicated background thread rather than common/frame_hook.h's usual
@@ -21,6 +22,7 @@
 #include "controller_input.h"
 
 #include "look_counts.h"
+#include "rumble.h"
 
 #include "common/host_image.h"
 #include "common/ini.h"
@@ -389,6 +391,7 @@ static void poll_once(void)
            Without it a trigger held at the moment the pad drops out leaves a synthetic Alt down
            in the game, and in whatever gets focus after it, until the pad comes back. */
         release_everything_held(&state.Gamepad, ci_state.config.trigger_threshold);
+        rumble_pad_lost();
         ci_state.pad_connected = false;
         return;
     }
@@ -404,8 +407,10 @@ static void poll_once(void)
        poll itself keeps running, so the pad stays tracked and a return to the game is instant. */
     if (!is_game_foreground()) {
         release_everything_held(&state.Gamepad, ci_state.config.trigger_threshold);
+        rumble_poll((uint32_t)ci_state.config.controller_index, false);
         return;
     }
+    rumble_poll((uint32_t)ci_state.config.controller_index, true);
 
     if (ci_state.config.look_enabled) {
         float x, y;
@@ -523,17 +528,16 @@ void controller_input_install(void)
                  "here");
         return;
     }
-    if (!ci_state.config.look_enabled && !ci_state.config.pause_enabled &&
-        !ci_state.config.roll_enabled) {
-        log_info("LookEnabled=0, PauseEnabled=0 and RollEnabled=0, nothing for this DLL to do");
-        return;
-    }
+    /* The thread runs even with LookEnabled, PauseEnabled and RollEnabled all off: Rumble can be
+     * switched on while the game runs. */
 
     if (!QueryPerformanceFrequency(&ci_state.qpc_frequency) ||
         ci_state.qpc_frequency.QuadPart == 0) {
         log_error("QueryPerformanceCounter is not available, controller look cannot be timed");
         return;
     }
+
+    rumble_install();
 
     /* The thread runs for the life of the process and nothing stops it: feature DLLs are never
      * unloaded, and the loop owns nothing that has to be released before the process ends. */

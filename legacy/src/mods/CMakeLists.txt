@@ -543,6 +543,7 @@ add_engine_fix(dev_overlay
     pad_layout_row.c
     controls_file.c
     controls_save_row.c
+    controls_extra_row.c
     overlay_controls.c
     overlay_picture.c
     overlay_fog.c
@@ -682,6 +683,8 @@ add_engine_fix(controller_input
     dll_main.c
     controller_input.c
     look_counts.c
+    rumble.c
+    rumble_rule.c
 )
 target_link_libraries(controller_input PRIVATE xinput)
 # The panel and the free camera read the pad themselves (pad_input.c), through the same API.

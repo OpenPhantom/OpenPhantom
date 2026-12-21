@@ -260,6 +260,18 @@ void enhanced_input_set_free_look(bool enabled)
 #define SWITCH_POLL_SECONDS 1.0f
 #define SWITCH_POLL_FRAMES_UNCLOCKED 60u
 
+/* No setter that can refuse and nothing that depends on it, so it needs no shadow. */
+static void poll_turn_faster(void)
+{
+    const bool now = ini_read_bool(INPUT_SECTION, "TurnFasterRunning",
+                                   input_config()->turn_faster_running);
+
+    if (now != input_config()->turn_faster_running) {
+        input_config_set_turn_faster_running(now);
+        log_info("turning faster while running is now %s", now ? "on" : "off");
+    }
+}
+
 static void poll_switches(void)
 {
     static uint32_t frames;
@@ -302,6 +314,7 @@ static void poll_switches(void)
         frames  = 0;
     }
 
+    poll_turn_faster();
     strafe        = ini_read_bool(INPUT_SECTION, "Strafe", seen_strafe);
     free_look     = ini_read_bool(INPUT_SECTION, "FreeLook", seen_free_look);
     camera_follow = ini_read_bool(INPUT_SECTION, "CameraFollow", seen_camera_follow);

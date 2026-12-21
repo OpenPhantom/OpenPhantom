@@ -365,6 +365,7 @@ static void install_features(void)
     pad_stick_configure(input_config()->pad_stick, input_config()->pad_controller_index,
                         input_config()->pad_deadzone, input_config()->pad_run_threshold,
                         input_config()->pad_run_hysteresis);
+    (void)pad_run_resolve();
     if (input_config()->pad_stick) {
         pad_run_install();
         input_mode_resolve();   /* only this stick goes around the engine's own bindings */

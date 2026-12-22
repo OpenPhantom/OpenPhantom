@@ -20,9 +20,10 @@ settings now, and a player looking for any of those was looking under the wrong 
 * **Original** holds two groups: the eleven codes the shipped console can switch on and off, and
   the sixteen it can only run once, typed in retail one backspace and one line of text at a
   time. Here they are both just rows in the same tab.
-* **OpenPhantom** shows fifteen headings, each named for what is under it rather than for the
-  DLL that reads it, in the order they are wanted: **Cheats**, **Festive** (seasonal switches,
-  snow first), **Free camera** (that cheat with its key
+* **OpenPhantom** shows sixteen headings, each named for what is under it rather than for the
+  DLL that reads it, in the order they are wanted: **Cheats**, **Gameplay**
+  (quick load, and the pause while another window is in front), **Festive** (seasonal
+  switches, snow first), **Free camera** (that cheat with its key
   and its instructions), **Entity spawner** (any actor in the game, in front of you or where the
   mouse puts it), **Appearance** (who the player looks like), **Cut content** (the
   characters and models the game ships and never shows, to spawn or to look like), **Level
@@ -32,8 +33,8 @@ settings now, and a player looking for any of those was looking under the wrong 
   multiplayer chat, and two buttons for a player who is stuck in a session), **Window**,
   **Frame rate**, **Menus** (this panel's own size and key, the support file, and whether this
   patch's settings appear on the game's own screens) and **Dismemberment**. The three used while standing in a
-  level, which is where the panel is opened from, are at the top, with **Festive** beside the
-  cheats.
+  level, which is where the panel is opened from, are near the top, with **Gameplay** and
+  **Festive** beside the cheats.
 
   **Engine** names how the engine draws the world, and no DLL: three of them read the rows under
   it. Inside, the group keeps its name, the picture, because its slots and its row ids are written
@@ -69,7 +70,7 @@ setting that has to be looked at in the game costs one keypress each way instead
 does NOT survive is what was half done, a key capture waiting or a number half typed, because
 either would reach into the game. A folded heading carries a short word on the right saying what
 is under it, `2 on`, `ON`, the name of a chosen entry, or `session` when a running session has
-taken the whole group, so a list of fifteen bands answers most questions without being opened.
+taken the whole group, so a list of sixteen bands answers most questions without being opened.
 
 The word is worked out from the rows and not asked of each group, which is what keeps it from
 disagreeing with what the group draws. SWITCHES are counted: a list counts none of its entries,
@@ -2313,3 +2314,24 @@ a name, the order or the count, so a style is added at the end of both and never
 
 A multiplayer session takes none of the group: the sky is drawn behind this machine's own picture
 and its keys reach no other player.
+
+The button under the two tracks, `This sky is for`, writes `SkyPerLevel`. While it reads "this level
+only", what the group sets goes to keys with the level's file name behind them (`Sky.coruscnt`), and a
+level that has none yet shows what all of them share. Both DLLs reach the keys through
+`common/sky_setting.c`, so what a key is called stands in one place.
+
+## The Gameplay group
+
+`overlay_play.c`, over the `[gameplay]` section that `play_values.c` keeps in memory and reads again
+once a second.
+
+* **Pause when you click away**: on from the start. Holds the simulation, the animations and the
+  sounds while another window has had the keyboard for a fifth of a second.
+* **Skip the logo films at the start**: written for `fmv_player.dll`, which reads it.
+* **Quick load** and its key, F9 unless it is changed: the engine's own loader, on the slot its own
+  quick save on F5 writes. `play_frame.c` runs it between two frames, straight after the wait the
+  engine's frame begins with. The save's head is looked at first, because the engine ends the level
+  before it finds out that there is nothing to read. Refused, with a line on the screen, while the
+  game is paused, while the player is down, in the free camera, in a session and with no save.
+
+A running session takes the load. The two switches are this player's own convenience and stay.

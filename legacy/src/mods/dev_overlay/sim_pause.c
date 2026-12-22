@@ -77,7 +77,8 @@ static sim_pause_state_t pause_state;
 static void apply(void)
 {
     bool paused = pause_state.holders != 0u && !pause_state.let_run;
-    bool frozen = paused && pause_state.freeze && pause_state.latch != NULL;
+    bool wanted = pause_state.freeze || (pause_state.holders & (uint32_t)SIM_PAUSE_FOCUS) != 0u;
+    bool frozen = paused && wanted && pause_state.latch != NULL;
 
     if (paused != pause_state.paused) {
         pause_state.paused = paused;

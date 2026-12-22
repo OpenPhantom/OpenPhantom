@@ -12,6 +12,8 @@
  */
 #include "unittest.h"
 
+#include "quick_load.h"
+
 #include "chat_key_row.h"
 #include "cheats_openphantom.h"
 #include "open_key_row.h"
@@ -40,6 +42,12 @@
 #define VK_U_KEY  0x55
 
 static int32_t panel_key;
+
+bool quick_load_key_is(int32_t virtual_key)
+{
+    (void)virtual_key;
+    return false;
+}
 
 bool overlay_input_opens_on(int32_t virtual_key)
 {

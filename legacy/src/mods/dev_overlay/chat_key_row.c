@@ -4,6 +4,7 @@
 #include "cheats_openphantom.h"
 #include "overlay_input.h"
 #include "overlay_notice.h"
+#include "quick_load.h"
 #include "spawn_keys.h"
 
 #include "common/ini.h"
@@ -137,12 +138,12 @@ static int32_t scoreboard_key(void)
     return (code != 0) ? code : CHAT_VK_TAB;
 }
 
-/* The keys this panel already reads: the ones that open it, the two placement keys, and the free
- * camera's teleport, which the camera polls whatever else has the keyboard. */
+/* The keys this panel already reads: the ones that open it, the two placement keys, quick load's,
+ * and the free camera's teleport, which the camera polls whatever else has the keyboard. */
 static bool taken_in_this_panel(int32_t vk)
 {
     return overlay_input_opens_on(vk) || spawn_keys_is(SPAWN_KEY_PLACE, vk) ||
-           spawn_keys_is(SPAWN_KEY_FACE, vk) ||
+           spawn_keys_is(SPAWN_KEY_FACE, vk) || quick_load_key_is(vk) ||
            (vk != 0 && cheats_openphantom_freecam_hotkey() == vk);
 }
 

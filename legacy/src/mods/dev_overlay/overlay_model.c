@@ -76,6 +76,7 @@
 #include "overlay_cut.h"
 #include "overlay_dismember.h"
 #include "overlay_festive.h"
+#include "overlay_play.h"
 #include "overlay_modelswap.h"
 #include "overlay_fog.h"
 #include "overlay_framerate.h"
@@ -726,6 +727,8 @@ bool overlay_model_activate(uint32_t index)
         return overlay_cut_toggle(row.id - CUT_FIRST_ID);
     case OVERLAY_GROUP_OPENPHANTOM_SKY:
         return overlay_sky_toggle(row.id - SKY_FIRST_ID);
+    case OVERLAY_GROUP_OPENPHANTOM_PLAY:
+        return overlay_play_toggle(row.id - PLAY_FIRST_ID);
     case OVERLAY_GROUP_ORIGINAL_TOGGLES:
         (void)cheats_original_toggle(row.id);
         return true;

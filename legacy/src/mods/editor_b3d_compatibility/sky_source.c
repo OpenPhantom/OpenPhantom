@@ -7,7 +7,7 @@
 #include "sky_reach.h"
 #include "sky_texture.h"
 
-#include "common/ini.h"
+#include "common/sky_setting.h"
 #include "common/logging.h"
 #include "common/text.h"
 
@@ -18,7 +18,6 @@
 #include <stdint.h>
 #include <string.h>
 
-#define SECTION "editor_b3d_compatibility"
 
 /* Code defaults, the same numbers the shipped engine_fixes.ini writes: the level's own sky, which
  * for a level of the game's own is no sky at all, so a settings file that predates the keys
@@ -59,9 +58,9 @@ static struct {
 
 static void read_settings(void)
 {
-    int32_t  style = ini_read_int(SECTION, "Sky", (int32_t)SKY_DEFAULT);
-    int32_t  variation = ini_read_int(SECTION, "SkyVariation", (int32_t)VARIATION_DEFAULT);
-    int32_t  reach = ini_read_int(SECTION, "SkyReach", (int32_t)REACH_DEFAULT);
+    int32_t  style = sky_setting_read("Sky", (int32_t)SKY_DEFAULT);
+    int32_t  variation = sky_setting_read("SkyVariation", (int32_t)VARIATION_DEFAULT);
+    int32_t  reach = sky_setting_read("SkyReach", (int32_t)REACH_DEFAULT);
     uint32_t count = sky_procedural_style_count();
 
     if (style < 0 || (uint32_t)style > count) {

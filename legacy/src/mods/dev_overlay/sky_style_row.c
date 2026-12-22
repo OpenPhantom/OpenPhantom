@@ -1,14 +1,13 @@
 /* sky_style_row.c: see sky_style_row.h. */
 #include "sky_style_row.h"
 
-#include "common/ini.h"
 #include "common/numeric.h"
+#include "common/sky_setting.h"
 
 #include <math.h>
 
 #include <windows.h>
 
-#define SKY_SECTION   "editor_b3d_compatibility"
 #define SKY_KEY       "Sky"
 #define VARIATION_KEY "SkyVariation"
 #define REACH_KEY     "SkyReach"
@@ -34,7 +33,7 @@ const char *sky_style_row_name(int32_t style)
 
 int32_t sky_style_row_get(void)
 {
-    int32_t style = ini_read_int(SKY_SECTION, SKY_KEY, SKY_STYLE_LEVELS_OWN);
+    int32_t style = sky_setting_read(SKY_KEY, SKY_STYLE_LEVELS_OWN);
 
     return (style >= 0 && style <= SKY_STYLE_COUNT) ? style : SKY_STYLE_LEVELS_OWN;
 }
@@ -44,7 +43,7 @@ bool sky_style_row_set(int32_t style)
     if (style < 0 || style > SKY_STYLE_COUNT) {
         return false;
     }
-    return ini_write_int(SKY_SECTION, SKY_KEY, style);
+    return sky_setting_write(SKY_KEY, style);
 }
 
 static float whole_clamp(float value, float least, float most, float standard)
@@ -69,7 +68,7 @@ static float reach_clamp(float value)
  * ends. */
 bool sky_variation_row_get(float *out)
 {
-    int32_t variation = ini_read_int(SKY_SECTION, VARIATION_KEY, (int32_t)SKY_VARIATION_STANDARD);
+    int32_t variation = sky_setting_read(VARIATION_KEY, (int32_t)SKY_VARIATION_STANDARD);
 
     *out = variation_clamp((float)variation);
     return true;
@@ -77,12 +76,12 @@ bool sky_variation_row_get(float *out)
 
 bool sky_variation_row_set(float value)
 {
-    return ini_write_int(SKY_SECTION, VARIATION_KEY, (int32_t)variation_clamp(value));
+    return sky_setting_write(VARIATION_KEY, (int32_t)variation_clamp(value));
 }
 
 bool sky_reach_row_get(float *out)
 {
-    int32_t reach = ini_read_int(SKY_SECTION, REACH_KEY, (int32_t)SKY_REACH_STANDARD);
+    int32_t reach = sky_setting_read(REACH_KEY, (int32_t)SKY_REACH_STANDARD);
 
     *out = reach_clamp((float)reach);
     return true;
@@ -90,7 +89,7 @@ bool sky_reach_row_get(float *out)
 
 bool sky_reach_row_set(float value)
 {
-    return ini_write_int(SKY_SECTION, REACH_KEY, (int32_t)reach_clamp(value));
+    return sky_setting_write(REACH_KEY, (int32_t)reach_clamp(value));
 }
 
 bool sky_style_row_available(void)

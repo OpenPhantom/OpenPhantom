@@ -489,6 +489,9 @@ static void test_the_word_on_every_band(void)
 {
     static const struct { const char *heading; const char *word; } BANDS[] = {
         { "Cheats",          ""      },
+        /* The one of its switches that is on by default is greyed with the rest here, and a greyed
+         * switch is not counted. */
+        { "Gameplay",        ""      },
         /* Four switches and none of them on, which a band says by saying nothing, as it does
          * for the cheats. Neither snow_mode.dll nor santa_hats.dll is loaded in a test process,
          * so every row under it is greyed as well. */

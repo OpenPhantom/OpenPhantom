@@ -222,6 +222,7 @@ The two redirects are the only writes.
 | `Sky` | `0` | `0` is **Level's own**: the sky a level carries, and for the game's own levels none. `1` to `8` is a made sky, in the order the panel lists them. A number past the last style reads as `0`. |
 | `SkyVariation` | `1` | `1` to `100`, where a made sky's clouds, stars and sun fall. Outside that range it is brought into it. |
 | `SkyReach` | `90` | `0` to `90`, the degrees below eye level a made sky comes down before the fog takes over. `90` is all the way round; `0` meets the fog at eye level. A level's own sky is drawn as its author painted it. |
+| `SkyPerLevel` | `0` | `1` reads the three keys above from the level's own ones first, `Sky.coruscnt` beside `Sky`, and falls back to the shared ones for a level that has none (`common/sky_setting.c`). |
 
 `Sky`, `SkyVariation` and `SkyReach` are written by the developer panel's Sky rows and read again
 about once a second.

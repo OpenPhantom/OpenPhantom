@@ -1836,7 +1836,7 @@ const
     'dev_overlay/OpenKey;dev_overlay/SpawnPlaceKey;dev_overlay/SpawnFaceKey;' +
     'dev_overlay/PadEnabled;dev_overlay/PadOpenButtons;dev_overlay/PadDeadzone;' +
     'dev_overlay/PadPointerSpeed;dev_overlay/PadLookSpeed;' +
-    'multiplayer/ChatKey;multiplayer/ScoreboardKey;';
+    'gameplay/QuickLoadKey;multiplayer/ChatKey;multiplayer/ScoreboardKey;';
 
 { Writes those settings from the player's last file into the new one, as the text they were. A key the
   old file does not have is left as the new one ships it, and so is one whose value is the same. }

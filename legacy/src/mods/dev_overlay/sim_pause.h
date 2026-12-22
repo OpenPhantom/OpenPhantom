@@ -70,7 +70,9 @@ bool sim_pause_is_available(void);
 /* Who is asking. One bit each, because they can overlap. */
 typedef enum sim_pause_holder {
     SIM_PAUSE_PANEL       = 1u << 0,   /* the dev panel, while it is open      */
-    SIM_PAUSE_FREE_CAMERA = 1u << 1    /* the free camera, while it is flying  */
+    SIM_PAUSE_FREE_CAMERA = 1u << 1,   /* the free camera, while it is flying  */
+    SIM_PAUSE_FOCUS       = 1u << 2    /* another window has the keyboard; this one holds the
+                                        * animations as well, whatever the setting below says */
 } sim_pause_holder_t;
 
 /* Takes or releases one holder. Idempotent per holder: setting the state that holder is already

@@ -6,6 +6,8 @@
  */
 #include "unittest.h"
 
+#include "quick_load.h"
+
 #include "cheats_openphantom.h"
 #include "overlay_input.h"
 #include "spawn_keys.h"
@@ -14,6 +16,12 @@
 #define VK_F9_KEY 0x78
 #define VK_P_KEY  0x50
 #define VK_K_KEY  0x4B
+
+bool quick_load_key_is(int32_t virtual_key)
+{
+    (void)virtual_key;
+    return false;
+}
 
 bool overlay_input_opens_on(int32_t virtual_key)
 {

@@ -10,6 +10,7 @@
 #include "overlay_cut.h"
 #include "overlay_dismember.h"
 #include "overlay_festive.h"
+#include "overlay_play.h"
 #include "overlay_fog.h"
 #include "overlay_framerate.h"
 #include "overlay_freecam.h"
@@ -77,6 +78,8 @@ uint32_t overlay_row_source_count(overlay_group_t group)
         return overlay_cut_row_count();       /* five, and the lists while they are open */
     case OVERLAY_GROUP_OPENPHANTOM_SKY:
         return overlay_sky_row_count();
+    case OVERLAY_GROUP_OPENPHANTOM_PLAY:
+        return (uint32_t)OVERLAY_PLAY_ROW_COUNT;
     case OVERLAY_GROUP_OPENPHANTOM:
     default:
         /* Every cheat but free camera and the jump-boost scale; the numbering is in
@@ -230,6 +233,10 @@ void overlay_row_source_fill(overlay_group_t group, uint32_t id, overlay_row_t *
         /* The variation is typed into, so it needs to know what is being typed. */
         out->id = SKY_FIRST_ID + id;
         overlay_sky_row(id, overlay_edit_text_for(out->id), out);
+        return;
+    case OVERLAY_GROUP_OPENPHANTOM_PLAY:
+        out->id = PLAY_FIRST_ID + id;
+        overlay_play_row(id, overlay_edit_capturing_row(out->id), out);
         return;
     case OVERLAY_GROUP_OPENPHANTOM:
     default:

@@ -6,6 +6,9 @@
 #include "snow_tuning_row.h"
 #include "sky_style_row.h"
 
+#include "common/sky_setting.h"
+#include "common/text.h"
+
 static bool variation_standard(float *out)
 {
     *out = SKY_VARIATION_STANDARD;
@@ -16,6 +19,17 @@ static bool reach_standard(float *out)
 {
     *out = SKY_REACH_STANDARD;
     return true;
+}
+
+static void whose_sky(char *out, size_t size)
+{
+    text_format(out, size, "%s", sky_setting_per_level() ? "This sky is for: this level only"
+                                                         : "This sky is for: every level");
+}
+
+static bool change_whose_sky(void)
+{
+    return sky_setting_set_per_level(!sky_setting_per_level());
 }
 
 /* Everything under the list. Its slots are the group's own less the list's length. */
@@ -50,6 +64,13 @@ static const overlay_kit_entry_t ROWS[] = {
       .standard   = reach_standard,
       .offered    = sky_style_row_available },
 
+    /* Whose sky everything above is. A button and no switch: the folded heading names the chosen
+     * sky, and a switch under it would have the heading read ON or OFF instead. */
+    { .type       = OVERLAY_KIT_ACTION,
+      .label_now  = whose_sky,
+      .run        = change_whose_sky,
+      .offered    = sky_style_row_available },
+
     /* Why a choice can seem to do nothing: most of a level's rooms have a ceiling. */
     { .type       = OVERLAY_KIT_NOTE,
       .label      = "    Shows wherever a level is open to",
@@ -61,9 +82,9 @@ static const overlay_kit_entry_t ROWS[] = {
 
 #define ROW_ENTRIES ((uint32_t)(sizeof ROWS / sizeof ROWS[0]))
 
-_Static_assert(OVERLAY_SKY_ROW_COUNT == (uint32_t)SKY_STYLE_ENTRIES + 6u,
-               "the list, two numbers of two rows, two notes: the count and the table have to "
-               "end together");
+_Static_assert(OVERLAY_SKY_ROW_COUNT == (uint32_t)SKY_STYLE_ENTRIES + 7u,
+               "the list, two numbers of two rows, a button, two notes: the count and the table "
+               "have to end together");
 
 static bool is_entry(uint32_t slot)
 {

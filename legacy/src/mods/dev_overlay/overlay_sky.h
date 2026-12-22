@@ -27,8 +27,10 @@
 #define OVERLAY_SKY_TRACK_SLOT      (OVERLAY_SKY_VARIATION_SLOT + 1u)
 #define OVERLAY_SKY_REACH_SLOT      (OVERLAY_SKY_TRACK_SLOT + 1u)
 #define OVERLAY_SKY_REACH_TRACK     (OVERLAY_SKY_REACH_SLOT + 1u)
-#define OVERLAY_SKY_NOTE_SLOT       (OVERLAY_SKY_REACH_TRACK + 1u)
-/* The entries, the variation and the reach with their tracks, and two note lines. */
+#define OVERLAY_SKY_PER_LEVEL_SLOT  (OVERLAY_SKY_REACH_TRACK + 1u)
+#define OVERLAY_SKY_NOTE_SLOT       (OVERLAY_SKY_PER_LEVEL_SLOT + 1u)
+/* The entries, the variation and the reach with their tracks, the button that says whether
+ * the sky is every level's, and two note lines. */
 #define OVERLAY_SKY_ROW_COUNT       (OVERLAY_SKY_NOTE_SLOT + 2u)
 
 /* What the group draws, so the constant above can be checked against it instead of believed. */

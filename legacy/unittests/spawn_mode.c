@@ -23,6 +23,8 @@
  */
 #include "unittest.h"
 
+#include "quick_load.h"
+
 #include "common/text.h"
 
 #include "character_prop.h"
@@ -92,6 +94,12 @@ static void note_order(char what)
 }
 
 bool overlay_input_is_open(void)                { return st.open; }
+bool quick_load_key_is(int32_t virtual_key)
+{
+    (void)virtual_key;
+    return false;
+}
+
 bool overlay_input_opens_on(int32_t virtual_key)
 {
     (void)virtual_key;

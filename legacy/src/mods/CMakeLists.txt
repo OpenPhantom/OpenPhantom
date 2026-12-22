@@ -546,6 +546,7 @@ add_engine_fix(dev_overlay
     overlay_multiplayer.c
     player_help_row.c
     fog_follow_row.c
+    fog_start_row.c
     snow_row.c
     snow_tuning_row.c
     hats_row.c
@@ -580,6 +581,13 @@ add_engine_fix(dev_overlay
     # The sky behind a level, written for editor_b3d_compatibility to read.
     sky_style_row.c
     overlay_sky.c
+    # The Gameplay group: quick load, and the pause while another window is in front.
+    play_values.c
+    play_frame.c
+    play_banner.c
+    quick_load.c
+    focus_pause.c
+    overlay_play.c
     overlay_menu_extras.c
     overlay_cheats.c
     overlay_row_fill.c

@@ -8,6 +8,7 @@
 
 #include "overlay_draw.h"
 #include "overlay_input.h"
+#include "spawn_marks.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -63,4 +64,10 @@ bool overlay_input_opens_on(int32_t virtual_key)
 {
     (void)virtual_key;
     return false;
+}
+
+/* The line across the picture that the quick load speaks through. */
+void spawn_marks_banner(const char *text)
+{
+    (void)text;
 }

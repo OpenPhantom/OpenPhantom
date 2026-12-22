@@ -28,6 +28,7 @@
 #include "overlay_modelswap.h"
 #include "overlay_multiplayer.h"
 #include "overlay_picture.h"
+#include "overlay_play.h"
 #include "overlay_sky.h"
 #include "overlay_spawn.h"
 #include "overlay_utilities.h"
@@ -173,15 +174,21 @@ _Static_assert(MULTIPLAYER_FIRST_ID + OVERLAY_MULTIPLAYER_ROW_COUNT <= FESTIVE_F
 _Static_assert(FESTIVE_FIRST_ID + OVERLAY_FESTIVE_ROW_COUNT <= CUT_FIRST_ID,
                "the Festive rows have grown into the Cut content group's ids: raise CUT_FIRST_ID");
 
-/* The Sky group, the next free block after the Cut content one's and now the highest. It binds no
- * key, and its variation is typed into, so overlay_edit.c has an arm for it above the Cut
- * content's in the typed commit; the key capture's highest arm already answers for it. */
+/* The Sky group, the next free block after the Cut content one's. It binds no key, and its
+ * variation is typed into, so overlay_edit.c has an arm for it above the Cut content's in the
+ * typed commit; the key capture's arm for the Festive block answers for it. */
 #define SKY_FIRST_ID 1504u
 _Static_assert(CUT_FIRST_ID + OVERLAY_CUT_ROWS_MAX <= SKY_FIRST_ID,
                "the Cut content rows have grown into the Sky group's ids: raise SKY_FIRST_ID");
 
+/* The Gameplay group, the highest: one key of its own and nothing typed into. overlay_edit.c has an
+ * arm for it in both places, because the ranges there are open ended. */
+#define PLAY_FIRST_ID 1536u
+_Static_assert(SKY_FIRST_ID + OVERLAY_SKY_ROW_COUNT <= PLAY_FIRST_ID,
+               "the Sky rows have grown into the Gameplay group's ids: raise PLAY_FIRST_ID");
+
 /* Every source on the OpenPhantom tab, all of them open, the folds open and a full size list:
- * fifteen headings, every row each source can draw, and one note per heading for the sentence a
+ * sixteen headings, every row each source can draw, and one note per heading for the sentence a
  * session writes under the rows it takes. The multiplayer group, which a session takes nothing
  * from, spends its note on the one sentence that says why its two buttons are greyed: there is
  * never more than one, without a session for both and on the host for one of them. This is the
@@ -190,12 +197,12 @@ _Static_assert(CUT_FIRST_ID + OVERLAY_CUT_ROWS_MAX <= SKY_FIRST_ID,
  * overlay_model_rebuild() builds; the array still held them, so nothing was lost, but the assert
  * was guarding a smaller number than the real one.
  *
- * Seventeen sources draw here and fifteen of them have a heading, because two are drawn inside
+ * Eighteen sources draw here and sixteen of them have a heading, because two are drawn inside
  * another group's body; the headings are what a player counts and the sources are what this
  * arithmetic counts, and it counts one heading and one note for every source to stay on the safe
  * side of both. */
 enum {
-    OPENPHANTOM_TAB_ROWS_MAX = 17u + 17u + OVERLAY_MODELSWAP_ROWS_MAX +
+    OPENPHANTOM_TAB_ROWS_MAX = 18u + 18u + OVERLAY_MODELSWAP_ROWS_MAX +
                                OVERLAY_CHEATS_ROW_COUNT + OVERLAY_LEVELS_ROWS_MAX +
                                OVERLAY_SPAWN_ROWS_MAX + OVERLAY_FREECAM_ROWS_MAX +
                                OVERLAY_DISMEMBER_ROW_COUNT + OVERLAY_MENU_EXTRAS_ROWS_MAX +
@@ -203,7 +210,8 @@ enum {
                                OVERLAY_FOG_ROW_COUNT + OVERLAY_CONTROLS_ROWS_MAX +
                                OVERLAY_WINDOW_ROWS_MAX + OVERLAY_FRAMERATE_ROW_COUNT +
                                OVERLAY_MULTIPLAYER_ROW_COUNT + OVERLAY_FESTIVE_ROW_COUNT +
-                               OVERLAY_CUT_ROWS_MAX + OVERLAY_SKY_ROW_COUNT
+                               OVERLAY_CUT_ROWS_MAX + OVERLAY_SKY_ROW_COUNT +
+                               OVERLAY_PLAY_ROW_COUNT
 };
 
 _Static_assert(OVERLAY_ROWS_MAX >= OPENPHANTOM_TAB_ROWS_MAX,

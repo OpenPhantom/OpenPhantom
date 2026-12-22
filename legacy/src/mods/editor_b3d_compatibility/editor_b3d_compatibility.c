@@ -25,6 +25,7 @@
 
 #include "common/host_image.h"
 #include "common/ini.h"
+#include "common/level_place.h"
 #include "common/logging.h"
 
 #include <stdbool.h>
@@ -113,6 +114,7 @@ void editor_b3d_compatibility_install(void)
     if (!sky_camera_resolve()) {
         return;
     }
+    (void)level_place_resolve(); /* without it every level has the sky they share */
     (void)sky_fog_resolve();     /* without it a made sky simply does not meet the fog */
     shape.grid = FACE_GRID;
     sky_cube_build(&shape);

@@ -20,6 +20,7 @@
 #include "common/host_settings_note.h"
 #include "common/ini.h"
 #include "common/logging.h"
+#include "common/session_note.h"
 
 #include <windows.h>
 
@@ -80,6 +81,7 @@ void view_settings_load(view_distance_config_t *config)
     config->authored_fog        = ini_read_bool (VIEW_DISTANCE_SECTION, "AuthoredFogBand", false);
     config->fog_min_end         = ini_read_float(VIEW_DISTANCE_SECTION, "FogMinEndFraction", 1.0f);
     config->fog_band_scale      = ini_read_float(VIEW_DISTANCE_SECTION, "FogBandScale", 1.0f);
+    config->fog_start           = ini_read_float(VIEW_DISTANCE_SECTION, "FogStart", 1.0f);
     config->level_open_seconds  = view_settings_clamp(
         ini_read_float(VIEW_DISTANCE_SECTION, "LevelOpenSeconds", 0.0f), 0.0f, 30.0f);
     config->level_open_range    = view_settings_clamp(
@@ -326,6 +328,23 @@ static void poll_fog_band(view_distance_config_t *config, const host_said_t *sai
     }
 }
 
+/* Where the fog begins. In a session it begins where the level has it on every machine: a host
+ * hands out how near the fog is, and one player's clear air behind that would be an advantage. */
+static void poll_fog_start(view_distance_config_t *config)
+{
+    session_note_t session;
+    float          wanted = 1.0f;
+
+    if (!session_note_read(&session) || !session.running) {
+        wanted = view_settings_clamp(ini_read_float(VIEW_DISTANCE_SECTION, "FogStart", 1.0f), 0.0f,
+                                     2.0f);
+    }
+    if (wanted != config->fog_start) {
+        config->fog_start = wanted;
+        fog_regime_set_start_shift(wanted - 1.0f);
+    }
+}
+
 /* Adopts the draw distance when it has changed. Assigning the config value is not enough on its
  * own: effective_view_scale is what the range hook actually multiplies by, and the watchdog only
  * ever lowers it, so a raise has to reset it. Lowering resets it too, which hands the watchdog a
@@ -434,6 +453,7 @@ void view_settings_poll(view_distance_config_t *config, float *effective_view_sc
     host.generation = said.generation;
     poll_authored(config, &said);
     poll_fog_band(config, &said);
+    poll_fog_start(config);
     poll_range(config, effective_view_scale, &said);
 }
 

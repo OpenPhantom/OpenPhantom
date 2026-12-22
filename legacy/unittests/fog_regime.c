@@ -8,6 +8,8 @@
  * The acceptance criterion is the first group: at the field of view the levels were authored at,
  * with the cut edge where the engine put it, the coupling must return the authored floats
  * BIT-EXACTLY, not close, exactly.
+ *
+ * SIZE NOTE: one program for one pure function; its cases share the table of the shipped levels.
  */
 #include "unittest.h"
 
@@ -556,6 +558,41 @@ static void test_numbers_that_are_not(void)
              "an infinite settle time never arrives, which is the limit of a long one");
 }
 
+static void test_where_the_fog_begins(void)
+{
+    fog_regime_config_t config;
+    fog_regime_band_t   authored = { 8.0f, 32.0f };
+    fog_regime_band_t   plain;
+    fog_regime_band_t   moved;
+    float               last = -1.0f;
+    bool                orderly = true;
+    int                 i;
+
+    ut_section("where the fog begins");
+    memset(&config, 0, sizeof config);
+    config.authored_band = true;
+    config.band_scale    = 1.0f;
+    fog_regime_target_band(&config, &authored, AUTHORED_FOV, 32.0f, 32.0f, &plain);
+    ut_check(plain.start == 8.0f && plain.end == 32.0f, "unmoved it is the level's own");
+    config.start_shift = -1.0f;
+    fog_regime_target_band(&config, &authored, AUTHORED_FOV, 32.0f, 32.0f, &moved);
+    ut_check(moved.start == 0.0f && moved.end == 32.0f, "all the way in it begins at the eye");
+    config.start_shift = 1.0f;
+    fog_regime_target_band(&config, &authored, AUTHORED_FOV, 32.0f, 32.0f, &moved);
+    ut_check(moved.start > 30.0f && moved.start < 32.0f && moved.end == 32.0f,
+             "all the way out it begins just before its end, and never on it");
+    for (i = -10; i <= 10; ++i) {
+        config.start_shift = (float)i / 10.0f;
+        fog_regime_target_band(&config, &authored, AUTHORED_FOV, 32.0f, 32.0f, &moved);
+        orderly = orderly && moved.start > last && moved.end == 32.0f;
+        last = moved.start;
+    }
+    ut_check(orderly, "further along the track is always further away, and the end stays");
+    config.start_shift = (float)NAN;
+    fog_regime_target_band(&config, &authored, AUTHORED_FOV, 32.0f, 32.0f, &moved);
+    ut_check(moved.start == 8.0f, "a NaN moves nothing");
+}
+
 int main(void)
 {
     test_identity_at_the_authored_field_of_view();
@@ -574,6 +611,7 @@ int main(void)
     test_the_floor();
     test_the_band_scale();
     test_numbers_that_are_not();
+    test_where_the_fog_begins();
 
     return ut_summary("fog_regime");
 }

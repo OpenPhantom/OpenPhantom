@@ -51,8 +51,8 @@ static const kept_setting_t KEPT_SETTINGS[] = {
     { "dev_overlay", "SpawnPlaceKey" },         { "dev_overlay", "SpawnFaceKey" },
     { "dev_overlay", "PadEnabled" },            { "dev_overlay", "PadOpenButtons" },
     { "dev_overlay", "PadDeadzone" },           { "dev_overlay", "PadPointerSpeed" },
-    { "dev_overlay", "PadLookSpeed" },          { "multiplayer", "ChatKey" },
-    { "multiplayer", "ScoreboardKey" }
+    { "dev_overlay", "PadLookSpeed" },          { "gameplay", "QuickLoadKey" },
+    { "multiplayer", "ChatKey" },               { "multiplayer", "ScoreboardKey" }
 };
 #define KEPT_SETTING_COUNT (sizeof KEPT_SETTINGS / sizeof KEPT_SETTINGS[0])
 

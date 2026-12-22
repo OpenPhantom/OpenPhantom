@@ -108,6 +108,7 @@ typedef struct fog_regime_config {
     bool  authored_band;    /* use each level's own band untouched, ignoring every term below */
     float min_end_fraction; /* least the fog end may be, as a share of the cut edge; 0 disables */
     float band_scale;       /* the whole band, nearer, after every term above; 1 leaves it */
+    float start_shift;      /* where between the two the fog begins, -1 to 1; 0 leaves it */
     float open_seconds;     /* how long a level opens with the fog switched off; 0 disables */
 } fog_regime_config_t;
 
@@ -203,6 +204,11 @@ void fog_regime_set_authored_band(bool authored);
  * going from the device back to the engine's ramp was tried in the game three ways and never
  * brought the fog back, for a reason not known. That is chosen once, from FogImplementation. */
 void fog_regime_set_band_scale(float scale);
+
+/* Where the fog begins, with its end left alone: -1 has it begin at the eye, 0 where every other
+ * term put it, and 1 just short of the end, which is clear air and then a wall. The very last
+ * term. Ignored when it is no number or outside the two. */
+void fog_regime_set_start_shift(float shift);
 
 /* True while a level is still opening: the window the fog spends switched off, so that the band
  * settling to its real value is not watched happening. Public because the draw distance is raised

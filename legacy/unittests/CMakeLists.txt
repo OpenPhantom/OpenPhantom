@@ -830,6 +830,7 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/player_help_row.c
     dev_overlay/input_owner.c
     dev_overlay/fog_follow_row.c
+    dev_overlay/fog_start_row.c
     # the rows of the Festive group; none of the DLLs they belong to is ever loaded in
     # a test, so they are unoffered
     dev_overlay/snow_row.c
@@ -844,6 +845,14 @@ set(OVERLAY_MODEL_SOURCES
     # unoffered
     dev_overlay/sky_style_row.c
     dev_overlay/overlay_sky.c
+    # the Gameplay group with what stands under it: no site resolves in a test process, so its rows
+    # are unavailable and nothing is hooked
+    dev_overlay/play_values.c
+    dev_overlay/play_frame.c
+    dev_overlay/play_banner.c
+    dev_overlay/quick_load.c
+    dev_overlay/focus_pause.c
+    dev_overlay/overlay_play.c
     dev_overlay/auto_range_row.c
     dev_overlay/dismemberment_row.c
     dev_overlay/fov_row.c
@@ -1012,6 +1021,10 @@ add_unit_test(overlay_layout dev_overlay ${OVERLAY_MODEL_SOURCES})
 # fold open. A program of its own rather than part of the overlay_model test, whose walk down
 # the tab it shares nothing with.
 add_unit_test(overlay_width dev_overlay ${OVERLAY_MODEL_SOURCES})
+# The Gameplay group: its rows, and every part of it that needs no engine, from the pause's delay
+# to the head of a save.
+add_unit_test(play_groups dev_overlay ${OVERLAY_MODEL_SOURCES})
+target_link_libraries(play_groups_test PRIVATE xinput)
 target_link_libraries(overlay_width_test PRIVATE xinput)
 # The panel's end of the two buttons under Multiplayer, with the multiplayer stood in for by the
 # records it would file: when a button is offered and the word it carries when it is not, what a

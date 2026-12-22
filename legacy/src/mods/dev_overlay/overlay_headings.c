@@ -23,7 +23,8 @@ static const overlay_tab_t GROUP_TAB[OVERLAY_GROUP_COUNT] = {
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER */
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_FESTIVE   */
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_CUT       */
-    OVERLAY_TAB_OPENPHANTOM    /* OVERLAY_GROUP_OPENPHANTOM_SKY       */
+    OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_SKY       */
+    OVERLAY_TAB_OPENPHANTOM    /* OVERLAY_GROUP_OPENPHANTOM_PLAY      */
 };
 
 /* The order the headings are drawn in, and it is this table rather than the enum.
@@ -43,6 +44,7 @@ static const overlay_group_t DRAW_ORDER[] = {
     OVERLAY_GROUP_ORIGINAL_TOGGLES,
     OVERLAY_GROUP_ORIGINAL_ACTIONS,
     OVERLAY_GROUP_OPENPHANTOM,
+    OVERLAY_GROUP_OPENPHANTOM_PLAY,      /* quick load is wanted mid level, so near the top */
     OVERLAY_GROUP_OPENPHANTOM_FESTIVE,   /* the fun switches sit together, near the top */
     OVERLAY_GROUP_OPENPHANTOM_FREECAM,
     OVERLAY_GROUP_OPENPHANTOM_SPAWN,
@@ -89,7 +91,8 @@ static const overlay_group_t DRAWN_UNDER[OVERLAY_GROUP_COUNT] = {
     OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER,
     OVERLAY_GROUP_OPENPHANTOM_FESTIVE,
     OVERLAY_GROUP_OPENPHANTOM_CUT,
-    OVERLAY_GROUP_OPENPHANTOM_SKY
+    OVERLAY_GROUP_OPENPHANTOM_SKY,
+    OVERLAY_GROUP_OPENPHANTOM_PLAY
 };
 
 #define DRAW_ORDER_COUNT (sizeof DRAW_ORDER / sizeof DRAW_ORDER[0])
@@ -137,7 +140,9 @@ static const char *const TITLE[OVERLAY_GROUP_COUNT] = {
     /* What the game ships and never shows. */
     [OVERLAY_GROUP_OPENPHANTOM_CUT]        = "Cut content",
     /* The sky behind a level: its own, or one made by editor_b3d_compatibility. */
-    [OVERLAY_GROUP_OPENPHANTOM_SKY]        = "Sky"
+    [OVERLAY_GROUP_OPENPHANTOM_SKY]        = "Sky",
+    /* Quick load, the pause while another window is in front, and the logo films. */
+    [OVERLAY_GROUP_OPENPHANTOM_PLAY]       = "Gameplay"
 };
 
 overlay_tab_t overlay_headings_tab(overlay_group_t group)

@@ -20,6 +20,8 @@
 #include "sky_reach.h"
 #include "sky_style_row.h"
 
+#include "common/sky_setting.h"
+
 #include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -83,9 +85,9 @@ static void test_the_group(void)
                  OPEN_ABOVE_ROWS + OVERLAY_LEVELS_ENTRY_FIRST + OVERLAY_PICTURE_ROW_COUNT +
                  OVERLAY_FOG_ROW_COUNT + OVERLAY_SKY_ROW_COUNT,
              "open, it draws the rows its count says and nothing else");
-    ut_check(overlay_sky_row_count() == OVERLAY_SKY_ROW_COUNT && OVERLAY_SKY_ROW_COUNT == 15u,
-             "fifteen rows: nine entries, the variation and the reach with their tracks, and two "
-             "notes");
+    ut_check(overlay_sky_row_count() == OVERLAY_SKY_ROW_COUNT && OVERLAY_SKY_ROW_COUNT == 16u,
+             "sixteen rows: nine entries, the variation and the reach with their tracks, whose "
+             "sky it is, and two notes");
 
     for (slot = 0; slot < (uint32_t)SKY_STYLE_ENTRIES; ++slot) {
         bool right = overlay_model_row(SKY_ROW(slot), &row) && row.kind == OVERLAY_ROW_CHOICE &&
@@ -123,6 +125,10 @@ static void test_the_group(void)
                  row.kind == OVERLAY_ROW_INFO &&
                  strcmp(row.label, "      the sky; indoors nothing changes.") == 0,
              "then two note lines saying where a sky shows");
+    ut_check(overlay_model_row(SKY_ROW(OVERLAY_SKY_PER_LEVEL_SLOT), &row) &&
+                 row.kind == OVERLAY_ROW_ACTION && !row.available &&
+                 strcmp(row.label, "This sky is for: every level") == 0,
+             "above them the button that says whose sky it is: every level's");
     ut_check(!overlay_sky_toggle(OVERLAY_SKY_NOTE_SLOT) &&
                  !overlay_sky_toggle(OVERLAY_SKY_NOTE_SLOT + 1u),
              "and a note is read, never pressed");
@@ -202,6 +208,26 @@ static bool sky_heading(overlay_row_t *out)
     return false;
 }
 
+/* No level is loaded in a test process, so what a level's own key is called is asked directly, and
+ * the switch is held to changing nothing while there is no level to have a sky of its own. */
+static void test_a_sky_a_level(void)
+{
+    char key[SKY_SETTING_KEY_MAX];
+
+    ut_section("a sky for each level");
+    sky_setting_key("SkyReach", "coruscnt", key, sizeof key);
+    ut_check(strcmp(key, "SkyReach.coruscnt") == 0, "a level's key is the shared one and its name");
+    sky_setting_key("Sky", "", key, sizeof key);
+    ut_check(strcmp(key, "Sky") == 0, "and without a name it is the shared one");
+    ut_check(!sky_setting_per_level() && sky_setting_set_per_level(true) &&
+                 sky_setting_per_level(),
+             "the switch is off with no key, and keeps what it is given");
+    ut_check(sky_style_row_set(3) && sky_setting_set_per_level(false) && sky_style_row_get() == 3,
+             "in the menus a choice goes to the key all levels share");
+    ut_check(sky_style_row_set(SKY_STYLE_LEVELS_OWN), "which is put back");
+    ut_check(shipped("SkyPerLevel", -1) == 0, "the shipped file has the switch off");
+}
+
 static void test_the_file(void)
 {
     float variation = 0.0f;
@@ -246,6 +272,7 @@ int main(void)
     test_the_group();
     test_the_variation();
     test_the_defaults();
+    test_a_sky_a_level();
     test_the_file();
     return ut_summary("the Sky group");
 }

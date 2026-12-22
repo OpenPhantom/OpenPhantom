@@ -820,8 +820,9 @@ builds the same copy. In a session a pickup the host takes is gone for everyone:
 the host, and every client gives up its copy. One a client takes is taken on that client only, and
 the others still see it.
 
-Names come from a table in `entity_names.c`, which is a courtesy and never a filter: a file it does
-not name shows its stem. The level's own kinds show how many the level placed, `x31`.
+Names come from a table in `entity_names.c`, which has one for every file offered, `M` and `F`
+standing for male and female. It is a courtesy and never a filter: a file it does not name shows its
+stem. The level's own kinds show how many the level placed, `x31`.
 
 **Placing with the mouse.** "Place with the mouse", or its key, hides the panel and frees the
 pointer; the player stays held. In a single player game the world stays held as it is under the

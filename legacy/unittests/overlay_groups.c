@@ -391,10 +391,10 @@ static void test_fog_group(void)
 static void test_controls_group(void)
 {
     ut_section("the controls group, the control scheme under the picture");
-    ut_check(overlay_model_row(FOG_ROW(OVERLAY_FOG_ROW_COUNT), &row) &&
+    ut_check(overlay_model_row(CTRL_ROW(0u) - 1u, &row) &&
                  row.kind == OVERLAY_ROW_GROUP && strcmp(row.label, "Controls") == 0,
-             "its heading follows the last fog row, folded, and is named for the scheme rather "
-             "than for the DLL that reads it");
+             "its heading follows the folded Sky heading under the last fog row, folded, and is "
+             "named for the scheme rather than for the DLL that reads it");
     overlay_model_toggle_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM_CONTROLS);
     overlay_model_rebuild();
     ut_check(overlay_model_row_count() ==

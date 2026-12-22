@@ -16,6 +16,7 @@
 #include "cheats_original_actions.h"
 #include "overlay_reason.h"
 #include "overlay_model.h"
+#include "overlay_sky.h"
 #include "session_lock.h"
 
 #include "common/session_note.h"
@@ -150,6 +151,8 @@ static void the_spawner(void)
 static void the_other_groups(void)
 {
     overlay_row_t row;
+    uint32_t      slot;
+    uint32_t      sky_taken = 0;
 
     ut_section("the groups a session takes whatever the copies do");
 
@@ -178,6 +181,14 @@ static void the_other_groups(void)
                  !session_lock_holds_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM_FESTIVE),
              "Festive is not taken: snow and hats are each player's own picture, in a session "
              "too");
+    for (slot = 0; slot < OVERLAY_SKY_ROW_COUNT; ++slot) {
+        a_row(&row);
+        sky_taken += session_lock_take((uint32_t)OVERLAY_GROUP_OPENPHANTOM_SKY, slot, &row) ||
+                     !row.available;
+    }
+    ut_check(sky_taken == 0u &&
+                 !session_lock_holds_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM_SKY),
+             "no row under Sky is taken: the sky is drawn behind this machine's own picture");
     session(false);
     session_lock_refresh();
 }

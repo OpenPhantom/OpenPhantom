@@ -44,6 +44,7 @@ included here or distributed with this project.
 | `effect_clock` | Puts three effects that re-roll once per rendered frame back on the rate they were authored for |
 | `large_textures` | Lifts the 256 pixel ceiling on texture pages, so replacement artwork can be larger than 1999 hardware allowed |
 | `dev_overlay` | A panel over the running game, opened with F6 or the key below Escape: the game's own cheat codes, the ten this project adds, every OpenPhantom setting on a row, a free camera and a level to start a new game at |
+| `editor_b3d_compatibility` | Draws a sky behind a level: the one a level saved by the editor carries, or one of eight made here, picked in the developer menu. Off until one of the two is there, so the game's own levels look as they shipped |
 | `multiplayer` | Co-operative play for up to four players, over the LAN or through a relay, with a lobby in the game's own menu. See its README |
 | `crash_report` | On a crash: exception code, address, module, registers and the engine frames from the stack |
 | `sound_lifetime_fix` | Stops a pinned voice keeping the address of a local whose function has returned, which crashed a load made with blaster bolts in flight |

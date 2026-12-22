@@ -35,8 +35,8 @@ installation is reproducible years from now, with no dependence on somebody else
 Three tiers. Part of the patch and not unpickable: the graphics wrapper, the two crash repairs, the
 crash reporter and the three audio repairs. Recommended, so a full installation takes them:
 resolution, frame rate, field of view, HUD scaling, decals, view distance, the ground clip repair,
-the conversation animation repair, the camera handback repair and the Christmas set, which brings the
-developer overlay with it. Offered but not ticked: large
+the conversation animation repair, the camera handback repair, the skies and the Christmas set. The
+last two each bring the developer overlay with them. Offered but not ticked: large
 textures, input, sound, the movie player, dismemberment, the developer overlay, the diagnostics,
 the multiplayer, and a set of finished saved games.
 The tiers are the `Types:` column of each row in `src/openphantom_patch.iss`, which is the list to

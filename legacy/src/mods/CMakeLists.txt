@@ -327,6 +327,26 @@ add_engine_fix(effect_clock
     substep_noise.c
 )
 
+# What a level built in the editor can carry that the engine has no path for. The first of those
+# is a sky: the engine has none, and what stands behind a level is the frame buffer cleared to the
+# fog colour. A level of the game's own carries nothing of this, so nothing is patched for one.
+add_engine_fix(editor_b3d_compatibility
+    dll_main.c
+    editor_b3d_compatibility.c
+    level_watch.c
+    world_pass.c
+    sky_source.c
+    sky_fog.c
+    b3d_trailer.c
+    sky_data.c
+    sky_camera.c
+    sky_cube.c
+    sky_texture.c
+    sky_procedural.c
+    sky_procedural_styles.c
+    sky_reach.c
+)
+
 # Not a fix but a capability. One immediate governs both texture axes, and on the original
 # artwork the patch is the identity, because no page the game ships is larger than 64 pixels.
 add_engine_fix(large_textures
@@ -556,6 +576,9 @@ add_engine_fix(dev_overlay
     candy_canes_row.c
     festive_switches.c
     sleighs_row.c
+    # The sky behind a level, written for editor_b3d_compatibility to read.
+    sky_style_row.c
+    overlay_sky.c
     overlay_menu_extras.c
     overlay_cheats.c
     overlay_row_fill.c

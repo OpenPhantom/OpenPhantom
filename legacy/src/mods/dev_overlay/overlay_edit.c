@@ -12,6 +12,7 @@
 #include "overlay_multiplayer.h"
 #include "overlay_picture.h"
 #include "overlay_row_ids.h"
+#include "overlay_sky.h"
 #include "overlay_spawn.h"
 #include "overlay_utilities.h"
 #include "overlay_window.h"
@@ -93,7 +94,7 @@ void overlay_model_capture_hotkey(int32_t virtual_key)
     edit.capturing = false;
     /* Tested from the HIGHEST base downwards. These are open-ended ranges, so asking about
      * Utilities first would answer yes for a Window row as well and bind the wrong setting. The
-     * Cut content and the Festive blocks are the highest and bind no key. The multiplayer's is next,
+     * Sky, Cut content and Festive blocks are the highest and bind no key. The multiplayer's is next,
      * and without its arm its key row would fall into the model swap's below it and be dropped. */
     if (row >= FESTIVE_FIRST_ID) {
         return;     /* nothing there binds a key */
@@ -179,6 +180,9 @@ void overlay_model_value_backspace(void)
  * Highest base first, for the reason given at the matching test in the hotkey path. */
 static bool take_the_number(uint32_t row, const char *typed)
 {
+    if (row >= SKY_FIRST_ID) {
+        return overlay_sky_commit(row - SKY_FIRST_ID, typed);
+    }
     if (row >= CUT_FIRST_ID) {
         return true;    /* nothing there is typed into, so nothing was refused either */
     }

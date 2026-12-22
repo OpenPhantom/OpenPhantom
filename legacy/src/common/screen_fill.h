@@ -21,6 +21,20 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* One vertex as Direct3D lays a transformed one out, the 32 bytes the engine's own fan call
+ * takes. Screen coordinates in pixels, `rhw` the reciprocal of the camera-space depth (1 for a
+ * flat fill), `colour` packed the way the engine packs one. */
+typedef struct screen_vertex {
+    float    x;
+    float    y;
+    float    z;
+    float    rhw;
+    uint32_t colour;
+    uint32_t specular;
+    float    u;
+    float    v;
+} screen_vertex_t;
+
 /* `quad_routine` is the resolved entry of the engine's filled-shape routine. Returns true when
  * the fills will be drawn with this module's own vertices, false when they fall back to the
  * routine; either way screen_fill() draws afterwards. */
@@ -29,5 +43,15 @@ bool screen_fill_resolve(uintptr_t quad_routine);
 /* A filled rectangle from (x0, y0) to (x1, y1) in screen pixels, `argb` packed as the engine
  * packs a colour, drawn there and then. Nothing is drawn before screen_fill_resolve(). */
 void screen_fill(float x0, float y0, float x1, float y1, uint32_t argb);
+
+/* One triangle fan of vertices a caller built itself, through the same three engine calls. For a
+ * caller that has its own geometry and its own projection: the rectangle above is the common case
+ * of it. `count` is 3 to SCREEN_FILL_FAN_MAX. `texture` is a cache record of the engine's own, or
+ * NULL for a flat fan; a caller that binds one is responsible for putting the engine's binding
+ * back afterwards, since the engine's bind remembers the last record it was given. False when the
+ * routine's own calls were never read, since the rectangle fallback cannot draw an arbitrary
+ * shape. */
+#define SCREEN_FILL_FAN_MAX 16u
+bool screen_fill_fan(const screen_vertex_t *vertices, uint32_t count, const void *texture);
 
 #endif /* COMMON_SCREEN_FILL_H */

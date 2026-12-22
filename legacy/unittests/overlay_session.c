@@ -105,6 +105,7 @@ static const taken_row_t EXPECTED[] = {
     { "Engine", "Fog thickness (0.25 to 1.0)" },
     { "Engine", "" },
     { "Engine", "Fog follows the draw distance" },
+    /* Nothing under Sky: the sky is drawn behind this machine's own picture. */
     { "Frame rate", "Match the screen*" },
     { "Frame rate", "  Fraction of the screen's rate" },
     { "Frame rate", "Frame rate limit" },

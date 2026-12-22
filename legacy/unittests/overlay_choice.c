@@ -506,6 +506,8 @@ static void test_the_word_on_every_band(void)
         { "Cut content",     ""      },  /* its three lists are shut */
         { "Level selection", ""      },  /* its list is shut, so there is no entry to name */
         { "Engine",          "2 on"  },
+        /* No switch and one chosen entry, the level's own while the file names no sky. */
+        { "Sky",             "Level's own" },
         { "Controls",        ""      },
         { "Multiplayer",     ""      },  /* one key row: no switch and no choice to name */
         { "Window",          "ON"    },  /* the stretch switch: the five shapes are a choice */

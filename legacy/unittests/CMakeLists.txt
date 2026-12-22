@@ -163,6 +163,20 @@ add_unit_test(spawn_mode dev_overlay dev_overlay/spawn_mode.c dev_overlay/spawn_
     dev_overlay/input_owner.c)
 # The pad's deadzone and its hold that fires once; the pad itself is never polled here.
 add_unit_test(pad_input dev_overlay dev_overlay/pad_input.c)
+add_unit_test(sky_cube editor_b3d_compatibility
+    editor_b3d_compatibility/sky_cube.c
+    editor_b3d_compatibility/sky_camera.c
+    editor_b3d_compatibility/sky_texture.c)
+add_unit_test(sky_data editor_b3d_compatibility editor_b3d_compatibility/sky_data.c)
+add_unit_test(b3d_trailer editor_b3d_compatibility editor_b3d_compatibility/b3d_trailer.c)
+add_unit_test(sky_procedural editor_b3d_compatibility
+    editor_b3d_compatibility/sky_procedural.c
+    editor_b3d_compatibility/sky_procedural_styles.c
+    editor_b3d_compatibility/sky_reach.c
+    editor_b3d_compatibility/sky_cube.c
+    editor_b3d_compatibility/sky_camera.c
+    editor_b3d_compatibility/sky_texture.c
+    editor_b3d_compatibility/sky_data.c)
 target_link_libraries(pad_input_test PRIVATE xinput)
 
 # The damper, the mouse bank and the travel angle together: all three are the arithmetic that
@@ -826,6 +840,10 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/candy_canes_row.c
     dev_overlay/festive_switches.c
     dev_overlay/sleighs_row.c
+    # the Sky group's rows; editor_b3d_compatibility.dll is never loaded in a test, so they are
+    # unoffered
+    dev_overlay/sky_style_row.c
+    dev_overlay/overlay_sky.c
     dev_overlay/auto_range_row.c
     dev_overlay/dismemberment_row.c
     dev_overlay/fov_row.c
@@ -966,6 +984,21 @@ target_link_libraries(overlay_choice_test PRIVATE xinput)
 # limits. Split out of overlay_groups, which sat at the size limit.
 add_unit_test(festive_group dev_overlay ${OVERLAY_MODEL_SOURCES})
 target_link_libraries(festive_group_test PRIVATE xinput)
+# The Sky group: its list held name by name against the sky DLL's own styles, which are linked
+# in beside the panel, its rows by position, the variation's range, and the two defaults against
+# the shipped settings file.
+add_unit_test(overlay_sky dev_overlay ${OVERLAY_MODEL_SOURCES}
+    editor_b3d_compatibility/sky_procedural.c
+    editor_b3d_compatibility/sky_procedural_styles.c
+    editor_b3d_compatibility/sky_reach.c
+    editor_b3d_compatibility/sky_cube.c
+    editor_b3d_compatibility/sky_camera.c
+    editor_b3d_compatibility/sky_texture.c
+    editor_b3d_compatibility/sky_data.c)
+target_include_directories(overlay_sky_test PRIVATE ${MODS}/editor_b3d_compatibility)
+target_compile_definitions(overlay_sky_test PRIVATE
+    "SHIPPED_INI=\"${CMAKE_SOURCE_DIR}/dist/engine_fixes.ini\"")
+target_link_libraries(overlay_sky_test PRIVATE xinput)
 # What the panel keeps across a close, and the row the keyboard is on: two rules that are pure,
 # driven against the real row list because what is interesting is that the count moves under
 # them.

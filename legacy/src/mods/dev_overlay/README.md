@@ -20,14 +20,15 @@ settings now, and a player looking for any of those was looking under the wrong 
 * **Original** holds two groups: the eleven codes the shipped console can switch on and off, and
   the sixteen it can only run once, typed in retail one backspace and one line of text at a
   time. Here they are both just rows in the same tab.
-* **OpenPhantom** shows fourteen headings, each named for what is under it rather than for the
+* **OpenPhantom** shows fifteen headings, each named for what is under it rather than for the
   DLL that reads it, in the order they are wanted: **Cheats**, **Festive** (seasonal switches,
   snow first), **Free camera** (that cheat with its key
   and its instructions), **Entity spawner** (any actor in the game, in front of you or where the
   mouse puts it), **Appearance** (who the player looks like), **Cut content** (the
   characters and models the game ships and never shows, to spawn or to look like), **Level
   selection** (the skip, and the level a new game starts at), **Engine** (the draw distance, the field of view, the fog and the
-  subtitle size), **Controls** (the control scheme), **Multiplayer** (the key that opens the
+  subtitle size), **Sky** (the sky behind a level: its own, or one of eight made by
+  `editor_b3d_compatibility`), **Controls** (the control scheme), **Multiplayer** (the key that opens the
   multiplayer chat, and two buttons for a player who is stuck in a session), **Window**,
   **Frame rate**, **Menus** (this panel's own size and key, the support file, and whether this
   patch's settings appear on the game's own screens) and **Dismemberment**. The three used while standing in a
@@ -68,7 +69,7 @@ setting that has to be looked at in the game costs one keypress each way instead
 does NOT survive is what was half done, a key capture waiting or a number half typed, because
 either would reach into the game. A folded heading carries a short word on the right saying what
 is under it, `2 on`, `ON`, the name of a chosen entry, or `session` when a running session has
-taken the whole group, so a list of fourteen bands answers most questions without being opened.
+taken the whole group, so a list of fifteen bands answers most questions without being opened.
 
 The word is worked out from the rows and not asked of each group, which is what keeps it from
 disagreeing with what the group draws. SWITCHES are counted: a list counts none of its entries,
@@ -2269,3 +2270,40 @@ until every feature is on, and `Turn everything festive OFF` from then on. It co
 the ten features and `Footprints in the snow`. It leaves `Snow settles` and everything that only
 changes how a feature looks as they are, and passes over a feature whose DLL is not loaded. The
 button and those four rows are in `festive_switches.c`.
+
+## The Sky group
+
+A heading of its own, drawn directly under **Engine**: how the engine draws the world, then what
+stands behind it. It is its own source in `overlay_sky.c`, appended to the group list with a block
+of row ids of its own (`SKY_FIRST_ID`), so nothing that was already numbered moved. It starts
+folded, like every heading.
+
+Its rows write three keys of `[editor_b3d_compatibility]` and never call that DLL, which reads them
+about once a second (`sky_style_row.c`). Each is offered only while editor_b3d_compatibility.dll
+is loaded.
+
+| Row | Key | Range | Default | Step, held step |
+|---|---|---|---|---|
+| The list: Level's own, Clear day, Golden hour, Sunset, Starry night, Overcast, Storm clouds, Twin suns, Alien dusk | `Sky` | 0 to 8, in that order | 0, Level's own | |
+| Variation (1 to 100) | `SkyVariation` | 1 to 100, whole numbers | 1 | 1, 10 |
+| Reach down (0 to 90) | `SkyReach` | 0 to 90 degrees below eye level, whole numbers | 90 | 1, 10 |
+
+`Level's own` is the game as it shipped, or the sky an edited level carries. The other eight are
+skies the sky DLL makes; the variation moves where their clouds, stars and sun fall, and the same
+number gives the same sky every time. The reach is how far below eye level a made sky comes down
+before the level's fog takes over: the camera mostly looks down, so at 0 little of the sky is seen,
+and 90 takes it all the way round. Two note lines under them say that a sky shows wherever a
+level is open to it and that nothing changes indoors.
+
+The list is always drawn, the way the window's shapes are, rather than opened from a row. A
+folded heading's word comes only from a chosen entry on screen, so a list behind a row that opens
+would leave **Sky** reading nothing while folded; drawn whole, it reads the sky in force. Every
+entry is read from the file each time the panel is built, so a hand edit shows within a second
+and there is nothing kept in the panel to fall out of step with it.
+
+The names are a copy of the sky DLL's own list, because the two DLLs share nothing at run time.
+`unittests/overlay_sky.c` links that DLL's list beside the panel's and fails on any difference in
+a name, the order or the count, so a style is added at the end of both and never renamed in one.
+
+A multiplayer session takes none of the group: the sky is drawn behind this machine's own picture
+and its keys reach no other player.

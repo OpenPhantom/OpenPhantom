@@ -22,7 +22,8 @@ static const overlay_tab_t GROUP_TAB[OVERLAY_GROUP_COUNT] = {
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_FRAMERATE */
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER */
     OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_FESTIVE   */
-    OVERLAY_TAB_OPENPHANTOM    /* OVERLAY_GROUP_OPENPHANTOM_CUT       */
+    OVERLAY_TAB_OPENPHANTOM,   /* OVERLAY_GROUP_OPENPHANTOM_CUT       */
+    OVERLAY_TAB_OPENPHANTOM    /* OVERLAY_GROUP_OPENPHANTOM_SKY       */
 };
 
 /* The order the headings are drawn in, and it is this table rather than the enum.
@@ -49,6 +50,7 @@ static const overlay_group_t DRAW_ORDER[] = {
     OVERLAY_GROUP_OPENPHANTOM_CUT,       /* under the two groups whose work it does */
     OVERLAY_GROUP_OPENPHANTOM_LEVELS,
     OVERLAY_GROUP_OPENPHANTOM_PICTURE,
+    OVERLAY_GROUP_OPENPHANTOM_SKY,       /* how the world is drawn, then what stands behind it */
     OVERLAY_GROUP_OPENPHANTOM_CONTROLS,
     OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER,
     OVERLAY_GROUP_OPENPHANTOM_WINDOW,
@@ -86,7 +88,8 @@ static const overlay_group_t DRAWN_UNDER[OVERLAY_GROUP_COUNT] = {
     OVERLAY_GROUP_OPENPHANTOM_FRAMERATE,
     OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER,
     OVERLAY_GROUP_OPENPHANTOM_FESTIVE,
-    OVERLAY_GROUP_OPENPHANTOM_CUT
+    OVERLAY_GROUP_OPENPHANTOM_CUT,
+    OVERLAY_GROUP_OPENPHANTOM_SKY
 };
 
 #define DRAW_ORDER_COUNT (sizeof DRAW_ORDER / sizeof DRAW_ORDER[0])
@@ -132,7 +135,9 @@ static const char *const TITLE[OVERLAY_GROUP_COUNT] = {
     /* Seasonal things, snow first. */
     [OVERLAY_GROUP_OPENPHANTOM_FESTIVE]    = "Festive",
     /* What the game ships and never shows. */
-    [OVERLAY_GROUP_OPENPHANTOM_CUT]        = "Cut content"
+    [OVERLAY_GROUP_OPENPHANTOM_CUT]        = "Cut content",
+    /* The sky behind a level: its own, or one made by editor_b3d_compatibility. */
+    [OVERLAY_GROUP_OPENPHANTOM_SKY]        = "Sky"
 };
 
 overlay_tab_t overlay_headings_tab(overlay_group_t group)

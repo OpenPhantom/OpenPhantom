@@ -85,6 +85,7 @@
 #include "overlay_multiplayer.h"
 #include "overlay_picture.h"
 #include "overlay_row_ids.h"
+#include "overlay_sky.h"
 #include "overlay_spawn.h"
 #include "overlay_utilities.h"
 #include "overlay_window.h"
@@ -723,6 +724,8 @@ bool overlay_model_activate(uint32_t index)
         return overlay_festive_toggle(row.id - FESTIVE_FIRST_ID);
     case OVERLAY_GROUP_OPENPHANTOM_CUT:
         return overlay_cut_toggle(row.id - CUT_FIRST_ID);
+    case OVERLAY_GROUP_OPENPHANTOM_SKY:
+        return overlay_sky_toggle(row.id - SKY_FIRST_ID);
     case OVERLAY_GROUP_ORIGINAL_TOGGLES:
         (void)cheats_original_toggle(row.id);
         return true;

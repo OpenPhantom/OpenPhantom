@@ -107,6 +107,8 @@ Name: "patch\dialogue_anim_fix";   Description: "{cm:CompDialogueAnim}"; Types: 
 Name: "patch\dialogue_menu_fix";   Description: "{cm:CompDialogueMenu}"; Types: everything full custom
 Name: "patch\camera_handback_fix"; Description: "{cm:CompCameraHandback}"; Types: everything full custom
 Name: "patch\view_distance_fix";   Description: "{cm:CompViewDist}";    Types: everything full custom
+; The Cheatmenu comes with it, whether or not its own line is ticked: the skies are picked there.
+Name: "patch\editor_b3d_compatibility"; Description: "{cm:CompSky}";  Types: everything full custom
 
 ; ---- offered ---------------------------------------------------------------------------------------
 Name: "patch\large_textures";      Description: "{cm:CompLargeTex}";    Types: everything custom
@@ -246,7 +248,9 @@ Source: "{#PatchSrc}\mods\crash_report.dll";        DestDir: "{app}\mods"; \
 Source: "{#PatchSrc}\mods\sound_lifetime_fix.dll";  DestDir: "{app}\mods"; \
     Components: patch\sound_lifetime_fix;  Flags: ignoreversion
 Source: "{#PatchSrc}\mods\dev_overlay.dll";         DestDir: "{app}\mods"; \
-    Components: patch\dev_overlay patch\festive; Flags: ignoreversion
+    Components: patch\dev_overlay patch\festive patch\editor_b3d_compatibility; Flags: ignoreversion
+Source: "{#PatchSrc}\mods\editor_b3d_compatibility.dll"; DestDir: "{app}\mods"; \
+    Components: patch\editor_b3d_compatibility; Flags: ignoreversion
 Source: "{#PatchSrc}\mods\snow_mode.dll";           DestDir: "{app}\mods"; \
     Components: patch\festive;             Flags: ignoreversion
 Source: "{#PatchSrc}\mods\santa_hats.dll";          DestDir: "{app}\mods"; \

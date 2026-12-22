@@ -211,7 +211,8 @@ static bool row_is_locked(uint32_t group, uint32_t slot)
         /* Festive among them: all of it is each player's own picture and sound, in a session too,
          * and nothing of it reaches the other machines. The cut content too: its spawning rows ask
          * the spawner's own rule, which has asked the_spawner_is_held() already, and what a
-         * player looks like is not a session's to take. */
+         * player looks like is not a session's to take. The sky too: it is drawn behind this
+         * machine's own picture and its keys reach no other player. */
         return false;
     }
 }

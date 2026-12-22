@@ -65,6 +65,9 @@
 void pad_stick_configure(bool enabled, int controller_index, float deadzone,
                          float walk_run_threshold, float threshold_hysteresis);
 
+/* A dead zone changed while the game runs, in force on the next read. */
+void pad_stick_set_deadzone(float deadzone);
+
 /* One read, once per substep, before anything asks what the stick says. Cheap: a single
  * XInputGetState against one slot. */
 void pad_stick_poll(void);

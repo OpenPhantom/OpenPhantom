@@ -79,6 +79,11 @@ void pad_stick_configure(bool enabled, int controller_index, float deadzone,
     pad_state.absent_next_tick = 0;
 }
 
+void pad_stick_set_deadzone(float deadzone)
+{
+    pad_state.deadzone = deadzone;
+}
+
 void pad_stick_poll(void)
 {
     XINPUT_STATE state;

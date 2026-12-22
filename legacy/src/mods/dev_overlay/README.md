@@ -2041,6 +2041,11 @@ Under Wine the layout is written with D-pad up unbound, because Wine reports it 
 `[enhanced_input] TurnFasterRunning` and `[controller_input] Rumble`. Both are off until a player
 turns them on, and the DLL that owns each key reads it again about once a second.
 
+`Rumble strength`, `Left stick dead zone` and `Right stick dead zone` (`pad_tuning_row.c`) write
+`[controller_input] RumbleStrength`, `[enhanced_input] PadDeadzone` and `[controller_input] Deadzone`,
+read again at the same pace. The left stick walks and the right one looks around, and each belongs to
+a DLL of its own, hence two keys.
+
 `Save my controls to a file` and `Load my controls from the file` (`controls_save_row.c`,
 `controls_file.c`) came from a player who wanted to keep their bindings safe and bring them back.
 Saving writes `my_controls.ini` in the game folder: every keyboard and pad binding under `[options]`

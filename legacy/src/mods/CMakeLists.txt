@@ -564,6 +564,7 @@ add_engine_fix(dev_overlay
     controls_file.c
     controls_save_row.c
     controls_extra_row.c
+    pad_tuning_row.c
     support_text.c
     support_file.c
     overlay_controls.c

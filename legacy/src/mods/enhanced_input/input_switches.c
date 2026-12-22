@@ -18,6 +18,7 @@
 #include "free_look.h"
 #include "input_config.h"
 #include "camera_follow.h"
+#include "pad_stick.h"
 #include "strafe_walk.h"
 
 #include "frame_clock.h"
@@ -272,6 +273,14 @@ static void poll_turn_faster(void)
     }
 }
 
+static void poll_pad_deadzone(void)
+{
+    if (input_config_refresh_pad_deadzone()) {
+        pad_stick_set_deadzone(input_config()->pad_deadzone);
+        log_info("the left stick's dead zone is now %.2f", (double)input_config()->pad_deadzone);
+    }
+}
+
 static void poll_switches(void)
 {
     static uint32_t frames;
@@ -315,6 +324,7 @@ static void poll_switches(void)
     }
 
     poll_turn_faster();
+    poll_pad_deadzone();
     strafe        = ini_read_bool(INPUT_SECTION, "Strafe", seen_strafe);
     free_look     = ini_read_bool(INPUT_SECTION, "FreeLook", seen_free_look);
     camera_follow = ini_read_bool(INPUT_SECTION, "CameraFollow", seen_camera_follow);

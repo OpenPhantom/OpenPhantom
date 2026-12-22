@@ -109,6 +109,23 @@ void input_config_set_turn_faster_running(bool enabled)
     config.turn_faster_running = enabled;
 }
 
+static float read_pad_deadzone(void)
+{
+    return numeric_clamp(ini_read_float(INPUT_SECTION, "PadDeadzone", DEFAULT_PAD_DEADZONE),
+                         0.0f, 0.9f);
+}
+
+bool input_config_refresh_pad_deadzone(void)
+{
+    const float now = read_pad_deadzone();
+
+    if (now == config.pad_deadzone) {
+        return false;
+    }
+    config.pad_deadzone = now;
+    return true;
+}
+
 void input_config_set_air_control(bool enabled)
 {
     config.air_control = enabled;
@@ -194,9 +211,7 @@ void input_config_load(void)
     config.pad_controller_index =
         (int)numeric_clamp((float)ini_read_int(INPUT_SECTION, "PadControllerIndex", 0),
                            0.0f, (float)MAX_PAD_CONTROLLER_INDEX);
-    config.pad_deadzone =
-        numeric_clamp(ini_read_float(INPUT_SECTION, "PadDeadzone", DEFAULT_PAD_DEADZONE),
-                      0.0f, 0.9f);
+    config.pad_deadzone = read_pad_deadzone();
     config.pad_run_threshold =
         numeric_clamp(ini_read_float(INPUT_SECTION, "PadRunThreshold",
                                      DEFAULT_PAD_RUN_THRESHOLD), 0.0f, 1.0f);

@@ -11,7 +11,9 @@
 #include "overlay_reason.h"
 #include "overlay_row_fill.h"
 #include "pad_layout_row.h"
+#include "pad_tuning_row.h"
 #include "sensitivity_row.h"
+#include "snow_tuning_row.h"
 #include "strafe_row.h"
 
 #include "common/text.h"
@@ -39,27 +41,21 @@ static const char *const CONTROLS_LINES[OVERLAY_CONTROLS_LINE_COUNT] = {
     "  quicker while you hold run",
     "Rumble: the pad shakes when you are hurt",
     "  and on a Force push",
+    "Dead zones: how far a stick moves before",
+    "  it counts; raise one if you drift",
     "Save and load: every button and setting",
     "  above, kept in a file of your own"
 };
 
 static bool fold_open;   /* the "what these do" row is showing its lines */
 
-/* The mouse speed's own numbers, in the shape every other track in this panel states them, so
- * that the sideways keys and Default reach this row through overlay_number.c as they do the three
- * groups that are tables. A press is a thousandth, which is what the file carries and what the
- * row shows; the modifier's is ten of them, and the whole band is a hundred. The standard is what
- * enhanced_input runs at with the key absent. */
-static const overlay_number_t SENSITIVITY_NUMBERS = {
-    SENSITIVITY_MIN, SENSITIVITY_MAX, 0.001f, 0.010f, SENSITIVITY_DEFAULT, true
-};
-
 /* The slots, in drawn order. The one-click switch first, so a reader meets it before the four
  * rows whose names give no hint that a pad wants all of them; then the two the scheme is built
  * on, then the two built on them, each directly under what it depends on; then the pad's button
  * layout, under the four the one-click switch sets because it is not one of them; then the mouse
- * speed, the one number here, with its slider on its own line so the handle never covers it; then
- * the two switches that stand on none of the others, one for the keys and one for the pad; then the
+ * speed, with its slider on its own line so the handle never covers it, as every number here has
+ * it; then the two switches that stand on none of the others, one for the keys and one for the pad;
+ * then the pad's three numbers, the rumble's directly under its switch; then the
  * two buttons that save and load all of the above, under everything they carry; then the fold,
  * last, so its lines are the tail of the group. */
 typedef enum controls_slot {
@@ -74,6 +70,12 @@ typedef enum controls_slot {
     CONTROLS_SENSITIVITY_TRACK,
     CONTROLS_TURN_FASTER,
     CONTROLS_RUMBLE,
+    CONTROLS_RUMBLE_STRENGTH,
+    CONTROLS_RUMBLE_STRENGTH_TRACK,
+    CONTROLS_WALK_DEADZONE,
+    CONTROLS_WALK_DEADZONE_TRACK,
+    CONTROLS_LOOK_DEADZONE,
+    CONTROLS_LOOK_DEADZONE_TRACK,
     CONTROLS_SAVE,
     CONTROLS_LOAD,
     CONTROLS_SAVE_NOTE,
@@ -85,6 +87,52 @@ _Static_assert((uint32_t)CONTROLS_SUMMARY == OVERLAY_CONTROLS_SUMMARY_SLOT &&
                "the slot enum and OVERLAY_CONTROLS_FIXED_ROWS have to end together, or the last "
                "row is either built and never drawn or drawn and never built");
 
+/* A number of this group: its row, whose track is the slot after it, and its limits in the shape
+ * every other track in this panel states them, so that the sideways keys and Default reach it
+ * through overlay_number.c as they do the groups that are tables. Each standard is what the DLL
+ * that owns the key runs at with the key absent.
+ *
+ * The mouse speed's press is a thousandth, which is what the file carries and what the row shows;
+ * the pad's are hundredths, for the same reason. */
+typedef struct controls_number {
+    controls_slot_t  slot;
+    const char      *label;
+    overlay_number_t limits;
+    float          (*get)(void);
+    bool           (*set)(float value);
+    void           (*format)(float value, char *out, size_t size);
+    bool           (*parse)(const char *text, float *out);
+} controls_number_t;
+
+static const controls_number_t NUMBERS[] = {
+    { CONTROLS_SENSITIVITY, "Mouse speed",
+      { SENSITIVITY_MIN, SENSITIVITY_MAX, 0.001f, 0.010f, SENSITIVITY_DEFAULT, true },
+      sensitivity_row_get, sensitivity_row_set, sensitivity_row_format, sensitivity_row_parse },
+    { CONTROLS_RUMBLE_STRENGTH, "Rumble strength (0 to 1)",
+      { PAD_RUMBLE_LEAST, PAD_RUMBLE_MOST, 0.01f, 0.10f, PAD_RUMBLE_STANDARD, true },
+      rumble_strength_row_get, rumble_strength_row_set, snow_tuning_format_scale,
+      snow_tuning_parse },
+    { CONTROLS_WALK_DEADZONE, "Left stick dead zone (0 to 0.9)",
+      { PAD_DEADZONE_LEAST, PAD_DEADZONE_MOST, 0.01f, 0.05f, PAD_DEADZONE_STANDARD, true },
+      walk_deadzone_row_get, walk_deadzone_row_set, snow_tuning_format_scale, snow_tuning_parse },
+    { CONTROLS_LOOK_DEADZONE, "Right stick dead zone (0 to 0.9)",
+      { PAD_DEADZONE_LEAST, PAD_DEADZONE_MOST, 0.01f, 0.05f, PAD_DEADZONE_STANDARD, true },
+      look_deadzone_row_get, look_deadzone_row_set, snow_tuning_format_scale, snow_tuning_parse }
+};
+
+/* The number whose row, or whose track when `track`, is `slot`. NULL for any other slot. */
+static const controls_number_t *number_at(uint32_t slot, bool track)
+{
+    size_t index;
+
+    for (index = 0u; index < sizeof NUMBERS / sizeof NUMBERS[0]; ++index) {
+        if ((uint32_t)NUMBERS[index].slot + (track ? 1u : 0u) == slot) {
+            return &NUMBERS[index];
+        }
+    }
+    return NULL;
+}
+
 uint32_t overlay_controls_row_count(void)
 {
     return OVERLAY_CONTROLS_FIXED_ROWS + (fold_open ? OVERLAY_CONTROLS_LINE_COUNT : 0u);
@@ -95,12 +143,42 @@ void overlay_controls_reset(void)
     fold_open = false;   /* folds closed on every open, same as the groups do */
 }
 
+/* Fills a number's row or its track. False when `slot` is neither. */
+static bool number_row(uint32_t slot, const char *editing_text, overlay_row_t *out)
+{
+    const controls_number_t *number = number_at(slot, false);
+
+    if (number != NULL) {
+        out->kind = OVERLAY_ROW_VALUE;
+        overlay_row_label(out->label, number->label);
+        overlay_row_typed(out, editing_text, number->format, number->get());
+        return true;
+    }
+    number = number_at(slot, true);
+    if (number == NULL) {
+        return false;
+    }
+    /* No availability test, unlike the field of view: both ends of these are fixed, so there is
+     * nothing to wait for another DLL to publish. */
+    out->kind = OVERLAY_ROW_SLIDER;
+    overlay_row_label(out->label, "");
+    (void)overlay_number_fraction_of(&number->limits, number->get(), &out->fraction);
+    overlay_row_clamp_fraction(out);
+    /* The number at the end of the track, the same reading the row above shows and through the
+     * same formatter. */
+    number->format(number->get(), out->value, sizeof out->value);
+    return true;
+}
+
 void overlay_controls_row(uint32_t slot, const char *editing_text, overlay_row_t *out)
 {
     if (out == NULL) {
         return;
     }
     overlay_row_defaults(out);
+    if (number_row(slot, editing_text, out)) {
+        return;
+    }
     switch ((controls_slot_t)slot) {
     case CONTROLS_CONTROLLER_MODE:
         /* Reads ON only while all four below do, and holds no key of its own, so any of them can
@@ -159,25 +237,6 @@ void overlay_controls_row(uint32_t slot, const char *editing_text, overlay_row_t
         overlay_row_label(out->label, pad_layout_row_waits_for_restart()
                                           ? "  Takes effect after a restart"
                                           : "  Takes effect straight away");
-        return;
-
-    case CONTROLS_SENSITIVITY:
-        out->kind = OVERLAY_ROW_VALUE;
-        overlay_row_label(out->label, "Mouse speed");
-        overlay_row_typed(out, editing_text, sensitivity_row_format, sensitivity_row_get());
-        return;
-
-    case CONTROLS_SENSITIVITY_TRACK:
-        out->kind = OVERLAY_ROW_SLIDER;
-        overlay_row_label(out->label, "");
-        /* No availability test, unlike the field of view: both ends of this one are fixed, so
-         * there is nothing to wait for another DLL to publish. */
-        (void)overlay_number_fraction_of(&SENSITIVITY_NUMBERS, sensitivity_row_get(),
-                                         &out->fraction);
-        overlay_row_clamp_fraction(out);
-        /* The number at the end of the track, the same reading the row above shows and through
-         * the same formatter. */
-        sensitivity_row_format(sensitivity_row_get(), out->value, sizeof out->value);
         return;
 
     case CONTROLS_TURN_FASTER:
@@ -274,54 +333,54 @@ bool overlay_controls_toggle(uint32_t slot)
 
 bool overlay_controls_commit(uint32_t slot, const char *text)
 {
-    float parsed;
+    const controls_number_t *number = number_at(slot, false);
+    float                    parsed;
 
-    if (text == NULL || text[0] == '\0' || (controls_slot_t)slot != CONTROLS_SENSITIVITY) {
+    if (number == NULL || text == NULL || text[0] == '\0') {
         return false;
     }
     /* Refused rather than clamped when the text is not a number: a typing mistake would otherwise
-     * become the slowest mouse the band allows. */
-    return sensitivity_row_parse(text, &parsed) && sensitivity_row_set(parsed);
+     * become the least the band allows. */
+    return number->parse(text, &parsed) && number->set(parsed);
 }
 
 /* What a handle at `fraction` stands for: the inverse of the reading the track's row takes, and
- * the one arithmetic both the write and the shown number go through.
- *
- * Not rounded to anything, unlike the picture group's sliders: the band is a tenth of a degree
- * wide and the row shows three decimals, so every position along the track is a value somebody can
- * tell apart from the one beside it. The file carries three decimals as well, so the rounding
- * those rows do by hand is already done by the write here. */
-static float value_at(float fraction)
+ * the one arithmetic both the write and the shown number go through. Not rounded, unlike the
+ * picture group's sliders: the file carries the decimals the row shows, so the write rounds. */
+static float value_at(const controls_number_t *number, float fraction)
 {
-    float value = SENSITIVITY_MIN;
+    float value = number->limits.minimum;
 
-    (void)overlay_number_value_at(&SENSITIVITY_NUMBERS, fraction, &value);
+    (void)overlay_number_value_at(&number->limits, fraction, &value);
     return value;
 }
 
 bool overlay_controls_slider_limits(uint32_t slot, overlay_number_t *out)
 {
-    if ((controls_slot_t)slot != CONTROLS_SENSITIVITY_TRACK || out == NULL) {
+    const controls_number_t *number = number_at(slot, true);
+
+    if (number == NULL || out == NULL) {
         return false;
     }
-    *out = SENSITIVITY_NUMBERS;
+    *out = number->limits;
     return true;
 }
 
 bool overlay_controls_slider_set(uint32_t slot, float fraction)
 {
-    if ((controls_slot_t)slot != CONTROLS_SENSITIVITY_TRACK) {
-        return false;
-    }
-    return sensitivity_row_set(value_at(fraction));
+    const controls_number_t *number = number_at(slot, true);
+
+    return number != NULL && number->set(value_at(number, fraction));
 }
 
 bool overlay_controls_slider_value(uint32_t slot, float fraction, char *out, size_t size)
 {
-    if ((controls_slot_t)slot != CONTROLS_SENSITIVITY_TRACK || out == NULL || size == 0u) {
+    const controls_number_t *number = number_at(slot, true);
+
+    if (number == NULL || out == NULL || size == 0u) {
         return false;
     }
-    sensitivity_row_format(value_at(fraction), out, size);
+    number->format(value_at(number, fraction), out, size);
     out[size - 1u] = '\0';
     return true;
 }

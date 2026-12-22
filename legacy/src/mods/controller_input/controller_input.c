@@ -85,6 +85,9 @@
  * XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE (8689 of 32767, about 0.265) rounded to a plainer default. */
 #define DEFAULT_DEADZONE 0.24f
 
+/* How often the dead zone is read again. */
+#define SETTINGS_PERIOD_MS 1000u
+
 /* Counts per second of synthesised relative mouse movement at full stick deflection, in the same
  * units enhanced_input.dll's own MouseDegreesPerCount scales from. Chosen so that, at that
  * feature's own default of 0.050 degrees per count, full deflection turns at 200 degrees per
@@ -357,6 +360,31 @@ static void release_everything_held(const XINPUT_GAMEPAD *pad, int threshold)
     look_counts_reset(&ci_state.look_carry);
 }
 
+/* What stick_apply_radial_deadzone can rescale by: a dead zone of the whole stick leaves nothing. */
+static bool deadzone_is_usable(float deadzone)
+{
+    return deadzone >= 0.0f && deadzone < 1.0f;
+}
+
+/* The developer menu has a row for the dead zone, so the key is read again while the game runs. A
+ * value out of range leaves the one in force. */
+static void refresh_deadzone(void)
+{
+    static ULONGLONG read_at;
+    const ULONGLONG  now = GetTickCount64();
+    float            deadzone;
+
+    if (now - read_at < SETTINGS_PERIOD_MS) {
+        return;
+    }
+    read_at = now;
+    deadzone = ini_read_float(CONTROLLER_SECTION, "Deadzone", DEFAULT_DEADZONE);
+    if (deadzone != ci_state.config.deadzone && deadzone_is_usable(deadzone)) {
+        ci_state.config.deadzone = deadzone;
+        log_info("the right stick's dead zone is now %.2f", (double)deadzone);
+    }
+}
+
 static void poll_once(void)
 {
     XINPUT_STATE state;
@@ -415,6 +443,7 @@ static void poll_once(void)
     if (ci_state.config.look_enabled) {
         float x, y;
 
+        refresh_deadzone();
         if (stick_apply_radial_deadzone(state.Gamepad.sThumbRX, state.Gamepad.sThumbRY,
                                         ci_state.config.deadzone, &x, &y)) {
             synthesize_look(x, y, dt);
@@ -469,7 +498,7 @@ static void load_config(controller_input_config_t *config)
                     config->controller_index);
         config->controller_index = 0;
     }
-    if (!(config->deadzone >= 0.0f) || config->deadzone >= 1.0f) {
+    if (!deadzone_is_usable(config->deadzone)) {
         log_warning("Deadzone=%.3f is out of range (0 to just under 1), using %.3f",
                     (double)config->deadzone, (double)DEFAULT_DEADZONE);
         config->deadzone = DEFAULT_DEADZONE;

@@ -859,6 +859,7 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/controls_file.c
     dev_overlay/controls_save_row.c
     dev_overlay/controls_extra_row.c
+    dev_overlay/pad_tuning_row.c
     dev_overlay/support_text.c
     dev_overlay/support_file.c
     dev_overlay/overlay_controls.c
@@ -1211,6 +1212,10 @@ add_unit_test(snow_tuning_row dev_overlay dev_overlay/snow_tuning_row.c
 # The four Santa hat numbers of the Festive group: the clamps that keep a write inside the range
 # santa_hats.dll reads, the fold's whole degrees, and the reset.
 add_unit_test(hats_tuning_row dev_overlay dev_overlay/hats_tuning_row.c
+    dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
+
+# The controller's three numbers, with the same clamp.
+add_unit_test(pad_tuning_row dev_overlay dev_overlay/pad_tuning_row.c
     dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
 
 # The candy canes' five keys, with the same clamp.

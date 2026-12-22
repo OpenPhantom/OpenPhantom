@@ -101,4 +101,7 @@ void input_config_set_camera_follow(bool enabled);
 void input_config_set_air_control(bool enabled);
 void input_config_set_turn_faster_running(bool enabled);
 
+/* Reads PadDeadzone from the file again. True when it changed. */
+bool input_config_refresh_pad_deadzone(void);
+
 #endif /* INPUT_CONFIG_H */

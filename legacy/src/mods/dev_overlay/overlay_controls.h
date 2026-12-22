@@ -23,15 +23,17 @@
 
 /* The one-click switch, free look, strafe, the two built on free look, the PlayStation controller
  * layout with a line under it saying when it takes effect, the mouse speed with its slider, faster
- * turning and the rumble, the two buttons that save and load the player's controls with a line under
+ * turning and the rumble, the rumble's strength and the two dead zones, each with its slider, the
+ * two buttons that save and load the player's controls with a line under
  * them, and a fold that says what each of them does, last so that its lines are the last rows of
  * the group and a slot stays its id whether or not it is open. */
-#define OVERLAY_CONTROLS_FIXED_ROWS  15u
-#define OVERLAY_CONTROLS_SUMMARY_SLOT 14u
+#define OVERLAY_CONTROLS_FIXED_ROWS  21u
+#define OVERLAY_CONTROLS_SUMMARY_SLOT 20u
 
 /* Each row of the scheme gets a line and one or two continuations, since what a row does is a
- * sentence wider than the panel, the mouse speed gets one line and the two buttons share two. */
-#define OVERLAY_CONTROLS_LINE_COUNT 22u
+ * sentence wider than the panel, the mouse speed gets one line, and the two dead zones share two as
+ * the two buttons do. */
+#define OVERLAY_CONTROLS_LINE_COUNT 24u
 #define OVERLAY_CONTROLS_ROWS_MAX   (OVERLAY_CONTROLS_FIXED_ROWS + OVERLAY_CONTROLS_LINE_COUNT)
 
 /* How many rows the group draws right now: the fixed ones, or those and the lines. */
@@ -50,12 +52,11 @@ void overlay_controls_row(uint32_t slot, const char *editing_text, overlay_row_t
  * row where it was. */
 bool overlay_controls_toggle(uint32_t slot);
 
-/* Commits typed text to the mouse speed. False when the slot is not that row or the text is not a
- * number, which leaves the setting alone instead of writing a zero. */
+/* Commits typed text to a number. False when the slot is not one or the text is not a number, which leaves the setting alone instead of writing a zero. */
 bool overlay_controls_commit(uint32_t slot, const char *text);
 
-/* Drags the mouse speed's slider to `fraction`, 0 to 1. False for any other slot or a failed
- * write. Never at the full rate: its effect is felt on the next turn of the mouse, not seen
+/* Drags a number's slider to `fraction`, 0 to 1. False for any other slot or a failed write.
+ * Never at the full rate: the effect is felt on the next move of the mouse or the stick, not seen
  * under the hand the way the field of view is. */
 bool overlay_controls_slider_set(uint32_t slot, float fraction);
 

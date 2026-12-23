@@ -44,20 +44,10 @@ static const pad_key_t PS1_LAYOUT[] = {
 };
 #define PS1_LAYOUT_COUNT (sizeof PS1_LAYOUT / sizeof PS1_LAYOUT[0])
 
-/* D-pad up as the game writes it for "none". */
+/* D-pad up as the game writes it for "none". Up to 1.0.1 the layout was written like this under
+ * Wine, so a file with it still counts as the layout. */
 #define DPAD_UP_KEY  "P0JOY"
 #define DPAD_UP_NONE 5133u
-
-/* D-pad up bound to walking forward, as the game's built in layout and the PlayStation one have it. */
-#define DPAD_UP_BOUND 781u
-
-/* The rest of the D-pad as the game's built in layout has it. The game fills a group from that
- * layout only while the group's first key is missing, so a file that carries P0JOY has to carry
- * these three as well, or the other directions are gone. */
-static const pad_key_t DPAD_REST[] = {
-    { "P1JOY", 1038u }, { "P2JOY", 271u }, { "P3JOY", 528u }
-};
-#define DPAD_REST_COUNT (sizeof DPAD_REST / sizeof DPAD_REST[0])
 
 bool pad_layout_file_is_binding(const char *name)
 {
@@ -180,7 +170,7 @@ bool pad_layout_file_is_ps1(const char *path)
     return true;
 }
 
-bool pad_layout_file_set_ps1(const char *path, bool wine)
+bool pad_layout_file_set_ps1(const char *path)
 {
     static profile_section_t options;
     bool                  ok;
@@ -199,43 +189,21 @@ bool pad_layout_file_set_ps1(const char *path, bool wine)
 
     ok = write_number(path, ENABLE_KEY, 1u);
     for (i = 0; i < PS1_LAYOUT_COUNT; ++i) {
-        bool none = wine && strcmp(PS1_LAYOUT[i].name, DPAD_UP_KEY) == 0;
-
-        ok = write_number(path, PS1_LAYOUT[i].name, none ? DPAD_UP_NONE : PS1_LAYOUT[i].value) &&
-             ok;
+        ok = write_number(path, PS1_LAYOUT[i].name, PS1_LAYOUT[i].value) && ok;
     }
     ok = remove_others(path, &options, NULL) && ok;
     if (!ok) {
-        (void)pad_layout_file_set_own(path, wine);     /* half a layout is nobody's */
+        (void)pad_layout_file_set_own(path);           /* half a layout is nobody's */
     }
     return ok;
 }
 
-bool pad_layout_file_wine_dpad(const char *path)
-{
-    UINT up = GetPrivateProfileIntA(GAME_SECTION, DPAD_UP_KEY, 0, path);
-    bool ok = true;
-    size_t i;
-
-    if (up == DPAD_UP_BOUND) {
-        return write_number(path, DPAD_UP_KEY, DPAD_UP_NONE);
-    }
-    if (up == 0u) {
-        ok = write_number(path, DPAD_UP_KEY, DPAD_UP_NONE);
-        for (i = 0; i < DPAD_REST_COUNT; ++i) {
-            ok = write_number(path, DPAD_REST[i].name, DPAD_REST[i].value) && ok;
-        }
-    }
-    return ok;
-}
-
-bool pad_layout_file_set_own(const char *path, bool wine)
+bool pad_layout_file_set_own(const char *path)
 {
     static profile_section_t options;
     static profile_section_t kept;
     const char           *entry;
     bool                  ok;
-    size_t                i;
 
     if (path == NULL) {
         return false;
@@ -256,15 +224,6 @@ bool pad_layout_file_set_own(const char *path, bool wine)
         }
         if (profile_section_value(&kept, ENABLE_KEY) == NULL) {
             ok = WritePrivateProfileStringA(GAME_SECTION, ENABLE_KEY, NULL, path) != 0 && ok;
-        }
-    }
-
-    /* The D-pad's rows of the built in layout, with up left out, for a file that has none of its
-     * own under Wine. */
-    if (wine && GetPrivateProfileIntA(GAME_SECTION, DPAD_UP_KEY, 0, path) == 0) {
-        ok = write_number(path, DPAD_UP_KEY, DPAD_UP_NONE) && ok;
-        for (i = 0; i < DPAD_REST_COUNT; ++i) {
-            ok = write_number(path, DPAD_REST[i].name, DPAD_REST[i].value) && ok;
         }
     }
 

@@ -8,7 +8,6 @@
 #include "common/host_image.h"
 #include "common/ini.h"
 #include "common/logging.h"
-#include "common/platform.h"
 #include "common/text.h"
 
 #include <windows.h>
@@ -84,7 +83,7 @@ bool controls_save_row_load(void)
         state.last = LAST_FAILED;
         return false;
     }
-    result = controls_file_load(&paths, platform_is_wine());
+    result = controls_file_load(&paths);
     switch (result) {
     case CONTROLS_FILE_OK:
         break;

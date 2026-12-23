@@ -590,6 +590,10 @@ var
     lying there is from some earlier run, and its settings are not the ones last played with. }
   FoundPatchSettings: Boolean;
 
+  { True when an earlier run gave D-pad up back under Wine. Read before anything is installed,
+    because Setup writes this run's own mark before the settings are touched. }
+  DpadUpGivenBack: Boolean;
+
   { Both are written into engine_fixes.ini after it has been installed, because the row that installs
     it replaces the file. }
   ScalingPage: TInputOptionWizardPage;
@@ -661,7 +665,7 @@ end;
   question, but Inno's [Code] cannot call an export by address and this answer is good enough for
   the one thing it decides here.
 
-  There is exactly one caller, ApplyWinePovFix. An earlier version of this function skipped both
+  It decides one thing, GivesDpadUpBack. An earlier version of this function skipped both
   conversion pages under Wine, because both converters were PowerShell and Wine ships none; that is
   gone, because the converter is now a native executable Wine runs exactly as Windows does. }
 function RunningUnderWine: Boolean;
@@ -1916,8 +1920,8 @@ begin
 end;
 
 { The player's own settings file copied beside itself before the steps below write into it. They write
-  the sound provider, the resolution picked on its page and, under Wine, D-pad up. The key and pad
-  bindings belong to the player and no step here touches them on Windows. }
+  the sound provider, the resolution picked on its page and, once under Wine, D-pad up. The key and
+  pad bindings belong to the player and no step here touches them on Windows. }
 procedure BackUpGameSettings;
 var
   Backed: Integer;
@@ -1951,58 +1955,50 @@ begin
     MsgBox(UserMessage('SettingsFailed', '[options] Sound 3D Driver' + #13#10), mbError, MB_OK);
 end;
 
-{ D-pad up is held down for ever under Wine, and this unbinds it.
+{ Gives D-pad up back to players on Wine, once.
 
-  P0JOY is the game's binding for D-pad up. The POV hat on a pad reports a DIRECTION when it is
-  pressed and a centred value when it is not, and Windows and Wine do not agree on what centred is:
-  under Wine the game reads the hat as permanently pushed up, so the menus scroll on their own and
-  the character walks without a hand on the pad. FIELD CONFIRMED on a Steam Deck and on Linux Mint.
+  P0JOY is the game's binding for D-pad up. Under Wine the game read the D-pad as held up, so the
+  character walked without a hand on the pad, and up to 2.0.1 this installer answered that by writing
+  5133 there, the game's own "none". enhanced_input repairs the reading itself now, so 5133 goes back
+  to 781, the binding the game ships with: in the bindings in force and in the set the dev menu's
+  "PS1 controller layout" keeps aside.
 
-  5133 is not a number invented here. It is what the game itself wrote into obi.ini when the binding
-  was set to "none" on the controls screen, which is also why it is trusted: the engine's own answer
-  for that control, in the engine's own encoding, rather than a value reasoned out from the others.
-  It belongs to the same 0x14xx family as the shipped U0JOY=5129 and U1JOY=5130, which are the U
-  axis left unbound for the same reason.
+  Once, because after that a 5133 is a choice made on the controls screen. The mark for it is kept
+  with Setup's own data beside the uninstall entry. Without enhanced_input there is no repair, so
+  nothing is changed and no mark is left.
 
-  Written where the file has no binding for it yet and where it still has the one the game ships
-  with, 781. Anything else was chosen on the controls screen and stays.
-
-  The game fills the whole D-pad from its built in layout only while P0JOY is missing, and reads the
-  file alone once it is there. So a file without the other three directions gets them in the same
-  step, with the built in layout's own numbers, or they would be gone.
-
-  The dev menu's "PS1 controller layout" keeps the same rule for the layout it writes.
-
-  Windows never reaches this, so a Windows installation is untouched. }
-procedure ApplyWinePovFix;
-var
-  Ini, Bound: String;
+  Windows never reaches this. }
+function GivesDpadUpBack: Boolean;
 begin
-  if not RunningUnderWine then
-    Exit;
+  Result := RunningUnderWine and WizardIsComponentSelected('patch\enhanced_input');
+end;
 
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  if DpadUpGivenBack or GivesDpadUpBack then
+    SetPreviousData(PreviousDataKey, 'DpadUpGivenBack', '1');
+end;
+
+procedure GiveDpadUpBackIn(const Section: String);
+var
+  Ini: String;
+begin
   Ini := ExpandConstant('{app}\obi.ini');
-  Bound := Trim(GetIniString('options', 'P0JOY', '', Ini));
-  if (Bound <> '') and (Bound <> '781') then begin
-    Log('wine: P0JOY (D-pad up) is ' + Bound + ', set by the player or by an earlier run, and stays');
+  if Trim(GetIniString(Section, 'P0JOY', '', Ini)) <> '5133' then
     Exit;
-  end;
-
-  if SetIniString('options', 'P0JOY', '5133', Ini) then
-    Log('wine: P0JOY (D-pad up) set to 5133, the game''s own "none", because Wine reports the '
-        + 'POV hat as permanently pushed up')
+  if SetIniString(Section, 'P0JOY', '781', Ini) then
+    Log('wine: P0JOY (D-pad up) in [' + Section + '] is bound to walking again')
   else
-    Log('wine: P0JOY could not be written to ' + Ini + '. D-pad up will read as held down; set it '
-        + 'to none on the controls screen to fix it by hand.');
+    Log('wine: P0JOY in [' + Section + '] could not be written to ' + Ini + ', so D-pad up stays '
+        + 'unbound. The controls screen can bind it by hand.');
+end;
 
-  if Bound = '' then begin
-    if GetIniString('options', 'P1JOY', '', Ini) = '' then
-      SetIniString('options', 'P1JOY', '1038', Ini);
-    if GetIniString('options', 'P2JOY', '', Ini) = '' then
-      SetIniString('options', 'P2JOY', '271', Ini);
-    if GetIniString('options', 'P3JOY', '', Ini) = '' then
-      SetIniString('options', 'P3JOY', '528', Ini);
-  end;
+procedure GiveDpadUpBack;
+begin
+  if DpadUpGivenBack or not GivesDpadUpBack then
+    Exit;
+  GiveDpadUpBackIn('options');
+  GiveDpadUpBackIn('openphantom_own_pad_layout');
 end;
 
 { The resolution the game starts at, which is one pair of numbers in its own settings file.
@@ -2074,7 +2070,7 @@ begin
   BackUpGameSettings;
   ApplySoundProvider;
   ApplyStartSize;
-  ApplyWinePovFix;
+  GiveDpadUpBack;
 
   InstallCompleteSaves;
   ConvertMovies;
@@ -2161,6 +2157,8 @@ begin
 
   if FileExists(ExpandConstant('{app}\engine_fixes.ini')) then
     FoundPatchSettings := True;
+
+  DpadUpGivenBack := GetPreviousData('DpadUpGivenBack', '') = '1';
 
   { First, because a clean reinstall removes the folder the steps below would inspect. The rescue is
     checked before the delete, which is the only point where checking it is still worth anything. }

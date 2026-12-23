@@ -6,7 +6,6 @@
 
 #include "common/host_image.h"
 #include "common/logging.h"
-#include "common/platform.h"
 #include "common/text.h"
 
 #include <windows.h>
@@ -72,8 +71,8 @@ bool pad_layout_row_set(bool enabled)
     if (path == NULL) {
         return false;
     }
-    written = enabled ? pad_layout_file_set_ps1(path, platform_is_wine())
-                      : pad_layout_file_set_own(path, platform_is_wine());
+    written = enabled ? pad_layout_file_set_ps1(path)
+                      : pad_layout_file_set_own(path);
     row.checked = false;                 /* the next reading comes from the file */
     if (!written) {
         log_warning("the controller layout could not be written to %s", path);

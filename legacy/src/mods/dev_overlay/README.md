@@ -2036,7 +2036,9 @@ A line under the row says which of the two a player has: `Takes effect straight 
 `Takes effect after a restart` when the routines were not found or the last change could not be
 put in force. It is always drawn, so the rows below keep their ids.
 
-Under Wine the layout is written with D-pad up unbound, because Wine reports it as held down.
+The layout is the same under Wine. Up to 1.0.1 it was written there with D-pad up set to none, because
+the game read it as held down; `enhanced_input` repairs that now. A file from that time still reads ON,
+and OFF and ON again writes D-pad up as well.
 
 `Turn faster while running (turn keys)` and `Controller rumble` (`controls_extra_row.c`) write
 `[enhanced_input] TurnFasterRunning` and `[controller_input] Rumble`. Both are off until a player
@@ -2057,7 +2059,7 @@ file is written beside itself and moved into place, so a save that fails leaves 
 Loading checks the file's `[openphantom_controls]` heading before it writes anything, then replaces
 the bindings in `obi.ini` with the saved ones. A binding the file does not carry is removed, so the
 game fills that row from its built in layout, the same as when the file was saved. Nothing else in
-`obi.ini` is touched. Under Wine, D-pad up bound to walking is left unbound, as the installer does.
+`obi.ini` is touched.
 Bindings kept aside by the PS1 layout are dropped unless the loaded set is that layout, so switching
 it off later never brings an older set back over the loaded one. The game then reads both tables
 again, the keyboard's through its own loader at `0x0046951A`, and the line under the buttons says

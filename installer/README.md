@@ -56,8 +56,9 @@ of the player's starts that page on "Leave the setting as it is", so a reinstall
 to `2.0.1` a component ticked in a full installation wrote a PlayStation controller layout into
 `obi.ini`, and every update put it over the bindings a player had made. The layout is a row of the
 dev menu now, `PS1 controller layout` under Controls, off until somebody turns it on. Under Wine one
-binding is still written, D-pad up set to none, where the file has none or the game's own, because
-Wine reports the D-pad as held up.
+binding is written, once: up to `2.0.1` the installer set D-pad up to none there, because the game
+read it as held down. `enhanced_input` repairs that now, so an update binds it to walking again, and
+a player who sets it to none afterwards keeps that.
 
 The patch's own control settings are kept as well. `engine_fixes.ini` is replaced on every update,
 because its sections and standard values change between releases, and afterwards the settings named

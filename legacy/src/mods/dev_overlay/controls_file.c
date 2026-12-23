@@ -269,7 +269,7 @@ static bool load_settings(const char *saved, const char *patch)
     return ok;
 }
 
-controls_file_result_t controls_file_load(const controls_paths_t *paths, bool wine)
+controls_file_result_t controls_file_load(const controls_paths_t *paths)
 {
     static profile_section_t options;
     static profile_section_t keys;
@@ -293,9 +293,6 @@ controls_file_result_t controls_file_load(const controls_paths_t *paths, bool wi
     ok = remove_unsaved(paths->game, &options, &keys, &pad);
     ok = write_bindings(paths->game, &keys, is_key_binding) && ok;
     ok = write_bindings(paths->game, &pad, pad_layout_file_is_pad_key) && ok;
-    if (wine) {
-        ok = pad_layout_file_wine_dpad(paths->game) && ok;
-    }
     /* Bindings kept aside by the PlayStation layout belong to the layout that was in force. When
      * the loaded one is not that layout, the loaded one is the player's own now, and switching the
      * layout off later must not bring the older set back over it. */

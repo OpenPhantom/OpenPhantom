@@ -37,9 +37,7 @@ typedef struct controls_paths {
  * old file as it was. */
 controls_file_result_t controls_file_save(const controls_paths_t *paths);
 
-/* Puts the saved controls into obi.ini and engine_fixes.ini. `wine` leaves D-pad up unbound when
- * the file binds it to walking, as the installer does, because Wine reports the D-pad as pushed up
- * all the time. */
-controls_file_result_t controls_file_load(const controls_paths_t *paths, bool wine);
+/* Puts the saved controls into obi.ini and engine_fixes.ini. */
+controls_file_result_t controls_file_load(const controls_paths_t *paths);
 
 #endif /* DEV_OVERLAY_CONTROLS_FILE_H */

@@ -1162,6 +1162,29 @@ of the evidence, since a site that failed to resolve would leave the feature off
 The face buttons and the hat were checked in the same run, because this detour sits on the
 function every axis is read through.
 
+## Under Wine the player walked forward for ever
+
+Issue 59, a Steam Deck with Proton 10: the player walks forward with nothing touched.
+
+The game polls the pad with `joyGetPosEx` and the flags `0x680` plus one bit for each axis in use.
+For the hat that carries `JOY_RETURNPOVCTS` and not `JOY_RETURNPOV`. Windows writes `dwPOV` for
+either; Wine tests `JOY_RETURNPOV` alone, returns success and leaves the field as it was. The poll
+has just cleared the structure, and `0` is a hat pushed straight up.
+
+`pad_hat.c` adds the missing flag to the instruction in `stdControl_reset` at `0x48D213`, and to
+the live word when a reset has already run. The hat itself works under Wine afterwards. It is done
+under Wine only and whatever `MouseLook` says, and it has no key: nobody wants the other answer.
+
+**Testing status.** The reporter made the same change to their own executable and the walking
+stopped. The missing test for the second flag was read in Wine's source, in Proton 9, Proton 10 and
+the current development branch. On Windows 11 `joyGetPosEx` was called with a pad connected and at
+rest: both sets of flags answer a centred hat. `unittests/pad_hat.c` covers the two writes.
+
+Played on a second Steam Deck on 2026-12-23, with D-pad up bound (`P0JOY=781`) both times: the
+build before this walked by itself, and this one stood still and walked on D-pad up. That was
+judged by the footsteps, because that Deck showed no picture after the opening films, with older
+builds as well.
+
 ## Testing status
 
 Built and linked with the configured 32-bit MSVC toolchain, `/W4 /WX` clean. Three builds of this

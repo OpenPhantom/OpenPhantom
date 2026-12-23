@@ -188,6 +188,9 @@ add_unit_test(strafe_walk enhanced_input
     enhanced_input/free_look_math.c
 )
 
+# The one flag Wine needs before it fills the pad's hat in, on an instruction of the test's own.
+add_unit_test(pad_hat enhanced_input enhanced_input/pad_hat.c)
+
 # The mouse step gets its own test rather than more cases in the one above, because it checks a
 # different kind of claim: not "this formula is right" but "no input is ever lost", which only
 # shows up over a run of drains with uneven frame times.

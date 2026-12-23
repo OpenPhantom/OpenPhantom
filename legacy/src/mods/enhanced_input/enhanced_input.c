@@ -123,6 +123,7 @@
 
 #include "camera_follow.h"
 #include "pad_axis_mute.h"
+#include "pad_hat.h"
 #include "pad_run.h"
 #include "pad_stick.h"
 
@@ -472,6 +473,10 @@ void enhanced_input_install(void)
     }
 
     input_config_load();
+
+    /* Before every early return below: the game reads the pad whether or not the mouse look is on,
+     * so the walking this ends has nothing to do with any setting here. */
+    (void)pad_hat_install();
 
     /* Strafe WITHOUT mouse look is impossible, a byte finding rather than a matter of taste:
      * turnWheel (+0x2A4) is the ONLY turn channel. Mouse and keyboard exclude each other in the

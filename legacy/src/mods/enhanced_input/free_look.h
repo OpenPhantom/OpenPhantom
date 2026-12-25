@@ -51,6 +51,19 @@ bool free_look_is_installed(void);
  * the mouse. */
 bool free_look_is_enabled(void);
 
+/* The same, less the time the player holds the game's own movement (original_hold.h). Whatever
+ * drives the camera or the body asks this one; the switches ask the setting above. */
+bool free_look_is_live(void);
+
+/* Gives up the camera, the body's target and the aim hold at once, as switching off does, and
+ * leaves the setting alone. The next camera update that may take the camera picks it up where it
+ * is. */
+void free_look_let_go(void);
+
+/* How far the camera stands off the player's heading now, in degrees from -180 to 180. Zero when
+ * the camera did not resolve. */
+float free_look_live_offset(void);
+
 /* The passive camera's switch, which this file keeps a COPY of because it is read on the render
  * clock and must not touch the ini there. Anything that changes the setting has to push it in
  * here as well, or the copy stands for the rest of the session and the feature looks dead. */

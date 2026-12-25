@@ -122,6 +122,10 @@ bool pad_stick_take_substep(uint8_t *record, bool stand_mode, bool strafe_invert
 bool pad_stick_take_handback(uint8_t *record, bool stand_mode, float *out_turn,
                              float *out_forward);
 
+/* The pad's buttons this instant, as XInput's bits. False with PadStick=0 or no pad in the slot.
+ * Reads the device itself, because the poll above runs only in the substeps that steer. */
+bool pad_stick_read_buttons(uint32_t *out);
+
 /* True while the push is hard enough to mean run. Hysteresis is applied inside, so the answer does
  * not chatter while the stick sits on the boundary. */
 bool pad_stick_wants_run(void);

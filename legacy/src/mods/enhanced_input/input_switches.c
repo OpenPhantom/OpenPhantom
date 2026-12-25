@@ -18,6 +18,7 @@
 #include "free_look.h"
 #include "input_config.h"
 #include "camera_follow.h"
+#include "original_hold.h"
 #include "pad_stick.h"
 #include "strafe_walk.h"
 
@@ -325,6 +326,7 @@ static void poll_switches(void)
 
     poll_turn_faster();
     poll_pad_deadzone();
+    original_hold_refresh();
     strafe        = ini_read_bool(INPUT_SECTION, "Strafe", seen_strafe);
     free_look     = ini_read_bool(INPUT_SECTION, "FreeLook", seen_free_look);
     camera_follow = ini_read_bool(INPUT_SECTION, "CameraFollow", seen_camera_follow);

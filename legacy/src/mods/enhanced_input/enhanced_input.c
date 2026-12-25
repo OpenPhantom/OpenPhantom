@@ -134,6 +134,7 @@
 #include "input_gate.h"
 #include "input_switches.h"
 #include "mouse_look.h"
+#include "original_hold.h"
 #include "steer_lean.h"
 #include "steer_log.h"
 #include "player_record.h"
@@ -410,6 +411,7 @@ static void install_features(void)
     /* AFTER the controls screen, because that screen is the other writer of these two keys and
      * this only makes an edit from somewhere else arrive sooner. */
     input_switches_install();
+    original_hold_install();
 }
 
 /* What the log says the live control scheme is, once everything is in. */

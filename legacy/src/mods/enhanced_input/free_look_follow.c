@@ -115,7 +115,7 @@ void free_look_follow_step(free_look_state_t *state, float interpolated)
         note_stall(state, FOLLOW_SWITCHED_OFF);
         return;
     }
-    if (!free_look_is_enabled()) {
+    if (!free_look_is_live()) {
         note_stall(state, FOLLOW_FREE_LOOK_OFF);
         return;
     }

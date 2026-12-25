@@ -188,6 +188,16 @@ add_unit_test(strafe_walk enhanced_input
     enhanced_input/free_look_math.c
 )
 
+# The original movement while a key or a button is held: the rule, then the real steering phase and
+# the real camera follow with the hold down and up.
+add_unit_test(original_hold enhanced_input
+    enhanced_input/original_hold_rule.c
+    enhanced_input/input_steer.c
+    enhanced_input/camera_follow.c
+    enhanced_input/strafe_walk.c
+    enhanced_input/free_look_math.c
+)
+
 # The one flag Wine needs before it fills the pad's hat in, on an instruction of the test's own.
 add_unit_test(pad_hat enhanced_input enhanced_input/pad_hat.c)
 
@@ -826,6 +836,8 @@ set(OVERLAY_MODEL_SOURCES
     # the chat's key row, which the open key row also asks so the two never share a key, and the
     # multiplayer group it is drawn in
     dev_overlay/chat_key_row.c
+    # the key and the pad button of the Controls group; every captured key is asked against the first
+    dev_overlay/original_hold_row.c
     dev_overlay/overlay_multiplayer.c
     # the two buttons of that group, which file an ask for the multiplayer and read its answer.
     # A press asks whether the free camera keeps the panel up, which is input_owner.c's answer;
@@ -978,6 +990,10 @@ target_link_libraries(overlay_model_test PRIVATE xinput)
 add_unit_test(overlay_groups dev_overlay ${OVERLAY_MODEL_SOURCES})
 target_link_libraries(overlay_groups_test PRIVATE xinput)
 set_tests_properties(overlay_groups PROPERTIES RESOURCE_LOCK engine_fixes_ini)
+# The same feature's two rows, pressed: the capture lands on them and no other row takes their key.
+add_unit_test(original_hold_row dev_overlay ${OVERLAY_MODEL_SOURCES})
+target_link_libraries(original_hold_row_test PRIVATE xinput)
+set_tests_properties(original_hold_row PROPERTIES RESOURCE_LOCK engine_fixes_ini)
 # Which rows a running session takes, walked through the whole panel and checked BY NAME. The
 # lock decides by a group number and a slot number, and renaming, reordering or merging headings
 # moves them; a slot that moved would open a hashed setting in the middle of a session, and

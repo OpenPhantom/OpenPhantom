@@ -190,7 +190,7 @@ void overlay_row_source_fill(overlay_group_t group, uint32_t id, overlay_row_t *
 
         out->id = CONTROLS_FIRST_ID + id;
         editing = overlay_edit_text_for(out->id);
-        overlay_controls_row(id, editing, out);
+        overlay_controls_row(id, editing, overlay_edit_capturing_row(out->id), out);
         return;
     }
     case OVERLAY_GROUP_OPENPHANTOM_FRAMERATE: {

@@ -73,6 +73,10 @@ float camera_follow_offset_degrees(void);
  * same hold and the two must never both want it. */
 bool camera_follow_wants_camera(void);
 
+/* Takes over from where the camera stands, `offset_degrees` off the heading, after the hold for the
+ * original movement. Without it the camera would jump to the angle the follow was at before. */
+void camera_follow_resume(float offset_degrees);
+
 /* Forget the accumulated angle, for a release or a level change. */
 void camera_follow_reset(void);
 

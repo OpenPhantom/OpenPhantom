@@ -1829,6 +1829,7 @@ const
     'enhanced_input/MouseLook;enhanced_input/MouseDegreesPerCount;' +
     'enhanced_input/Strafe;enhanced_input/StrafeInvert;enhanced_input/FreeLook;' +
     'enhanced_input/CameraFollow;enhanced_input/AirControl;' +
+    'enhanced_input/OriginalMovementKey;enhanced_input/OriginalMovementButton;' +
     'enhanced_input/PadStick;enhanced_input/PadControllerIndex;enhanced_input/PadDeadzone;' +
     'enhanced_input/PadRunThreshold;enhanced_input/PadEngineRightStick;' +
     'enhanced_input/TurnFasterRunning;enhanced_input/RunTurnScale;' +

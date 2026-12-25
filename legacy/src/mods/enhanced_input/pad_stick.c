@@ -312,6 +312,24 @@ float pad_stick_y(void)
 }
 
 
+bool pad_stick_read_buttons(uint32_t *out)
+{
+    XINPUT_STATE state;
+
+    if (!pad_state.enabled ||
+        (pad_state.absent && GetTickCount64() < pad_state.absent_next_tick)) {
+        return false;
+    }
+    ZeroMemory(&state, sizeof state);
+    if (XInputGetState((DWORD)pad_state.controller_index, &state) != ERROR_SUCCESS) {
+        pad_state.absent           = true;
+        pad_state.absent_next_tick = GetTickCount64() + ABSENT_RECHECK_MS;
+        return false;
+    }
+    *out = state.Gamepad.wButtons;
+    return true;
+}
+
 bool pad_stick_wants_run(void)
 {
     /* Not while the session holds the input, by its pause menu, its chat or a scene: with pad_run

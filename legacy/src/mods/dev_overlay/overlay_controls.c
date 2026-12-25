@@ -7,6 +7,8 @@
 #include "controls_extra_row.h"
 #include "controls_save_row.h"
 #include "free_look_row.h"
+#include "original_hold_row.h"
+#include "overlay_key_name.h"
 #include "overlay_number.h"
 #include "overlay_reason.h"
 #include "overlay_row_fill.h"
@@ -33,6 +35,9 @@ static const char *const CONTROLS_LINES[OVERLAY_CONTROLS_LINE_COUNT] = {
     "  heading like the original's follow",
     "Steer a jump: change direction in",
     "  the air, as the game did before",
+    "Hold for original movement: turn, back",
+    "  away and see as the game did, for as",
+    "  long as the key or button is held",
     "PS1 controller layout: the pad's buttons",
     "  as on the PlayStation; off gives your",
     "  own buttons back",
@@ -51,19 +56,22 @@ static bool fold_open;   /* the "what these do" row is showing its lines */
 
 /* The slots, in drawn order. The one-click switch first, so a reader meets it before the four
  * rows whose names give no hint that a pad wants all of them; then the two the scheme is built
- * on, then the two built on them, each directly under what it depends on; then the pad's button
- * layout, under the four the one-click switch sets because it is not one of them; then the mouse
- * speed, with its slider on its own line so the handle never covers it, as every number here has
- * it; then the two switches that stand on none of the others, one for the keys and one for the pad;
- * then the pad's three numbers, the rumble's directly under its switch; then the
- * two buttons that save and load all of the above, under everything they carry; then the fold,
- * last, so its lines are the tail of the group. */
+ * on, then the two built on them, each directly under what it depends on; then the key and the
+ * button that set all of those aside while held; then the pad's button layout, under the four
+ * the one-click switch sets because it is not one of them; then the mouse speed, with its slider
+ * on its own line so the handle never covers it, as every number here has it; then the two
+ * switches that stand on none of the others, one for the keys and one for the pad; then the
+ * pad's three numbers, the rumble's directly under its switch; then the two buttons that save
+ * and load all of the above, under everything they carry; then the fold, last, so its lines are
+ * the tail of the group. */
 typedef enum controls_slot {
     CONTROLS_CONTROLLER_MODE = 0,
     CONTROLS_FREE_LOOK,
     CONTROLS_STRAFE,
     CONTROLS_CAMERA_FOLLOW,
     CONTROLS_AIR_CONTROL,
+    CONTROLS_HOLD_KEY,
+    CONTROLS_HOLD_BUTTON,
     CONTROLS_PAD_LAYOUT,
     CONTROLS_PAD_LAYOUT_NOTE,
     CONTROLS_SENSITIVITY,
@@ -170,7 +178,8 @@ static bool number_row(uint32_t slot, const char *editing_text, overlay_row_t *o
     return true;
 }
 
-void overlay_controls_row(uint32_t slot, const char *editing_text, overlay_row_t *out)
+void overlay_controls_row(uint32_t slot, const char *editing_text, bool capturing,
+                          overlay_row_t *out)
 {
     if (out == NULL) {
         return;
@@ -223,6 +232,28 @@ void overlay_controls_row(uint32_t slot, const char *editing_text, overlay_row_t
         if (!out->available) {
             out->reason = (uint32_t)OVERLAY_REASON_NEEDS_ROW;   /* strafe, as the row above */
         }
+        return;
+
+    case CONTROLS_HOLD_KEY:
+        /* Offered with the scheme off as well, so a player can choose the key before switching
+         * anything on. Until then it does nothing, and the game has the key. */
+        out->kind = OVERLAY_ROW_HOTKEY;
+        overlay_row_label(out->label, "Hold for original movement");
+        if (capturing) {
+            text_format(out->value, sizeof out->value, "...");
+        } else if (original_hold_row_key() == 0) {
+            text_format(out->value, sizeof out->value, "none");
+        } else {
+            overlay_key_name(original_hold_row_key(), out->value, sizeof out->value);
+        }
+        return;
+
+    case CONTROLS_HOLD_BUTTON:
+        /* A press steps to the next button. The pad cannot be asked to press one, because the panel
+         * is driven with that same pad. */
+        out->kind = OVERLAY_ROW_ACTION;
+        overlay_row_label(out->label, "Hold for original movement (pad)");
+        text_format(out->value, sizeof out->value, "%s", original_hold_row_button());
         return;
 
     case CONTROLS_PAD_LAYOUT:
@@ -313,6 +344,8 @@ bool overlay_controls_toggle(uint32_t slot)
             return false;      /* nothing to steer by without strafe; the row already says so */
         }
         return air_control_row_set(!air_control_row_get());
+    case CONTROLS_HOLD_BUTTON:
+        return original_hold_row_next_button();
     case CONTROLS_PAD_LAYOUT:
         return pad_layout_row_set(!pad_layout_row_get());
     case CONTROLS_TURN_FASTER:
@@ -329,6 +362,11 @@ bool overlay_controls_toggle(uint32_t slot)
     default:
         return false;
     }
+}
+
+bool overlay_controls_bind(uint32_t slot, int32_t virtual_key)
+{
+    return slot == (uint32_t)CONTROLS_HOLD_KEY && original_hold_row_bind(virtual_key);
 }
 
 bool overlay_controls_commit(uint32_t slot, const char *text)

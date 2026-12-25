@@ -13,6 +13,7 @@
 #include "overlay_picture.h"
 #include "overlay_row_ids.h"
 #include "overlay_play.h"
+#include "original_hold_row.h"
 #include "overlay_sky.h"
 #include "overlay_spawn.h"
 #include "overlay_utilities.h"
@@ -93,6 +94,13 @@ void overlay_model_capture_hotkey(int32_t virtual_key)
     }
     row = edit.capture_row;
     edit.capturing = false;
+    /* The game's own movement is held with a key, so another row bound to it would act on every
+     * hold. Asked here once for all of them. The hold's own row may take its key again. */
+    if (original_hold_row_key_is(virtual_key) &&
+        !(row >= CONTROLS_FIRST_ID && row < PICTURE_FIRST_ID)) {
+        overlay_notice_say("Refused: that key is held for the original movement");
+        return;
+    }
     /* Tested from the HIGHEST base downwards. These are open-ended ranges, so asking about
      * Utilities first would answer yes for a Window row as well and bind the wrong setting. The
      * Gameplay block is the highest and binds one key, and the Sky, Cut content and Festive blocks
@@ -121,6 +129,13 @@ void overlay_model_capture_hotkey(int32_t virtual_key)
     }
     if (row >= FREECAM_FIRST_ID) {
         cheats_openphantom_freecam_set_hotkey(virtual_key);
+        return;
+    }
+    if (row >= PICTURE_FIRST_ID) {
+        return;     /* neither the picture nor the fog binds a key */
+    }
+    if (row >= CONTROLS_FIRST_ID) {
+        (void)overlay_controls_bind(row - CONTROLS_FIRST_ID, virtual_key);
         return;
     }
     if (row >= WINDOW_FIRST_ID) {

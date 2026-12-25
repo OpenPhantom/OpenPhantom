@@ -2,6 +2,7 @@
 #include "camera_follow.h"
 
 #include "free_look.h"
+#include "original_hold.h"
 #include "strafe_walk.h"
 
 #include "common/logging.h"
@@ -43,7 +44,14 @@ bool camera_follow_wants_camera(void)
     /* Free look owns the same hold, and the two wanting it at once is the fault the first version
      * of this file had against the engine's recentre. One driver at a time, and free look wins
      * because the player asked for it explicitly. */
-    return follow_state.enabled && !free_look_is_enabled();
+    return follow_state.enabled && !free_look_is_enabled() && !original_hold_is_down();
+}
+
+void camera_follow_resume(float offset_degrees)
+{
+    if (follow_state.enabled && isfinite(offset_degrees)) {
+        follow_state.offset = offset_degrees;
+    }
 }
 
 float camera_follow_offset_degrees(void)

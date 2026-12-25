@@ -1955,7 +1955,8 @@ cap. The log lines to look for:
 
 ## The Controls group
 
-Eight switches, the mouse speed and two buttons that save and load all of them, drawn under Enhanced
+Eight switches, a key and a pad button to hold, the mouse speed and two buttons that save and load
+all of them, drawn under Enhanced
 resolution. All but the controller layout, the rumble and the two buttons are `[enhanced_input]`
 keys. They were Utilities rows until a player asked for one switch that turned the pad's scheme on,
 and a switch that sets four rows wants the four rows under it, under a heading that says what they
@@ -2012,6 +2013,15 @@ So this row is not an addition to the game, it is what gives back what our own s
 it is offered wherever that scheme is on. With free look on and the sideways walk off it still
 steers, with fewer directions, because a lone forward key is a turn toward the camera. With both
 off it is greyed out, because the engine is already doing the job.
+
+`Hold for original movement` (`original_hold_row.c`) is the key, and the row under it the pad button,
+that bring the game's own movement back for as long as they are held. They write `[enhanced_input]
+OriginalMovementKey` and `OriginalMovementButton`, C and the left bumper unless the player picks
+others; what the hold does is in that DLL's README. The key is captured like every key here, and
+refuses the keys the panel, the placement mode, quick load and the chat have. The pad row steps to
+the next button on each press and ends on none, since the panel is driven with that same pad and
+cannot wait for a press of it. While free look or strafe is on no other row can be bound to the
+hold's key, which `overlay_edit.c` asks once for all of them.
 
 `PS1 controller layout` (`pad_layout_row.c`, `pad_layout_file.c`, `pad_layout_live.c`) gives a pad
 the buttons the PlayStation release has. It is off until somebody turns it on, and it took the

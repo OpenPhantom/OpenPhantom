@@ -11,6 +11,7 @@
 #include "input_config.h"
 #include "input_gate.h"
 #include "mouse_look.h"
+#include "original_hold.h"
 #include "pad_run.h"
 #include "pad_stick.h"
 #include "player_record.h"
@@ -132,6 +133,7 @@ static void take_direction_input(steer_substep_t *s)
 {
     float axis;
     float pad_strafe = 0.0f;
+    bool  held;
 
     /* NEGATED, and this is the entire "A and D are the wrong way round" bug. The digital
      * turn axis is POSITIVE for left, the shipped defaults bind the left arrow and NUMPAD4
@@ -152,8 +154,11 @@ static void take_direction_input(steer_substep_t *s)
      * So the sideways walk and the pad stand down here too, and the stick goes back to meaning
      * what the shipped game means by it: sideways turns, forward walks. Mouse look stays, because
      * it only sharpens a turn the original already has and taking it away would coarsen the mouse
-     * in every fixed-camera room in the game without stopping anybody being stuck. */
-    s->hand_back = free_look_level_owns_camera();
+     * in every fixed-camera room in the game without stopping anybody being stuck.
+     *
+     * Holding the original movement asks for exactly the same thing, wherever the player is. */
+    held         = original_hold_is_down();
+    s->hand_back = held || free_look_level_owns_camera();
 
     if (s->hand_back) {
         (void)pad_stick_take_handback(s->record, s->stand_mode, &s->pad_turn, &s->pad_forward);
@@ -202,7 +207,7 @@ static void take_direction_input(steer_substep_t *s)
          * written, exactly as before. */
         s->steer_forward = pad_stick_y();
         s->strafe        = input_config()->strafe_invert ? -pad_stick_x() : pad_stick_x();
-        if (s->melee_mode) {
+        if (s->melee_mode || held) {
             /* The same deflection again and unmodified, for the turn fold below. That fold is
              * shared with the handback, which is handed the raw axis and negates it itself, so
              * inverting here as well would give the sideways walk's setting a say over which way
@@ -213,6 +218,13 @@ static void take_direction_input(steer_substep_t *s)
         uint32_t bits = *(const uint32_t *)(s->record + PLAYER_MOVE_INPUT);
 
         s->steer_forward = (bits & 1u) ? 1.0f : ((bits & 2u) ? -1.0f : 0.0f);
+    }
+
+    /* One stick, one turn. The game's own axis carries the same stick when the pad reaches it, and
+     * under the hold the player turns for as long as they like, so both together would turn twice
+     * as fast as the keys do. */
+    if (held && s->pad_turn != 0.0f) {
+        s->keyboard_axis = 0.0f;
     }
 }
 

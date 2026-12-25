@@ -432,78 +432,88 @@ static void test_controls_group(void)
              "and is unavailable with strafe off too, because the angle it steers by is built "
              "from the sideways input and there would be nothing to aim with");
 
-    ut_check(overlay_model_row(CTRL_ROW(5), &row) && row.kind == OVERLAY_ROW_CHEAT &&
+    ut_check(overlay_model_row(CTRL_ROW(5), &row) && row.kind == OVERLAY_ROW_HOTKEY &&
+                 strcmp(row.label, "Hold for original movement") == 0 && row.available &&
+                 strcmp(row.value, "C") == 0,
+             "then the key that brings the game's own movement back while held, on C until a "
+             "player picks another");
+    ut_check(overlay_model_row(CTRL_ROW(6), &row) && row.kind == OVERLAY_ROW_ACTION &&
+                 strcmp(row.label, "Hold for original movement (pad)") == 0 && row.available &&
+                 strcmp(row.value, "LB") == 0,
+             "and the pad button for the same, on the left bumper");
+
+    ut_check(overlay_model_row(CTRL_ROW(7), &row) && row.kind == OVERLAY_ROW_CHEAT &&
                  strcmp(row.label, "PS1 controller layout") == 0,
              "then the pad\'s button layout, under the four rows the one-click switch sets, since "
              "it is not one of them");
     ut_check(!row.on && row.available,
              "off with no obi.ini beside the program, and available, since it writes a file");
-    ut_check(overlay_model_row(CTRL_ROW(6), &row) && row.kind == OVERLAY_ROW_INFO &&
+    ut_check(overlay_model_row(CTRL_ROW(8), &row) && row.kind == OVERLAY_ROW_INFO &&
                  (strcmp(row.label, "  Takes effect after a restart") == 0 ||
                   strcmp(row.label, "  Takes effect straight away") == 0),
              "with a line under it saying when a change takes effect");
-    ut_check(!overlay_model_activate(CTRL_ROW(6)), "and the line does nothing when clicked");
+    ut_check(!overlay_model_activate(CTRL_ROW(8)), "and the line does nothing when clicked");
 
-    ut_check(overlay_model_row(CTRL_ROW(7), &row) && row.kind == OVERLAY_ROW_VALUE &&
+    ut_check(overlay_model_row(CTRL_ROW(9), &row) && row.kind == OVERLAY_ROW_VALUE &&
                  strcmp(row.label, "Mouse speed") == 0,
              "then the mouse speed, which is here because the game\'s own controls screen no "
              "longer offers it and mouse look still ships on, and which carries that screen\'s "
              "name too");
-    ut_check(overlay_model_row(CTRL_ROW(8), &row) && row.kind == OVERLAY_ROW_SLIDER &&
+    ut_check(overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_SLIDER &&
                  row.available,
              "with a track of its own beneath it, and unlike the field of view it is always "
              "available: both of its ends are fixed, so nothing has to be published first");
 
-    ut_check(overlay_model_row(CTRL_ROW(9), &row) && row.kind == OVERLAY_ROW_CHEAT &&
+    ut_check(overlay_model_row(CTRL_ROW(11), &row) && row.kind == OVERLAY_ROW_CHEAT &&
                  strcmp(row.label, "Turn faster while running (turn keys)") == 0 && !row.on &&
-                 overlay_model_row(CTRL_ROW(10), &row) && row.kind == OVERLAY_ROW_CHEAT &&
+                 overlay_model_row(CTRL_ROW(12), &row) && row.kind == OVERLAY_ROW_CHEAT &&
                  strcmp(row.label, "Controller rumble") == 0 && !row.on,
              "then faster turning and the rumble, both off until somebody wants them");
-    ut_check(overlay_model_row(CTRL_ROW(11), &row) && row.kind == OVERLAY_ROW_VALUE &&
+    ut_check(overlay_model_row(CTRL_ROW(13), &row) && row.kind == OVERLAY_ROW_VALUE &&
                  strcmp(row.label, "Rumble strength (0 to 1)") == 0 &&
-                 overlay_model_row(CTRL_ROW(12), &row) && row.kind == OVERLAY_ROW_SLIDER &&
-                 overlay_model_row(CTRL_ROW(13), &row) && row.kind == OVERLAY_ROW_VALUE &&
-                 strcmp(row.label, "Left stick dead zone (0 to 0.9)") == 0 &&
                  overlay_model_row(CTRL_ROW(14), &row) && row.kind == OVERLAY_ROW_SLIDER &&
                  overlay_model_row(CTRL_ROW(15), &row) && row.kind == OVERLAY_ROW_VALUE &&
+                 strcmp(row.label, "Left stick dead zone (0 to 0.9)") == 0 &&
+                 overlay_model_row(CTRL_ROW(16), &row) && row.kind == OVERLAY_ROW_SLIDER &&
+                 overlay_model_row(CTRL_ROW(17), &row) && row.kind == OVERLAY_ROW_VALUE &&
                  strcmp(row.label, "Right stick dead zone (0 to 0.9)") == 0 &&
-                 overlay_model_row(CTRL_ROW(16), &row) && row.kind == OVERLAY_ROW_SLIDER,
+                 overlay_model_row(CTRL_ROW(18), &row) && row.kind == OVERLAY_ROW_SLIDER,
              "then the pad's three numbers, each with its track under it");
 
-    ut_check(overlay_model_row(CTRL_ROW(17), &row) && row.kind == OVERLAY_ROW_ACTION &&
+    ut_check(overlay_model_row(CTRL_ROW(19), &row) && row.kind == OVERLAY_ROW_ACTION &&
                  strcmp(row.label, "Save my controls to a file") == 0 &&
-                 overlay_model_row(CTRL_ROW(18), &row) && row.kind == OVERLAY_ROW_ACTION &&
+                 overlay_model_row(CTRL_ROW(20), &row) && row.kind == OVERLAY_ROW_ACTION &&
                  strcmp(row.label, "Load my controls from the file") == 0,
              "then the two buttons that save the player's controls and load them back, under "
              "everything they carry");
-    ut_check(overlay_model_row(CTRL_ROW(19), &row) && row.kind == OVERLAY_ROW_INFO &&
+    ut_check(overlay_model_row(CTRL_ROW(21), &row) && row.kind == OVERLAY_ROW_INFO &&
                  strcmp(row.label, "    File: my_controls.ini in the game folder") == 0 &&
                  !row.warn,
              "with a line under them that says where the file is before either is pressed");
-    ut_check(!overlay_model_activate(CTRL_ROW(19)), "and the line does nothing when clicked");
+    ut_check(!overlay_model_activate(CTRL_ROW(21)), "and the line does nothing when clicked");
 
-    ut_check(overlay_model_row(CTRL_ROW(20), &row) && row.kind == OVERLAY_ROW_INFO &&
+    ut_check(overlay_model_row(CTRL_ROW(22), &row) && row.kind == OVERLAY_ROW_INFO &&
                  strcmp(row.label, "+ What these do") == 0,
              "then a fold that says what each row does, closed by default and marked with a "
              "plus the same way the free camera\'s is");
-    ut_check(overlay_model_row(CTRL_ROW(21), &row) && row.kind == OVERLAY_ROW_GROUP &&
+    ut_check(overlay_model_row(CTRL_ROW(23), &row) && row.kind == OVERLAY_ROW_GROUP &&
                  strcmp(row.label, "Multiplayer") == 0,
              "and the multiplayer group\'s heading comes straight after, so the group took "
              "nothing from below it");
 
-    ut_check(overlay_model_activate(CTRL_ROW(20)), "clicking the fold\'s summary is accepted");
+    ut_check(overlay_model_activate(CTRL_ROW(22)), "clicking the fold\'s summary is accepted");
     overlay_model_rebuild();
-    ut_check(overlay_model_row(CTRL_ROW(21), &row) && row.kind == OVERLAY_ROW_INFO &&
+    ut_check(overlay_model_row(CTRL_ROW(23), &row) && row.kind == OVERLAY_ROW_INFO &&
                  strcmp(row.label, "    Controller mode: the best modern feel") == 0,
              "the first line sits immediately below the summary and names the first row");
-    ut_check(!overlay_model_activate(CTRL_ROW(21)),
+    ut_check(!overlay_model_activate(CTRL_ROW(23)),
              "but a line itself does nothing when clicked; only the summary is interactive");
-    ut_check(overlay_model_row(CTRL_ROW(21u + OVERLAY_CONTROLS_LINE_COUNT), &row) &&
+    ut_check(overlay_model_row(CTRL_ROW(23u + OVERLAY_CONTROLS_LINE_COUNT), &row) &&
                  row.kind == OVERLAY_ROW_GROUP && strcmp(row.label, "Multiplayer") == 0,
              "and the multiplayer group\'s heading is pushed down the screen by the lines");
-    ut_check(overlay_model_activate(CTRL_ROW(20)), "the same summary row closes it back up");
+    ut_check(overlay_model_activate(CTRL_ROW(22)), "the same summary row closes it back up");
     overlay_model_rebuild();
-    ut_check(overlay_model_row(CTRL_ROW(21), &row) && row.kind == OVERLAY_ROW_GROUP,
+    ut_check(overlay_model_row(CTRL_ROW(23), &row) && row.kind == OVERLAY_ROW_GROUP,
              "and the lines are gone again");
 }
 
@@ -841,7 +851,7 @@ static void test_where_a_default_comes_from(void)
                  limits.standard == FOG_BAND_DEFAULT,
              "the fog thickness goes back to FOG_BAND_DEFAULT, which is the band the game ships "
              "with and happens to be the top of the track as well");
-    ut_check(overlay_model_slider_limits(CTRL_ROW(8), &limits) && limits.has_standard &&
+    ut_check(overlay_model_slider_limits(CTRL_ROW(10), &limits) && limits.has_standard &&
                  limits.standard == SENSITIVITY_DEFAULT,
              "the mouse speed goes back to what the game's own controls screen used to set");
     ut_check(limits.standard > limits.minimum && limits.standard < limits.maximum,

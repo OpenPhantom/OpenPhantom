@@ -95,7 +95,7 @@ _Static_assert(FRAMERATE_FIRST_ID + OVERLAY_FRAMERATE_ROW_COUNT <= CONTROLS_FIRS
                "CONTROLS_FIRST_ID");
 
 /* The picture's group, drawn under the heading Engine. */
-#define PICTURE_FIRST_ID 256u
+#define PICTURE_FIRST_ID 264u
 _Static_assert(CONTROLS_FIRST_ID + OVERLAY_CONTROLS_ROWS_MAX <= PICTURE_FIRST_ID,
                "the Enhanced input rows have grown into the Enhanced resolution group's ids: "
                "raise PICTURE_FIRST_ID");

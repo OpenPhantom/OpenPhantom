@@ -163,6 +163,8 @@ add_engine_fix(enhanced_input
     pad_axis_mute.c
     pad_hat.c
     pad_run.c
+    original_hold.c
+    original_hold_rule.c
     menu_captions.c
     mouse_look.c
     mouse_census.c
@@ -544,6 +546,7 @@ add_engine_fix(dev_overlay
     overlay_window.c
     open_key_row.c
     chat_key_row.c
+    original_hold_row.c
     overlay_multiplayer.c
     player_help_row.c
     fog_follow_row.c

@@ -29,21 +29,21 @@ included here or distributed with this project.
 | `framerate_fix` | A free render rate that does not change how the game plays |
 | `hud_ratio_scaling` | One size knob for the HUD, and text that is not stretched on a wide screen |
 | `view_distance_fix` | Draw distance and fog, coupled so that raising one is not wasted, with a watchdog on the limits they run into |
-| `enhanced_input` | Mouse look, sideways walking and free look |
+| `enhanced_input` | Mouse look, sideways walking and free look, faster turning while running, and a key to hold for the original movement |
 | `dismemberment` | Lightsaber dismemberment: the limb the blade actually hit, and only on the killing blow |
 | `imuse_fix` | Pauses the music when the game loses focus, and stops the music thread locking itself up |
 | `sfx_volume_save_fix` | Keeps the SFX volume you set, which the original wrote back wrongly and then never applied on load |
 | `decal_fix` | Restores blast marks, scorch marks and blob shadows, which a Direct3D 9 translation layer drops, and stops the wet footprints a body left for the first eight seconds after launch |
-| `controller_input` | Right stick looks around, Start pauses, the triggers roll, reading the pad directly with no wrapper DLL of any kind |
+| `controller_input` | Right stick looks around, Start pauses, the triggers roll, reading the pad directly with no wrapper DLL of any kind. Rumble can be switched on |
 | `fmv_player` | Plays the pre-rendered movies through a modern decoder in a window over the game, for any movie you have converted yourself |
 | `dialogue_anim_fix` | Stops a character's talking animation carrying on after their line, in the two scenes where the script leaves it parked |
 | `dialogue_menu_fix` | Keeps a conversation open while the character's first line is still being spoken, instead of releasing you and starting the line again |
 | `crt_copy_fix` | Repairs an inlined copy loop that reads four bytes before its source, in 40 places |
-| `ground_clip_fix` | Stops a character the engine never collision tests from being pushed down through the floor it stands on, which is how a seated character can be walked under the level a fraction at a time |
+| `ground_clip_fix` | Stops a character the engine never collision tests from being pushed down through the floor it stands on, which is how a seated character can be walked under the level a fraction at a time. Also keeps a swimmer in the level when the pool drains |
 | `render_guard` | Bounds two unbounded writes in the deferred face path, repairs an undefined depth comparison answer, draws the engine's flat screen quads with vertices Intel's driver accepts, balances the x87 stack the halo draw left one short, and culls the halo the engine built from stale stack, the beam out of Obi-Wan's hand |
 | `effect_clock` | Puts three effects that re-roll once per rendered frame back on the rate they were authored for |
 | `large_textures` | Lifts the 256 pixel ceiling on texture pages, so replacement artwork can be larger than 1999 hardware allowed |
-| `dev_overlay` | A panel over the running game, opened with F6 or the key below Escape: the game's own cheat codes, the ten this project adds, every OpenPhantom setting on a row, a free camera and a level to start a new game at |
+| `dev_overlay` | A panel over the running game, opened with F6 or the key below Escape: the game's own cheat codes, the ten this project adds, every OpenPhantom setting on a row, a free camera, a level to start a new game at, quick load, the characters and models the game never shows, saved controls and a support file |
 | `editor_b3d_compatibility` | Draws a sky behind a level: the one a level saved by the editor carries, or one of eight made here, picked in the developer menu. Off until one of the two is there, so the game's own levels look as they shipped |
 | `multiplayer` | Co-operative play for up to four players, over the LAN or through a relay, with a lobby in the game's own menu. See its README |
 | `crash_report` | On a crash: exception code, address, module, registers and the engine frames from the stack |

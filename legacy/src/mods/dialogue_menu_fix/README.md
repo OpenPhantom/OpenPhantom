@@ -12,13 +12,15 @@ talking characters now and then.
 Retail `WMAIN.EXE`. Every site resolves by pattern, and every cell of the conversation record is
 read out of the engine's own operands and confirmed from a second place before it is used. If any
 of the four sites does not resolve, or the record does not have the shape expected, the fix stays
-off with nothing installed and says so.
+off with nothing installed and says so. The trade repair has a site of its own and works or stays
+off separately.
 
 ## Configuration: `[dialogue_menu_fix]`
 
 | Key | Default | Meaning |
 |---|---|---|
-| `Enabled` | `1` | |
+| `Enabled` | `1` | `0` switches everything here off |
+| `TradePickup` | `1` | A pickup handed over in a conversation can be collected; see below |
 
 ## Engine locations
 
@@ -28,6 +30,7 @@ off with nothing installed and says so.
 | `Dialog_Render` | `0x00430434` | resolved, never detoured; the row count and the bark channel handle are read out of its operands |
 | `Dialog_HoldChannel` | `0x00430DEC` | resolved and called once a frame while the hold is in force; the pacing stamp is read out of its two operands as a check |
 | `enemy_isFacingTarget` | `0x00435656` | detoured; the original answers first |
+| opcode `0x60F` in `ai_run` | `0x0043516D` | the call to the spawner, redirected for `TradePickup` |
 | `render_frameEnd` | `0x0046C139` | the shared per-frame hook every fix in this DLL set uses |
 
 ## What is actually broken
@@ -78,13 +81,34 @@ legitimately end, since the player is already held in this actor's menu. The fir
 the real test to pass, a menu with no rows is not touched, another actor's menu is not touched, and
 the moment the conversation closes the test is the original again.
 
+## The blaster for the dragon tooth
+
+Trading the krayt dragon tooth in Mos Espa sometimes gave no ammunition. It is not an ammo limit:
+the engine adds a pickup's rounds without a cap.
+
+The trader's script spawns a blaster pickup beside the trader and takes the tooth. It also gives
+that pickup the script of the podracer parts, which removes an item once the player is within 0.3
+units. A blaster is collected by touch, at 0.2 units. Walking up to it always lost it, running
+worked about one time in ten, and standing on the spot while accepting worked every time.
+
+A pickup spawned by a script now keeps its own script, the way every pickup lying in a level does.
+In the retail levels that changes both traders in Mos Espa and the one in the duel level, which was
+given a scene script of Qui-Gon's. The return address on the stack is left alone, because
+`multiplayer.dll` reads it to tell the engine's spawns from its own.
+
+A game saved while the blaster was already lying there keeps the script it was saved with.
+
 ## What this does NOT fix
 
 A conversation that never opens. Both parts act only on a menu that is already open with rows on the
 screen. The Coruscant platform droid that does not always start the platform (issue 42) is a
 different report until a trace says otherwise.
 
-## Testing status: accepted in game (2026-09-12)
+## Testing status
+
+`TradePickup` was read out of the levels and the engine and has a unit test. It has not been played.
+
+The conversation repair was accepted in game on 2026-09-12:
 
 Traced with `[diagnostics] Dialogue=1`, whose opcode observers were written for this: the say
 lines, the menu and statement opcodes and the Check For gate, with the full opcode trace at `Fsm=2`

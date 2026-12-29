@@ -61,6 +61,7 @@
 #include "face_bounds.h"
 #include "flat_quad.h"
 #include "halo_verts.h"
+#include "loading_picture.h"
 #include "node_verts.h"
 
 #include "common/detour.h"
@@ -529,6 +530,7 @@ void render_guard_install(void)
     flat_quad_install();
     node_verts_install();
     halo_verts_install();
+    loading_picture_install();
 
     log_info("deferred face submit %08X guarded: at most %u vertices a face, pool cursor %08X with "
              "a ceiling of %u vertices. A face past either bound is refused the same way the "

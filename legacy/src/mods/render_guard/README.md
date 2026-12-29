@@ -3,7 +3,8 @@
 **Produces:** `render_guard.dll` -> `mods\`, from `render_guard.c` (the bounds and the depth
 comparison), `face_bounds.c` (the two comparisons, testable), `flat_quad.c` (the engine's flat
 screen quad with vertices every driver draws), `node_verts.c` (the x87 stack the halo draw
-leaves one short) and `halo_verts.c` (a halo drawn from twelve floats nothing wrote).
+leaves one short), `halo_verts.c` (a halo drawn from twelve floats nothing wrote) and
+`loading_picture.c` (the picture between two levels, which the wrapper refuses to show).
 
 Two arrays in the engine's deferred face path are filled without checking either bound, and one of
 them ends on the submitting function's saved return address. The same DLL replaces a depth
@@ -34,6 +35,7 @@ disables that one part and says so in the log.
 | `GuardFlatQuads` | `1` | | draw the engine's flat screen quads with `rhw = 1` and `z = 0` instead of its own `rhw = 0` and, on a 16-bit depth buffer, `z = 1.0`, which Intel does not draw |
 | `BalanceNodeVerts` | `1` | | make the two node vertex routines return nothing on every path and their three callers pop nothing, so a halo drawn no longer leaves the x87 stack pointer one higher; `0` leaves the stack as the game shipped it |
 | `GuardHaloVerts` | `1` | | cull a halo whose node has no mesh: `halo_draw`'s copy of the node's vertices zeroes its buffer when the copy has nothing to read, so the quad projects to a point and the engine's own two pixel cull drops it, instead of drawing it from whatever the stack held; `0` leaves the stack read as the game shipped it |
+| `ShowLoadingPicture` | `1` | | end a Direct3D scene that is still open before the loading screen presents its picture, and stop the fade that ended the level. dxwrapper refuses to flip inside a scene, so on a level change the bar stood on black; `0` leaves both as they were |
 | `DeferTrace` | `0` | | a measurement: sample the x87 status word either side of every deferred face and name any face across which the stack pointer moved; see the section below |
 
 `MaxDeferredVertices` above 31 or below 1 is refused with a log line and the authored 30 is used
@@ -58,6 +60,10 @@ log line.
 | the missing table return of the same two | `0x004137FB`, `0x004138D1` region | untested | the same, the second failure arm |
 | `halo_draw`'s pop after the copy | `0x00439B46` | untested | `fstp st(0)` made a no-op |
 | `Plr_CaptureBladeMesh`'s pop | `0x00449884` | untested | the same |
+| the loading screen's fog colour call in `ui_progress` | `0x004468FF` | untested | redirected, **only** when `ShowLoadingPicture=1` |
+| the same screen's present of its picture | `0x004469BF` | untested | redirected, **only** when `ShowLoadingPicture=1` |
+| `std3D_endScene` | `0x00487C00` | untested | called, never patched; its store names the word that says a scene is open |
+| `fxfade_stopTint` | `0x004393FA` | untested | called, never patched; its first operand names the fade's active word |
 | `Plr_SetBladeSize`'s pop after the write | `0x00449E41` | untested | the same, the twin's one caller |
 | `halo_draw`'s call of the copy | `0x00439B41` | untested | the `call rel32` redirected to this DLL's copy, the callee untouched for its other two callers; the buffer is `[ebp-0x70]`, 48 bytes under the node pose |
 

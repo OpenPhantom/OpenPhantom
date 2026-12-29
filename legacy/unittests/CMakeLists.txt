@@ -63,10 +63,16 @@ add_unit_test(numeric "")
 # actor behind it, with the rule that asked the clip's name alone held beside it as the reference.
 add_unit_test(dialogue_rest_rule dialogue_anim_fix)
 
+# Which script a pickup handed over by a conversation runs, over every handover in the game.
+add_unit_test(trade_pickup_rule dialogue_menu_fix)
+
 # The music volume latch: the two-deep rule that decides what a provider change puts back, in the
 # file the hooks feed. The hooks themselves need a patched process and are not linked.
 add_unit_test(music_volume imuse_fix imuse_fix/music_volume_latch.c)
-add_unit_test(sound_owner sound_lifetime_fix sound_lifetime_fix/sound_lifetime_fix.c)
+add_unit_test(sound_owner sound_lifetime_fix sound_lifetime_fix/sound_lifetime_fix.c
+    sound_lifetime_fix/level_loop.c)
+# Which sound placed in a level is meant to loop and lacks the bit, header only.
+add_unit_test(level_loop_rule sound_lifetime_fix)
 add_unit_test(hud_layout hud_ratio_scaling hud_ratio_scaling/hud_layout.c)
 # The NPC spawner's compiled scripts are data; the checks are on the data's shape, and the clip
 # filling is refused without the archive, which a test process never has beside it.
@@ -1157,6 +1163,9 @@ add_unit_test(creeping_mover ground_clip_fix ground_clip_fix/creeping_mover.c)
 
 # When a swimmer is put on the floor of a pool whose water is let out.
 add_unit_test(water_depth ground_clip_fix ground_clip_fix/water_depth.c)
+
+# Which face is the hangar railing that looks the wrong way, header only.
+add_unit_test(solid_railing_rule ground_clip_fix)
 
 # The camera hand-back's one decision, and it is mostly about what it refuses. Being too
 # permissive here does not fail loudly, it takes the camera off a cutscene or a death shot,

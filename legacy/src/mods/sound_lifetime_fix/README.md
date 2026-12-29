@@ -109,7 +109,33 @@ Section `[sound_lifetime_fix]`.
 
 | key | default | what it does |
 | --- | --- | --- |
-| `Enabled` | `1` | clear a pinned voice's owner handle when it points into the caller's stack. `0` leaves the engine writing `FFFFFFFF` into dead frames |
+| `Enabled` | `1` | clear a pinned voice's owner handle when it points into the caller's stack. `0` leaves the engine writing `FFFFFFFF` into dead frames, and the key below off |
+| `LoopLevelSounds` | `1` | loop a background sound whose level loops the same file elsewhere |
+
+## Level sounds without their loop bit
+
+`level_loop.c`. A level places its background sounds as points, and a point's sound call says
+whether the file loops. Thirteen points in the shipped levels lack the bit while the same level
+loops the same file elsewhere:
+
+| level | file | points |
+| --- | --- | --- |
+| `GUNGA` | `rumble.wav` | 2 of 9 |
+| `BIGCITY` | `wind1.wav`, `wind2.wav` | 6 of 16 |
+| `ASSAULT` | `wind1.wav` | 3 of 4 |
+| `FEDSHIP` | `techamb5.wav` | 1 of 3 |
+| `QUEEN` | `wind2.wav` | 1 of 2 |
+
+`bapsound_updatePlaces` starts a point again once its voice has ended, but only looks at it when
+the level clock's milliseconds plus its index divide by eight, so the sound stops, waits and starts
+from the beginning. The call at `0x00416576` that starts a point is redirected, and the call's
+flag word carries the loop bit while the engine starts it. The level's record is put back at once.
+
+A point with an interval, a random wait or a choice of files is left alone, and so is a sound the
+level loops nowhere else: `wind1.wav` in `GARDEN` and `QUEEN` and `wind2.wav` in `ASSAULT`.
+
+Not yet played. A player hears a crackle in two places in `GUNGA`; whether it is these two points
+is open, and `rumble.wav` is itself clipped, 2.6 per cent of its samples at the ceiling.
 
 ## Limitations, and what this does not settle
 

@@ -37,17 +37,17 @@ included here or distributed with this project.
 | `controller_input` | Right stick looks around, Start pauses, the triggers roll, reading the pad directly with no wrapper DLL of any kind. Rumble can be switched on |
 | `fmv_player` | Plays the pre-rendered movies through a modern decoder in a window over the game, for any movie you have converted yourself |
 | `dialogue_anim_fix` | Stops a character's talking animation carrying on after their line, in the two scenes where the script leaves it parked |
-| `dialogue_menu_fix` | Keeps a conversation open while the character's first line is still being spoken, instead of releasing you and starting the line again |
+| `dialogue_menu_fix` | Keeps a conversation open while the character's first line is still being spoken, instead of releasing you and starting the line again. The blaster traded for the krayt dragon tooth can be collected |
 | `crt_copy_fix` | Repairs an inlined copy loop that reads four bytes before its source, in 40 places |
-| `ground_clip_fix` | Stops a character the engine never collision tests from being pushed down through the floor it stands on, which is how a seated character can be walked under the level a fraction at a time. Also keeps a swimmer in the level when the pool drains |
-| `render_guard` | Bounds two unbounded writes in the deferred face path, repairs an undefined depth comparison answer, draws the engine's flat screen quads with vertices Intel's driver accepts, balances the x87 stack the halo draw left one short, and culls the halo the engine built from stale stack, the beam out of Obi-Wan's hand |
+| `ground_clip_fix` | Stops a character the engine never collision tests from being pushed down through the floor it stands on, which is how a seated character can be walked under the level a fraction at a time. Also keeps a swimmer in the level when the pool drains, and a droid behind the railing in the first level's hangar |
+| `render_guard` | Bounds two unbounded writes in the deferred face path, repairs an undefined depth comparison answer, draws the engine's flat screen quads with vertices Intel's driver accepts, balances the x87 stack the halo draw left one short, and culls the halo the engine built from stale stack, the beam out of Obi-Wan's hand. Shows the loading picture between two levels, which the wrapper refused to put on the screen |
 | `effect_clock` | Puts three effects that re-roll once per rendered frame back on the rate they were authored for |
 | `large_textures` | Lifts the 256 pixel ceiling on texture pages, so replacement artwork can be larger than 1999 hardware allowed |
 | `dev_overlay` | A panel over the running game, opened with F6 or the key below Escape: the game's own cheat codes, the ten this project adds, every OpenPhantom setting on a row, a free camera, a level to start a new game at, quick load, the characters and models the game never shows, saved controls and a support file |
 | `editor_b3d_compatibility` | Draws a sky behind a level: the one a level saved by the editor carries, or one of eight made here, picked in the developer menu. Off until one of the two is there, so the game's own levels look as they shipped |
 | `multiplayer` | Co-operative play for up to four players, over the LAN or through a relay, with a lobby in the game's own menu. See its README |
 | `crash_report` | On a crash: exception code, address, module, registers and the engine frames from the stack |
-| `sound_lifetime_fix` | Stops a pinned voice keeping the address of a local whose function has returned, which crashed a load made with blaster bolts in flight |
+| `sound_lifetime_fix` | Stops a pinned voice keeping the address of a local whose function has returned, which crashed a load made with blaster bolts in flight. Background sounds that lack their loop setting no longer stop and start again |
 | `camera_handback_fix` | Gives the camera back after a conversation that took it and never returned it |
 | `snow_mode` | Christmas snow, falling around the camera and lying on the floors, behind one switch that is off by default; in multiplayer each player turns it on for themselves |
 | `santa_hats` | A Santa hat on every character's head, built in code and following animation and cutscenes, behind one switch that is off by default; in multiplayer each player turns it on for themselves |

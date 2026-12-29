@@ -45,6 +45,8 @@
  */
 #include "sound_lifetime_fix.h"
 
+#include "level_loop.h"
+
 #include "common/detour.h"
 #include "common/host_image.h"
 #include "common/ini.h"
@@ -181,11 +183,13 @@ void sound_lifetime_fix_install(void)
         return;
     }
     if (!ini_read_bool(SOUND_LIFETIME_SECTION, "Enabled", true)) {
-        log_info("Enabled=0, a pinned voice keeps writing FFFFFFFF into its caller's dead frame");
+        log_info("Enabled=0, a pinned voice keeps writing FFFFFFFF into its caller's dead frame "
+                 "and the level sounds are left as they are");
         return;
     }
 
     pin_state.installed = true;
+    level_loop_install();
 
     if (signature_resolve_table(sites, SITE_COUNT) != SITE_COUNT) {
         log_error("bapsound_pinChannel did not resolve, nothing patched");

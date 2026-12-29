@@ -238,12 +238,14 @@ add_engine_fix(ground_clip_fix
     creeping_mover.c
     rider_floor.c
     sinking_water.c
+    solid_railing.c
     water_depth.c
 )
 
 add_engine_fix(sound_lifetime_fix
     dll_main.c
     sound_lifetime_fix.c
+    level_loop.c
 )
 
 add_engine_fix(diagnostics
@@ -319,6 +321,7 @@ add_engine_fix(render_guard
     node_verts.c
     halo_copy.c
     halo_verts.c
+    loading_picture.c
 )
 
 # An effect with no geometry state, re-rolled once per rendered frame because that is what 1999
@@ -387,6 +390,7 @@ target_link_libraries(dialogue_anim_fix PRIVATE winmm)
 add_engine_fix(dialogue_menu_fix
     dll_main.c
     dialogue_menu_fix.c
+    trade_pickup.c
 )
 target_link_libraries(dialogue_menu_fix PRIVATE winmm)
 

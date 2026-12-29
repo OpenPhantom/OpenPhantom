@@ -73,6 +73,7 @@
 #include "move_mode.h"
 #include "rider_floor.h"
 #include "sinking_water.h"
+#include "solid_railing.h"
 
 #include "common/detour.h"
 #include "common/host_image.h"
@@ -276,4 +277,7 @@ void ground_clip_fix_install(void)
 
     /* The third is a swimmer, held to a water surface that goes down through the floor. */
     (void)sinking_water_install();
+
+    /* And a railing in the first level that is no wall from the side people stand on. */
+    (void)solid_railing_install();
 }

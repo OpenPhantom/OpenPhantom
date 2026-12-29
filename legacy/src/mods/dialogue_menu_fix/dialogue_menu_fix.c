@@ -74,6 +74,7 @@
  * laid the record out differently switches this off instead of writing the wrong word.
  */
 #include "dialogue_menu_fix.h"
+#include "trade_pickup.h"
 
 #include "common/detour.h"
 #include "common/frame_hook.h"
@@ -474,6 +475,9 @@ void dialogue_menu_fix_install(void)
         log_info("disabled");
         return;
     }
+
+    /* What a trade hands over stands on its own: nothing below is needed for it. */
+    trade_pickup_install();
 
     /* Everything is resolved before anything is written, so a site that is missing switches
      * the whole fix off with nothing live behind it. The detour goes in first: it stands for

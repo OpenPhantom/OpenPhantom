@@ -5,15 +5,19 @@
 [![GitHub Stars](https://img.shields.io/github/stars/OpenPhantom/OpenPhantom?style=for-the-badge&label=Stars)](https://github.com/OpenPhantom/OpenPhantom/stargazers)
 [![License](https://img.shields.io/github/license/OpenPhantom/OpenPhantom?style=for-the-badge)](https://github.com/OpenPhantom/OpenPhantom/blob/main/LICENSE)
 
+> **OpenPhantom 2.0.2 is out!** It brings skies for the levels, characters that were cut from the game, quick load and a long list of fixes. If you already have the game installed, you don't need the disc to update. **[Get the latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest)**
+>
+> **What comes next:** this is likely the last patch update, or one of the last. We're working on a beta of our new engine and a beta of our editor, so that you can start playing with both.
+
 OpenPhantom is a PC fix and modding project for Star Wars Episode I: The Phantom Menace (1999). It gets the original PC game running on Windows 10 and Windows 11, and on Linux and Steam Deck through Proton, with a modern installer that works from your original CD, widescreen and ultrawide resolutions, uncapped FPS, a corrected field of view, mouse look, and working music and video. Alongside the fixes, OpenPhantom is building a new open source engine for the game, with tools for modding, editing and extending it.
 
 **[Download the latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest)** · [Installation guide](https://github.com/OpenPhantom/OpenPhantom/wiki/Installation-Guide) · [Multiplayer guide](https://github.com/OpenPhantom/OpenPhantom/wiki/Multiplayer-Guide) · [Discord](https://discord.gg/73UbZN2y7x) · [Website](https://swopenphantom.org/)
 
 The project has two parts. The legacy patches are useful today: they modify the retail executable in memory so the game you already own runs with modern fixes. The new engine is the long-term work: a modern engine of our own that plays the game from your own copy, built for deeper modding and new features.
 
-<img width="1920" height="1080" alt="Star Wars Episode I: The Phantom Menace with snow, Santa hats, a snowman and candy cane lightsabers in the OpenPhantom Christmas Beta" src="https://github.com/user-attachments/assets/2c0d3404-0c75-46a9-95fe-80b8d39979c5" />
+<img width="1920" height="1080" alt="Star Wars Episode I: The Phantom Menace with snow, Santa hats, a snowman and candy cane lightsabers in OpenPhantom" src="https://github.com/user-attachments/assets/2c0d3404-0c75-46a9-95fe-80b8d39979c5" />
 
-*Snow, Santa hats, usable snowballs and candy cane lightsabers in the Christmas Beta.*
+*Snow, Santa hats, usable snowballs and candy cane lightsabers, all off until you turn them on.*
 
 <img width="1920" height="400" alt="Star Wars Episode I: The Phantom Menace running at ultrawide resolution with OpenPhantom." src="https://github.com/user-attachments/assets/ad9cd6fb-8bcd-4b25-8d0a-65e221888bfc" />
 
@@ -49,12 +53,12 @@ release.
 
 | | numbering | tags |
 |---|---|---|
-| the patch, `legacy/` | `1.0.x` | `v1.0.0`, `v1.0.1`, ... |
-| the installer that carries it | `2.0.x` | `i2.0.0`, `i2.0.1`, ... |
+| the patch, `legacy/` | `1.0.x` | `v1.0.0`, `v1.0.1`, `v1.0.2` |
+| the installer that carries it | `2.0.x` | `i2.0.0`, `i2.0.1`, `i2.0.2` |
 
 The installer's first number is always one higher than the patch's, and the other two are the
 same. The DLLs carry the **patch** number, so a DLL's properties and the first line of
-`engine_fixes.log` say `1.0.1` while the installer that delivered them says `2.0.1`. Before
+`engine_fixes.log` say `1.0.2` while the installer that delivered them says `2.0.2`. Before
 1.0.0, which brought the multiplayer, the patch ran from `v0.2.0` to `v0.4.3` and the installer
 from `i1.0` to `i1.4.3`.
 

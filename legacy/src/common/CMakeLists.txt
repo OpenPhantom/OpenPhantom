@@ -16,6 +16,7 @@ add_library(engine_fixes_common STATIC
     patch.c
     detour.c
     signature.c
+    sky_setting.c
     import_patch.c
     frame_hook.c
     menu_patcher.c

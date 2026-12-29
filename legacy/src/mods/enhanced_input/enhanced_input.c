@@ -123,6 +123,7 @@
 
 #include "camera_follow.h"
 #include "pad_axis_mute.h"
+#include "pad_hat.h"
 #include "pad_run.h"
 #include "pad_stick.h"
 
@@ -133,6 +134,7 @@
 #include "input_gate.h"
 #include "input_switches.h"
 #include "mouse_look.h"
+#include "original_hold.h"
 #include "steer_lean.h"
 #include "steer_log.h"
 #include "player_record.h"
@@ -365,6 +367,7 @@ static void install_features(void)
     pad_stick_configure(input_config()->pad_stick, input_config()->pad_controller_index,
                         input_config()->pad_deadzone, input_config()->pad_run_threshold,
                         input_config()->pad_run_hysteresis);
+    (void)pad_run_resolve();
     if (input_config()->pad_stick) {
         pad_run_install();
         input_mode_resolve();   /* only this stick goes around the engine's own bindings */
@@ -408,6 +411,7 @@ static void install_features(void)
     /* AFTER the controls screen, because that screen is the other writer of these two keys and
      * this only makes an edit from somewhere else arrive sooner. */
     input_switches_install();
+    original_hold_install();
 }
 
 /* What the log says the live control scheme is, once everything is in. */
@@ -471,6 +475,10 @@ void enhanced_input_install(void)
     }
 
     input_config_load();
+
+    /* Before every early return below: the game reads the pad whether or not the mouse look is on,
+     * so the walking this ends has nothing to do with any setting here. */
+    (void)pad_hat_install();
 
     /* Strafe WITHOUT mouse look is impossible, a byte finding rather than a matter of taste:
      * turnWheel (+0x2A4) is the ONLY turn channel. Mouse and keyboard exclude each other in the

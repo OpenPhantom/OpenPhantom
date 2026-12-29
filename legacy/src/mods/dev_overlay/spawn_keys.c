@@ -5,6 +5,7 @@
 #include "overlay_input.h"
 #include "overlay_key_name.h"
 #include "overlay_notice.h"
+#include "quick_load.h"
 
 #include "common/ini.h"
 #include "common/logging.h"
@@ -88,7 +89,9 @@ bool spawn_keys_bind(spawn_key_t which, int32_t virtual_key)
 {
     char name[32];
 
-    if (which >= SPAWN_KEY_COUNT || (virtual_key != 0 && spawn_keys_refused(which, virtual_key))) {
+    if (which >= SPAWN_KEY_COUNT ||
+        (virtual_key != 0 &&
+         (spawn_keys_refused(which, virtual_key) || quick_load_key_is(virtual_key)))) {
         overlay_notice_say("Refused: that key is taken by the panel or by a mode");
         return false;
     }

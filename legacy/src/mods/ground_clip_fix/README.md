@@ -2,7 +2,8 @@
 
 **Produces:** `ground_clip_fix.dll` -> `mods\`
 
-Stops a character being pushed down through the floor it is standing on.
+Stops a character being pushed down through the floor it is standing on, and a swimmer being taken
+through the floor of a pool whose water is let out. Closes a gap in one railing.
 
 ## Supported executables
 
@@ -128,12 +129,55 @@ An earlier attempt guarded the wrong invariant, refusing to leave a rider below 
 contact had selected. It never fired once. That is itself the evidence: the floor under them
 descends with them, so by that measure nothing was ever wrong.
 
+## The pool that drains
+
+Reported as falling through the world while waiting in a pool for the water to go down.
+
+The swim tick at `0x0044D2CB` puts the player's feet 0.72 under the surface on every step, then ends
+the swim if the water there is less than half a unit deep. It measures from the feet it has just
+placed, so the answer is always 0.72. Water that a level lowers past the pool's floor therefore
+takes the swimmer with it. The floor probe at `0x0040BE00` accepts a floor up to one unit above the
+feet; past that there is none, the swim turns into a fall, and after eight units the fall is a
+death, with the camera looking down from above.
+
+It is a fault of the 1999 game and none of these mods takes part in it. `SinkingWater` answers the
+one call that asks for the surface. While more than 0.22 of a unit stands over the floor the
+engine's own answer goes back untouched. Under that, the answer is the height that puts the feet on
+the floor, and the engine's own test ends the swim.
+
+## The railing in the first hangar
+
+Reported by a player: on the Federation ship, a droid on the railed platform beside the ramp slips
+off it.
+
+The engine's wall probe stops a body from the front of a face only, so a wall needs a face looking
+at whoever it is meant to stop. Along the ramp the railing is three faces, one a metre. The two in
+cells (133,130) and (134,130) look at the platform. The third, polygon 4 of cell (135,130), has the
+same picture and the same height and looks the other way, so from the platform there is no wall
+there. A droid that has lost sight of the player walks straight at them, and with the player down
+in the bay that way can lead through this metre and onto the ramp.
+
+Measured with the retail executable's own wall probe, slide and floor probe run over the level's own
+cells, with the engine's step for a walking character and bodies of four sizes. Of 10,350 ways from
+the platform toward points below it, 3,807 went through the railing for a battle droid and 1,010
+for the player. With the face stopping from both sides none did, for any of the four.
+
+`SolidRailing` asks the wall probe a second time when it found nothing beside that face, with the
+face turned by the engine's own bit (`0x80` at `polygon+0x0F`), and puts the bit back at once. The
+face is recognised by its cell, its four corners and its direction, so no other level is touched.
+
+Turning the face for good was tried on the same data first. It closed the platform side and opened
+the other: a body coming along the wall from the corridor then went through the end of the railing.
+As it is now, those ways end exactly as they do in the retail game.
+
 ## Configuration: `[ground_clip_fix]`
 
 | Key | Default | Meaning |
 |---|---|---|
 | `Enabled` | `1` | off leaves the engine's own behaviour, and says so in the log |
 | `CrusherCarry` | `1` | guard both routes by which a crusher takes a character down with it. Off restores the engine's own behaviour, including the descent through the floor. Installed both-or-neither: either half alone leaves the fault in place, so a partial install would report success and change nothing |
+| `SinkingWater` | `1` | put a swimmer on the floor when the water sinks to it. Off lets the water take them through it, as in the retail game |
+| `SolidRailing` | `1` | make the railing in the first level's hangar stop a body from both sides, the player included. Off leaves one metre of it open from the platform |
 
 ## Engine locations
 
@@ -141,6 +185,8 @@ descends with them, so by that measure nothing was ever wrong.
 |---|---|---|
 | contact handler, `enemy.c` | `0x436A68` | detoured; a contact push is taken back off a character nothing will collision test |
 | `bapmap_carryRider` | `0x40AF4C` | detoured over a 9-byte prologue, **only** when `CrusherCarry=1`; the engine's body still runs and only the rider position it hands back is refused |
+| the swim tick | `0x44D321` | one call redirected, **only** when `SinkingWater=1`; it asks how high the water stands over the feet |
+| `bapmap_probeWall` | `0x40C1AE` | detoured over a 6-byte prologue, **only** when `SolidRailing=1`; asked a second time beside one face, and shared with the developer menu's no-clip |
 | `move_snapToGround` | `0x42ADB4` | detoured over a 6-byte prologue, **only** when `CrusherCarry=1`; the snap is declined for a character standing on a crusher the carry already refused, and only while the floor is below the feet |
 
 The contacted body comes from a global read out of the matched operand at `+0x07`, never written
@@ -188,6 +234,12 @@ because dropping one would let a mover already being refused start carrying agai
 its run.
 
 ## Testing status
+
+`SinkingWater` was worked out from the engine's code. The rule is unit tested in
+`legacy/unittests/water_depth.c`. No log of a play test shows it putting a swimmer down yet.
+
+`SolidRailing` was worked out from the level's data and the engine's code. Which face it takes is
+unit tested in `legacy/unittests/solid_railing_rule.c`. No log of a play test shows it stopping anybody yet.
 
 **Accepted in the game, on both counts.** Bumped and jumped on in the level where the fault was
 reported: the character held her position for the whole run and no character in the level changed

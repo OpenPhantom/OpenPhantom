@@ -161,7 +161,10 @@ add_engine_fix(enhanced_input
     input_steer.c
     pad_stick.c
     pad_axis_mute.c
+    pad_hat.c
     pad_run.c
+    original_hold.c
+    original_hold_rule.c
     menu_captions.c
     mouse_look.c
     mouse_census.c
@@ -228,17 +231,32 @@ add_engine_fix(sfx_volume_save_fix
     slider_rounding.c
 )
 
+# A message box before the game starts when a newer version is out. WinHTTP is delay loaded, so with
+# Enabled=0 it never enters the process.
+add_engine_fix(update_notice
+    dll_main.c
+    update_notice.c
+    update_rule.c
+    update_fetch.c
+)
+target_link_libraries(update_notice PRIVATE winhttp shell32 user32 delayimp)
+target_link_options(update_notice PRIVATE /DELAYLOAD:winhttp.dll)
+
 add_engine_fix(ground_clip_fix
     dll_main.c
     ground_clip_fix.c
     move_mode.c
     creeping_mover.c
     rider_floor.c
+    sinking_water.c
+    solid_railing.c
+    water_depth.c
 )
 
 add_engine_fix(sound_lifetime_fix
     dll_main.c
     sound_lifetime_fix.c
+    level_loop.c
 )
 
 add_engine_fix(diagnostics
@@ -314,6 +332,7 @@ add_engine_fix(render_guard
     node_verts.c
     halo_copy.c
     halo_verts.c
+    loading_picture.c
 )
 
 # An effect with no geometry state, re-rolled once per rendered frame because that is what 1999
@@ -323,6 +342,26 @@ add_engine_fix(effect_clock
     dll_main.c
     effect_clock.c
     substep_noise.c
+)
+
+# What a level built in the editor can carry that the engine has no path for. The first of those
+# is a sky: the engine has none, and what stands behind a level is the frame buffer cleared to the
+# fog colour. A level of the game's own carries nothing of this, so nothing is patched for one.
+add_engine_fix(editor_b3d_compatibility
+    dll_main.c
+    editor_b3d_compatibility.c
+    level_watch.c
+    world_pass.c
+    sky_source.c
+    sky_fog.c
+    b3d_trailer.c
+    sky_data.c
+    sky_camera.c
+    sky_cube.c
+    sky_texture.c
+    sky_procedural.c
+    sky_procedural_styles.c
+    sky_reach.c
 )
 
 # Not a fix but a capability. One immediate governs both texture axes, and on the original
@@ -362,6 +401,7 @@ target_link_libraries(dialogue_anim_fix PRIVATE winmm)
 add_engine_fix(dialogue_menu_fix
     dll_main.c
     dialogue_menu_fix.c
+    trade_pickup.c
 )
 target_link_libraries(dialogue_menu_fix PRIVATE winmm)
 
@@ -521,9 +561,11 @@ add_engine_fix(dev_overlay
     overlay_window.c
     open_key_row.c
     chat_key_row.c
+    original_hold_row.c
     overlay_multiplayer.c
     player_help_row.c
     fog_follow_row.c
+    fog_start_row.c
     snow_row.c
     snow_tuning_row.c
     hats_row.c
@@ -535,6 +577,16 @@ add_engine_fix(dev_overlay
     free_look_row.c
     strafe_row.c
     controller_mode_row.c
+    profile_section.c
+    pad_layout_file.c
+    pad_layout_live.c
+    pad_layout_row.c
+    controls_file.c
+    controls_save_row.c
+    controls_extra_row.c
+    pad_tuning_row.c
+    support_text.c
+    support_file.c
     overlay_controls.c
     overlay_picture.c
     overlay_fog.c
@@ -545,6 +597,16 @@ add_engine_fix(dev_overlay
     candy_canes_row.c
     festive_switches.c
     sleighs_row.c
+    # The sky behind a level, written for editor_b3d_compatibility to read.
+    sky_style_row.c
+    overlay_sky.c
+    # The Gameplay group: quick load, and the pause while another window is in front.
+    play_values.c
+    play_frame.c
+    play_banner.c
+    quick_load.c
+    focus_pause.c
+    overlay_play.c
     overlay_menu_extras.c
     overlay_cheats.c
     overlay_row_fill.c
@@ -619,6 +681,9 @@ add_engine_fix(dev_overlay
     # player's own clips and weapons is what makes it the only guard the swap needs.
     model_blade_guard.c
     overlay_modelswap.c
+    # The characters and models no level shows: what they are, and the group that brings them out.
+    cut_content.c
+    overlay_cut.c
     character_model.c
     character_model_sites.c
     character_model_roster.c
@@ -674,6 +739,8 @@ add_engine_fix(controller_input
     dll_main.c
     controller_input.c
     look_counts.c
+    rumble.c
+    rumble_rule.c
 )
 target_link_libraries(controller_input PRIVATE xinput)
 # The panel and the free camera read the pad themselves (pad_input.c), through the same API.

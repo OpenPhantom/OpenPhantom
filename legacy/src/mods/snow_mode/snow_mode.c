@@ -157,10 +157,6 @@ void snow_mode_poll(void)
     snow.polled    = true;
     snow.last_poll = now;
     read_settings();
-    /* Here, on the game thread, so the prints follow Snow, the switch and the floor snow
-     * within the second. */
-    snow_footprints_apply(snow_mode_live() && snow.footprints, snow.floor_cover,
-                          snow_settle_floor_factor(snow.settle));
 }
 
 /* bapvrt_submitWorld's one call, redirected. A live frame reads the camera the world is drawn
@@ -180,6 +176,12 @@ static int32_t __cdecl hook_submit_world(void *world, const float *view, int32_t
         snow_cover_frame((uint32_t)(uintptr_t)world, frame.eye);
     }
     live = seen && snow_mode_live();
+    if (seen) {
+        /* After the cover has judged this level, never before it. */
+        snow_footprints_shelter(snow_cover_player_sheltered());
+        snow_footprints_apply(snow_wanted() && snow_cover_stands() && snow.footprints,
+                              snow.floor_cover, snow_settle_floor_factor(snow.settle));
+    }
     if (live) {
         snow_settle_tick(snow_flakes_frame_step());
         snow_floor_begin(world, &frame);

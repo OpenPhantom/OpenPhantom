@@ -11,7 +11,7 @@
 ;
 ; To refresh: take the files out of OpenPhantom-patch-X.Y.Z.zip into dist\patch, keeping the folder
 ; layout, since every row below names a path inside it.
-#define PatchVersion       "1.0.1"
+#define PatchVersion       "1.0.2"
 ;
 ; ISCC /DPatchSrc=... takes the same layout from another folder, for a test build that leaves
 ; dist\patch as the last release had it.
@@ -107,6 +107,9 @@ Name: "patch\dialogue_anim_fix";   Description: "{cm:CompDialogueAnim}"; Types: 
 Name: "patch\dialogue_menu_fix";   Description: "{cm:CompDialogueMenu}"; Types: everything full custom
 Name: "patch\camera_handback_fix"; Description: "{cm:CompCameraHandback}"; Types: everything full custom
 Name: "patch\view_distance_fix";   Description: "{cm:CompViewDist}";    Types: everything full custom
+; The Cheatmenu comes with it, whether or not its own line is ticked: the skies are picked there.
+Name: "patch\editor_b3d_compatibility"; Description: "{cm:CompSky}";  Types: everything full custom
+Name: "patch\update_notice";      Description: "{cm:CompUpdateNotice}"; Types: everything full custom
 
 ; ---- offered ---------------------------------------------------------------------------------------
 Name: "patch\large_textures";      Description: "{cm:CompLargeTex}";    Types: everything custom
@@ -139,7 +142,9 @@ Source: "{#PatchSrc}\dinput.dll"; DestDir: "{app}"; \
 ; Replaced on every installation. This is not a preference file: it names one section per DLL, and
 ; DLLs are added, renamed and removed between releases, so a file kept from an older one carries dead
 ; sections and lacks the new keys, which looks configured and behaves like defaults. The previous file
-; is copied to engine_fixes.ini.previous first, on both installation paths.
+; is copied to engine_fixes.ini.previous first, on every path. Afterwards an update writes all of the
+; player's settings from it into the new file, see src\kept_settings.iss, and an installation from the
+; disc writes their controls, see KeepControlSettings.
 Source: "{#PatchSrc}\engine_fixes.ini"; DestDir: "{app}"; \
     Components: patch; Flags: ignoreversion
 
@@ -244,8 +249,12 @@ Source: "{#PatchSrc}\mods\crash_report.dll";        DestDir: "{app}\mods"; \
     Components: patch\crash_report;        Flags: ignoreversion
 Source: "{#PatchSrc}\mods\sound_lifetime_fix.dll";  DestDir: "{app}\mods"; \
     Components: patch\sound_lifetime_fix;  Flags: ignoreversion
+Source: "{#PatchSrc}\mods\update_notice.dll";       DestDir: "{app}\mods"; \
+    Components: patch\update_notice;       Flags: ignoreversion
 Source: "{#PatchSrc}\mods\dev_overlay.dll";         DestDir: "{app}\mods"; \
-    Components: patch\dev_overlay patch\festive; Flags: ignoreversion
+    Components: patch\dev_overlay patch\festive patch\editor_b3d_compatibility; Flags: ignoreversion
+Source: "{#PatchSrc}\mods\editor_b3d_compatibility.dll"; DestDir: "{app}\mods"; \
+    Components: patch\editor_b3d_compatibility; Flags: ignoreversion
 Source: "{#PatchSrc}\mods\snow_mode.dll";           DestDir: "{app}\mods"; \
     Components: patch\festive;             Flags: ignoreversion
 Source: "{#PatchSrc}\mods\santa_hats.dll";          DestDir: "{app}\mods"; \

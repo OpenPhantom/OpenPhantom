@@ -537,6 +537,17 @@ static int play_retail(const char *name, int param2, int param3, movie_role_t ro
     return result;
 }
 
+/* The two companies' films in front of the title. [fmv_player] SkipLogos is read where it is
+ * needed, because both play before anything else could have changed it. */
+static bool a_logo_to_skip(const char *name)
+{
+    char base[64];
+
+    return movie_path_basename(name, base, sizeof base) &&
+           (_stricmp(base, "logo") == 0 || _stricmp(base, "bigape") == 0) &&
+           ini_read_bool("fmv_player", "SkipLogos", false);
+}
+
 static int __cdecl hook_play_movie(const char *name, int param2, int param3)
 {
     movie_play_fn_t original = (movie_play_fn_t)fmv_player_state.detour.original;
@@ -561,6 +572,9 @@ static int __cdecl hook_play_movie(const char *name, int param2, int param3)
     /* What a multiplayer session makes of this movie, decided before anything else is done with
      * it: a client whose host is already in its level does not play it at all. With no session
      * the answer is FREE, and everything below is what it always was. */
+    if (a_logo_to_skip(name)) {
+        return 0;
+    }
     role = movie_session_decide(name);
     if (role == MOVIE_ROLE_SKIP) {
         return 0;   /* what the engine's own refusals answer; its four callers discard it */

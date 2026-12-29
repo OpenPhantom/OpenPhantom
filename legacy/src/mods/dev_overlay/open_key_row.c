@@ -5,6 +5,7 @@
 #include "overlay_key_name.h"
 #include "overlay_input.h"
 #include "overlay_notice.h"
+#include "quick_load.h"
 
 #include "common/ini.h"
 
@@ -65,6 +66,10 @@ bool open_key_row_set(int32_t virtual_key)
         /* The row goes on showing the key it already has, which is what it would show if the
          * binding had worked and the key were the same one. The band is the difference. */
         overlay_notice_say("Refused: the panel drives itself with that key");
+        return false;
+    }
+    if (virtual_key != 0 && quick_load_key_is(virtual_key)) {
+        overlay_notice_say("Refused: that key loads the quick save; change that first");
         return false;
     }
     /* The chat asks this panel first whether it wants a key, so on a key both claimed the panel

@@ -56,7 +56,8 @@
  * script's gate passes, the node refreshes the stamp itself, and this does nothing. A voice
  * channel that never reports done would hold the box open with the player in it, so the hold
  * is capped at fifteen seconds of one conversation, after which the engine closes it as it
- * always did; a real line is over long before that.
+ * always did; a real line is over long before that. The seconds are the level's own, which stop
+ * in the pause as the voice does: a wall clock ran the cap out behind the pause menu.
  *
  * And enemy_isFacingTarget is detoured. The original runs first and its answer stands, with one
  * exception: when it says no, the second argument is set, a conversation is active with rows on
@@ -73,17 +74,18 @@
  * laid the record out differently switches this off instead of writing the wrong word.
  */
 #include "dialogue_menu_fix.h"
+#include "trade_pickup.h"
 
 #include "common/detour.h"
 #include "common/frame_hook.h"
 #include "common/host_image.h"
 #include "common/ini.h"
+#include "common/level_clock.h"
 #include "common/logging.h"
 #include "common/memory.h"
 #include "common/signature.h"
 
 #include <windows.h>
-#include <mmsystem.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -271,7 +273,7 @@ _Static_assert(sizeof SIG_HOLD_CHANNEL == sizeof MSK_HOLD_CHANNEL,
 #define DIALOG_STAMP_OFFSET                0x24u
 #define DIALOG_BARK_OFFSET                 0x40u
 
-#define HOLD_CAP_MS                        15000u
+#define HOLD_CAP_SECONDS                   15.0f
 
 enum {
     SITE_IS_FACING_TARGET,
@@ -305,9 +307,9 @@ static struct {
     const volatile int32_t  *rows;
     const volatile int32_t  *bark;
 
-    /* one hold at a time: the speaker whose voice is being waited on and since when */
+    /* one hold at a time: the speaker whose voice is being waited on and for how long */
     uint32_t held_speaker;
-    DWORD    held_since;
+    float    held_seconds;
     bool     capped;
     uint32_t holds;
 
@@ -317,16 +319,17 @@ static struct {
     uint32_t facing_holds;
 } fix_state;
 
-static void end_hold(DWORD now)
+static void end_hold(void)
 {
     if (fix_state.held_speaker != 0) {
         ++fix_state.holds;
         log_info("held speaker %08X's conversation open for %.2f s while their voice line was "
                  "still playing%s (hold %u this session)", (unsigned)fix_state.held_speaker,
-                 (double)(uint32_t)(now - fix_state.held_since) / 1000.0,
+                 (double)fix_state.held_seconds,
                  fix_state.capped ? ", up to the cap" : "", (unsigned)fix_state.holds);
     }
     fix_state.held_speaker = 0;
+    fix_state.held_seconds = 0.0f;
     fix_state.capped       = false;
 }
 
@@ -335,19 +338,20 @@ static void end_hold(DWORD now)
  * clock the way ai_runMenu keeps it when it refuses a visit. */
 static void on_frame_hold_open_conversation(void)
 {
-    DWORD    now = timeGetTime();
+    float    step = level_clock_step();        /* asked every frame, or it measures a gap */
     uint32_t speaker = *fix_state.speaker_lock;
 
     if (*fix_state.active == 0 || *fix_state.rows <= 0 || speaker == 0 || *fix_state.bark < 0) {
-        end_hold(now);
+        end_hold();
         return;
     }
     if (speaker != fix_state.held_speaker) {
-        end_hold(now);
+        end_hold();
         fix_state.held_speaker = speaker;
-        fix_state.held_since   = now;
+    } else {
+        fix_state.held_seconds += step;
     }
-    if ((uint32_t)(now - fix_state.held_since) > HOLD_CAP_MS) {
+    if (fix_state.held_seconds > HOLD_CAP_SECONDS) {
         fix_state.capped = true;                 /* the engine's own close takes it from here */
         return;
     }
@@ -472,6 +476,9 @@ void dialogue_menu_fix_install(void)
         return;
     }
 
+    /* What a trade hands over stands on its own: nothing below is needed for it. */
+    trade_pickup_install();
+
     /* Everything is resolved before anything is written, so a site that is missing switches
      * the whole fix off with nothing live behind it. The detour goes in first: it stands for
      * the life of the process, and the frame hook is the one step that can still refuse. */
@@ -488,14 +495,20 @@ void dialogue_menu_fix_install(void)
         log_warning("the detour on enemy_isFacingTarget failed, this fix stays off");
         return;
     }
+    if (!level_clock_resolve()) {
+        log_warning("the flags that say the level stands still were not found, so nothing could "
+                    "end a hold; a voice longer than its text still closes the box");
+        return;
+    }
     if (!frame_hook_add(on_frame_hold_open_conversation)) {
         log_warning("the per-frame hook could not be installed; the facing test is already "
                     "answered for an open menu and stays so, but a voice longer than its text "
                     "still closes the box");
         return;
     }
+    (void)level_clock_use_frame_delta();
     log_info("hooked enemy_isFacingTarget at %08X, and a conversation with rows on the screen "
              "is kept open while its speaker's voice line is still playing, through "
              "Dialog_HoldChannel, for at most %u s of one conversation",
-             (unsigned)sites[SITE_IS_FACING_TARGET].address, (unsigned)(HOLD_CAP_MS / 1000u));
+             (unsigned)sites[SITE_IS_FACING_TARGET].address, (unsigned)HOLD_CAP_SECONDS);
 }

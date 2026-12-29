@@ -38,10 +38,11 @@ static const uint8_t ARM_TAIL[] = { 0x8D, 0x54, 0x24, 0x0C, 0x56, 0x6A, 0x04, 0x
 typedef void (__cdecl *quad_fn_t)(float x0, float y0, float x1, float y1, uint32_t argb,
                                   int32_t now);
 typedef void (__cdecl *set_render_state_fn_t)(uint32_t state);
-typedef void (__cdecl *bind_texture_fn_t)(int32_t texture);
+typedef void (__cdecl *bind_texture_fn_t)(const void *texture);
 typedef void (__cdecl *draw_fan_fn_t)(const void *vertices, int32_t count, int32_t flags);
 
-/* A transformed vertex as Direct3D lays it out, the 32 bytes the engine's fan call takes. */
+/* A transformed vertex as Direct3D lays it out, the 32 bytes the engine's fan call takes. The
+ * header's own screen_vertex_t is the same thirty-two bytes under a caller's names. */
 typedef struct tl_vertex {
     float    sx, sy, sz, rhw;
     uint32_t colour;
@@ -49,6 +50,8 @@ typedef struct tl_vertex {
     float    tu, tv;
 } tl_vertex_t;
 _Static_assert(sizeof(tl_vertex_t) == 32, "a transformed vertex is 32 bytes");
+_Static_assert(sizeof(screen_vertex_t) == sizeof(tl_vertex_t),
+               "a caller's vertex and the engine's are the same thirty-two bytes");
 
 static struct {
     quad_fn_t             quad;
@@ -136,6 +139,18 @@ void screen_fill(float x0, float y0, float x1, float y1, uint32_t argb)
         v[i].tv       = 0.0f;
     }
     fill_state.set_render_state(fill_state.render_state);
-    fill_state.bind_texture(0);
+    fill_state.bind_texture(NULL);
     fill_state.draw_fan(v, 4, 0);
+}
+
+bool screen_fill_fan(const screen_vertex_t *vertices, uint32_t count, const void *texture)
+{
+    if (fill_state.draw_fan == NULL || vertices == NULL || count < 3u ||
+        count > SCREEN_FILL_FAN_MAX) {
+        return false;
+    }
+    fill_state.set_render_state(fill_state.render_state);
+    fill_state.bind_texture(texture);
+    fill_state.draw_fan(vertices, (int32_t)count, 0);
+    return true;
 }

@@ -32,6 +32,8 @@ images, including `obiold` and `netobi`, whose VAs differ by more than `0x1E000`
 | `MouseLookRigidCamera` | `1` | | force the camera's plain yaw arm. The engine's other arm eases toward its target and reads back the yaw it drew last frame, which would compound a per-frame correction instead of recomputing it |
 | `CameraJumpWatchDeg` | `0` | 0-180 | measurement: log a line whenever the drawn camera yaw moves more than this in one frame. `0` is off |
 | `KeyTurnRate` | `120` | 15-720 | degrees per second for the turn keys. The engine's own value is 120 and it is clamped there internally, so raising this also lifts that clamp |
+| `TurnFasterRunning` | `0` | | `1` turns `RunTurnScale` times as fast with the turn keys while Run is held. For the turn keys only, so with `Strafe=1`, where they walk sideways, and with `MouseLook=0` it changes nothing. Also in the developer menu, and read again about once a second |
+| `RunTurnScale` | `1.75` | 1-3 | how many times `KeyTurnRate` that is. Read once at startup |
 | `MouseSpikeLimitDegPerSec` | `3000` | 360-20000 | degrees per second. At **delivery** a step past it is held back and paid out on the next frame, not deleted; at the **door** a single frame's sample past it is cut to it before it is banked at all. A guard against a broken device, not against your hand |
 | `MouseLog` | `0` | | one line per sample the door bolt had to cut. A healthy session cuts nothing and logs nothing |
 | `MouseSmoothMaxMs` | `0` | 0-400 | the ceiling on how much delay the delivery filter may spend. The filter measures the device's own report interval and sizes itself from that, so this bounds it rather than setting it. `0` is a written decision and is obeyed: no smoothing. An absent key leaves the choice to the control mode |
@@ -48,6 +50,8 @@ images, including `obiold` and `netobi`, whose VAs differ by more than `0x1E000`
 | `PadRunThreshold` | `0.70` | 0-1 | how far the stick goes before a walk becomes a run |
 | `PadRunHysteresis` | `0.05` | 0-0.25 | half the width of the band around it, so the gait cannot chatter |
 | `PadEngineRightStick` | `0` | | let the GAME go on reading the right stick's vertical for itself. Off, because the shipped bindings put that axis on walking; see **The right stick walked the player** |
+| `OriginalMovementKey` | `67` | 0-255 | held, the game's own movement is back. A Windows virtual key code, C by default; `0` is no key. See **Holding the original movement** |
+| `OriginalMovementButton` | `LB` | | the same on the pad: the name of an XInput button, two of them for a chord, or `none`. Needs `PadStick=1` |
 | `CameraFollow` | `0` | | the passive camera. With `FreeLook=1` it drifts the camera back behind the body; with `FreeLook=0` it leans the camera a share of the sideways walk's travel angle instead |
 | `CameraFollowSettleMs` | `600` | 0-3000 | how long 90 % of the gap takes to close |
 | `CameraFollowRate` | `120` | 15-1000 | degrees per second, the hard ceiling on the swing |
@@ -150,7 +154,8 @@ by `common/detour.c` and chained, and the menu half adds one repointed `push` op
 | `control_isHeld` | `0x4653CE` | **detoured** (chained), 6-byte prologue, only under `PadStick=1`. Answers "held" for Run when the left stick is pushed past the run threshold, and only ever turns a no into a yes |
 | `input_setMode` | `0x4658C1` | resolved, not patched, only under `PadStick=1`; the input mode cell is read from the operand so the stick moves the player in gameplay only |
 | `stdControl_readAxis` | `0x48D38D` | **detoured** (chained), 6-byte prologue, unless `PadEngineRightStick=1`. The right stick's vertical axis reads neutral, so the engine's own pad path cannot walk the player with it |
-| `render_frameEnd` | `0x46C139` | **detoured** (chained), for the mouse bank, the live check box and the once-a-second switch poll |
+| `stdControl_readButton` | `0x48D5DF` | **detoured** (chained), 10-byte prologue, **optional**. Answers "up" for the key and the button of the original movement hold while free look or strafe is on |
+| `render_frameEnd` | `0x46C139` | **detoured** (chained), for the mouse bank, the live check box, the once-a-second switch poll and the original movement hold |
 | `g_frameDelta` | `0x46C139 + 0x0A` | read from the operand |
 | the menu idle callback | `0x460A54` | **detoured** (chained), 6-byte prologue, under `MenuCursorRawInput=1`; the menu pointer is moved from raw input instead of being warped to the centre |
 | `options_controls` | `0x442A98` | **detoured**; its `push imm32` at `+23` is repointed at our widget copy |
@@ -691,6 +696,30 @@ before. No gameplay state uses anything but 0, so "only 0 drives" is safe.
 A site that does not resolve answers YES. The cost of being wrong that way is one awkward
 conversation; the cost of being wrong the other way is a player who cannot move at all.
 
+## Holding the original movement
+
+`original_hold.c` answers players who like free look and strafe and still want the old movement for a
+moment, to back away from something for one. While `OriginalMovementKey` or `OriginalMovementButton`
+is held the player moves as with free look, strafe, the camera follow and the jump steering all off:
+left and right turn, back walks backward, the mouse and the right stick turn the player, and the
+camera sits behind. No setting changes and nothing is written.
+
+It is one more reason to take the path the sideways walk and the pad already take in a room with an
+authored camera, so there is no second copy of the original's movement. Free look and the follow let
+go of the camera the way they do when they are switched off. Let go of the key and free look picks
+the camera up from its live angle; the follow is told that angle, because it sets its own. A direction
+held through either change goes on, as a turn or as a walk.
+
+**The game does not see that key and that button while free look or strafe is on.** The shipped
+bindings have the side step on the left bumper, and a side step with a direction held is a roll, so a
+held bumper would roll the player instead of letting them turn. The game's one reader of keys and
+buttons, `stdControl_readButton`, therefore answers "up" for the two. The triggers still roll
+(`[controller_input] RollEnabled`). With free look and strafe both off, in menus and in conversations
+the game has both back, and so does a pad XInput does not see. The two halves of a chord stay the
+game's as well.
+
+Played on Windows with the shipped key and button, and it does what was asked for.
+
 ## The passive camera
 
 **`CameraFollow` switches `FreeLook` on with it**, and the dependency is one way: free look on its
@@ -1159,6 +1188,29 @@ and the left stick still walks, runs and steers. The log line naming the axis is
 of the evidence, since a site that failed to resolve would leave the feature off and say so.
 The face buttons and the hat were checked in the same run, because this detour sits on the
 function every axis is read through.
+
+## Under Wine the player walked forward for ever
+
+Issue 59, a Steam Deck with Proton 10: the player walks forward with nothing touched.
+
+The game polls the pad with `joyGetPosEx` and the flags `0x680` plus one bit for each axis in use.
+For the hat that carries `JOY_RETURNPOVCTS` and not `JOY_RETURNPOV`. Windows writes `dwPOV` for
+either; Wine tests `JOY_RETURNPOV` alone, returns success and leaves the field as it was. The poll
+has just cleared the structure, and `0` is a hat pushed straight up.
+
+`pad_hat.c` adds the missing flag to the instruction in `stdControl_reset` at `0x48D213`, and to
+the live word when a reset has already run. The hat itself works under Wine afterwards. It is done
+under Wine only and whatever `MouseLook` says, and it has no key: nobody wants the other answer.
+
+**Testing status.** The reporter made the same change to their own executable and the walking
+stopped. The missing test for the second flag was read in Wine's source, in Proton 9, Proton 10 and
+the current development branch. On Windows 11 `joyGetPosEx` was called with a pad connected and at
+rest: both sets of flags answer a centred hat. `unittests/pad_hat.c` covers the two writes.
+
+Played on a second Steam Deck on 2026-12-23, with D-pad up bound (`P0JOY=781`) both times: the
+build before this walked by itself, and this one stood still and walked on D-pad up. That was
+judged by the footsteps, because that Deck showed no picture after the opening films, with older
+builds as well.
 
 ## Testing status
 

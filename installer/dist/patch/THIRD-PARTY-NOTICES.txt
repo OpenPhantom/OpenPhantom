@@ -29,6 +29,7 @@ travel with the code.
              mods\dialogue_anim_fix.dll
              mods\dialogue_menu_fix.dll
              mods\dismemberment.dll
+             mods\editor_b3d_compatibility.dll
              mods\effect_clock.dll
              mods\enhanced_input.dll
              mods\enhanced_resolution.dll

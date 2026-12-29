@@ -13,10 +13,12 @@
  *     6A 05 6A 00 E8 <rel32>          module_broadcast(0, 5)           (call at +0x0B)
  *     83 C4 08 C7 05 <cell> 02 00 00 00
  * Both are cdecl with two arguments, `add esp,8` after each. The redirect calls the original and
- * returns its result; the only addition is a count of level starts.
+ * returns its result; it adds a count of level starts and puts the snow's footprints out until the
+ * new level has been judged.
  */
 #include "snow_settle.h"
 
+#include "snow_footprints.h"
 #include "snow_rules.h"
 
 #include "common/logging.h"
@@ -73,6 +75,7 @@ static int32_t __cdecl level_broadcast(int32_t module, int32_t message)
     int32_t result = settle.original(module, message);
 
     ++settle.levels;
+    snow_footprints_level_start();
     return result;
 }
 

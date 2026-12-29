@@ -6,6 +6,7 @@
 #include "npc_spawn_link.h"
 #include "overlay_levels.h"
 #include "overlay_picture.h"
+#include "overlay_play.h"
 #include "overlay_reason.h"
 
 #include "common/session_note.h"
@@ -207,9 +208,14 @@ static bool row_is_locked(uint32_t group, uint32_t slot)
         return slot == OVERLAY_LEVELS_SKIP_SLOT;
     case OVERLAY_GROUP_OPENPHANTOM_SPAWN:
         return the_spawner_is_held();
+    case OVERLAY_GROUP_OPENPHANTOM_PLAY:
+        return slot == (uint32_t)OVERLAY_PLAY_QUICK_LOAD;   /* a level is everybody's */
     default:
         /* Festive among them: all of it is each player's own picture and sound, in a session too,
-         * and nothing of it reaches the other machines. */
+         * and nothing of it reaches the other machines. The cut content too: its spawning rows ask
+         * the spawner's own rule, which has asked the_spawner_is_held() already, and what a
+         * player looks like is not a session's to take. The sky too: it is drawn behind this
+         * machine's own picture and its keys reach no other player. */
         return false;
     }
 }
@@ -259,6 +265,7 @@ bool session_lock_holds_group(uint32_t group)
     case OVERLAY_GROUP_OPENPHANTOM_FRAMERATE:
     case OVERLAY_GROUP_OPENPHANTOM_DISMEMBER:
     case OVERLAY_GROUP_OPENPHANTOM_LEVELS:
+    case OVERLAY_GROUP_OPENPHANTOM_PLAY:
         return true;
     case OVERLAY_GROUP_OPENPHANTOM_SPAWN:
         return the_spawner_is_held();

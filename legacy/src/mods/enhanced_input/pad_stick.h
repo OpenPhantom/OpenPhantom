@@ -65,6 +65,9 @@
 void pad_stick_configure(bool enabled, int controller_index, float deadzone,
                          float walk_run_threshold, float threshold_hysteresis);
 
+/* A dead zone changed while the game runs, in force on the next read. */
+void pad_stick_set_deadzone(float deadzone);
+
 /* One read, once per substep, before anything asks what the stick says. Cheap: a single
  * XInputGetState against one slot. */
 void pad_stick_poll(void);
@@ -118,6 +121,10 @@ bool pad_stick_take_substep(uint8_t *record, bool stand_mode, bool strafe_invert
  * shipped game has, from a reading that works. */
 bool pad_stick_take_handback(uint8_t *record, bool stand_mode, float *out_turn,
                              float *out_forward);
+
+/* The pad's buttons this instant, as XInput's bits. False with PadStick=0 or no pad in the slot.
+ * Reads the device itself, because the poll above runs only in the substeps that steer. */
+bool pad_stick_read_buttons(uint32_t *out);
 
 /* True while the push is hard enough to mean run. Hysteresis is applied inside, so the answer does
  * not chatter while the stick sits on the boundary. */

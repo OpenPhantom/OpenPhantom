@@ -273,6 +273,8 @@ static void install_fog_regime(void)
     fog_config.min_end_fraction = view_settings_clamp(view_state.config.fog_min_end, 0.0f, 1.0f);
     fog_config.band_scale       = view_settings_clamp(view_state.config.fog_band_scale,
                                                       0.25f, 1.0f);
+    fog_config.start_shift      = view_settings_clamp(view_state.config.fog_start, 0.0f, 2.0f) -
+                                  1.0f;
     fog_config.open_seconds     = view_state.config.level_open_seconds;
     fog_config.follow_fov     = view_state.config.fog_follow_fov;
     fog_config.inside_cut     = view_state.config.fog_inside_cut;

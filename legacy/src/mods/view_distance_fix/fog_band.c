@@ -118,6 +118,23 @@ static void bring_band_in(fog_regime_band_t *band, float scale)
     band->end   *= scale;
 }
 
+/* How near its end the fog may begin. The engine divides by the difference of the two. */
+#define FOG_LATEST_START 0.95f
+
+static void move_the_start(fog_regime_band_t *band, float shift)
+{
+    float latest = band->end * FOG_LATEST_START;
+
+    if (!(shift >= -1.0f && shift <= 1.0f) || shift == 0.0f || !(band->end > 0.0f)) {
+        return;
+    }
+    if (shift < 0.0f) {
+        band->start *= 1.0f + shift;
+    } else if (latest > band->start) {
+        band->start += (latest - band->start) * shift;
+    }
+}
+
 void fog_regime_target_band(const fog_regime_config_t *config,
                             const fog_regime_band_t *authored,
                             float horizontal_fov_degrees,
@@ -173,6 +190,7 @@ void fog_regime_target_band(const fog_regime_config_t *config,
     if (config->authored_band) {
         *out = *authored;
         bring_band_in(out, config->band_scale);
+        move_the_start(out, config->start_shift);
         return;
     }
 
@@ -266,6 +284,7 @@ void fog_regime_target_band(const fog_regime_config_t *config,
 
     /* Last, after every term that had a reason. See bring_band_in(). */
     bring_band_in(out, config->band_scale);
+    move_the_start(out, config->start_shift);
 }
 
 float fog_regime_ease(float current, float target, float seconds, float settle_seconds)

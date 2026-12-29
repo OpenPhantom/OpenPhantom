@@ -357,6 +357,16 @@ void fog_regime_set_band_scale(float scale)
              "new target rather than stepping.", (double)scale);
 }
 
+void fog_regime_set_start_shift(float shift)
+{
+    if (!(shift >= -1.0f && shift <= 1.0f) || fog_state.config.start_shift == shift) {
+        return;
+    }
+    fog_state.config.start_shift = shift;
+    log_info("fog band: its start moved by %.2f, on a scale from the eye to the band's end",
+             (double)shift);
+}
+
 void consider_pixel_fog(uint32_t caps)
 {
     void *device;
@@ -650,7 +660,8 @@ void fog_regime_install(const fog_regime_config_t *config)
      * one of those four asked for the opposite of both. */
     if (!fog_state.config.follow_fov && !fog_state.config.inside_cut &&
         fog_state.config.fog_scale <= 1.0f && !fog_state.config.authored_band &&
-        fog_state.config.band_scale == 1.0f && fog_state.config.min_end_fraction <= 0.0f &&
+        fog_state.config.band_scale == 1.0f && fog_state.config.start_shift == 0.0f &&
+        fog_state.config.min_end_fraction <= 0.0f &&
         fog_state.config.open_seconds <= 0.0f) {
         log_info("nothing here asks for a change to the fog band, so it is left exactly as each "
                  "level authored it");

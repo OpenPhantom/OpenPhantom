@@ -4,6 +4,7 @@
 #include "cheats_no_fog.h"
 #include "fog_band_row.h"
 #include "fog_follow_row.h"
+#include "fog_start_row.h"
 #include "overlay_host_value.h"
 #include "overlay_kit.h"
 
@@ -14,10 +15,12 @@ typedef enum fog_slot {
     FOG_NO_FOG = 0,
     FOG_BAND,
     FOG_BAND_TRACK,
-    FOG_FOLLOW
+    FOG_FOLLOW,
+    FOG_START,
+    FOG_START_TRACK
 } fog_slot_t;
 
-_Static_assert((uint32_t)FOG_FOLLOW + 1u == OVERLAY_FOG_ROW_COUNT,
+_Static_assert((uint32_t)FOG_START_TRACK + 1u == OVERLAY_FOG_ROW_COUNT,
                "the slot enum and OVERLAY_FOG_ROW_COUNT have to end together, or the last "
                "row is either built and never drawn or drawn and never built");
 
@@ -97,7 +100,19 @@ static const overlay_kit_entry_t ROWS[] = {
       .label      = "Fog follows the draw distance",
       .get_on     = fog_follow_row_get,
       .set_on     = fog_follow_row_set,
-      .host_word  = fog_follow_host_word }
+      .host_word  = fog_follow_host_word },
+
+    { .type       = OVERLAY_KIT_NUMBER,
+      .label      = "Fog starts (0 near, 1 normal, 2 far)",
+      .number     = fog_start_row_get,
+      .set_number = fog_start_row_set,
+      .format     = fog_band_row_format,
+      .parse      = fog_band_row_parse,
+      .minimum    = FOG_START_MIN,
+      .maximum    = FOG_START_MAX,
+      .step       = 0.01f,
+      .coarse     = 0.10f,
+      .standard   = fog_start_row_standard }
 };
 
 #define ROW_ENTRIES ((uint32_t)(sizeof ROWS / sizeof ROWS[0]))

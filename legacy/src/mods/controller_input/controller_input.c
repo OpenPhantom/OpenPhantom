@@ -1,6 +1,7 @@
 /* controller_input.c: see controller_input.h for why this exists and why it works this way.
  *
- * No signature, no detour, no patch, no engine memory touched anywhere in this file. Reads the pad
+ * No signature, no detour, no patch, no engine memory touched anywhere in this file; rumble.c
+ * beside it reads four values of the game and writes none. Reads the pad
  * through XInputGetState, Microsoft's own API, not Xidi and not WinMM. Writes out through
  * SendInput, the same mechanism any external macro or accessibility tool uses. Both ends are plain
  * Win32, on this DLL's own dedicated background thread rather than common/frame_hook.h's usual
@@ -21,6 +22,7 @@
 #include "controller_input.h"
 
 #include "look_counts.h"
+#include "rumble.h"
 
 #include "common/host_image.h"
 #include "common/ini.h"
@@ -82,6 +84,9 @@
  * that still lets a small diagonal push through on both axes at once. 0.24 is close to
  * XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE (8689 of 32767, about 0.265) rounded to a plainer default. */
 #define DEFAULT_DEADZONE 0.24f
+
+/* How often the dead zone is read again. */
+#define SETTINGS_PERIOD_MS 1000u
 
 /* Counts per second of synthesised relative mouse movement at full stick deflection, in the same
  * units enhanced_input.dll's own MouseDegreesPerCount scales from. Chosen so that, at that
@@ -355,6 +360,31 @@ static void release_everything_held(const XINPUT_GAMEPAD *pad, int threshold)
     look_counts_reset(&ci_state.look_carry);
 }
 
+/* What stick_apply_radial_deadzone can rescale by: a dead zone of the whole stick leaves none. */
+static bool deadzone_is_usable(float deadzone)
+{
+    return deadzone >= 0.0f && deadzone < 1.0f;
+}
+
+/* The developer menu has a row for the dead zone, so the key is read again while the game runs. A
+ * value out of range leaves the one in force. */
+static void refresh_deadzone(void)
+{
+    static ULONGLONG read_at;
+    const ULONGLONG  now = GetTickCount64();
+    float            deadzone;
+
+    if (now - read_at < SETTINGS_PERIOD_MS) {
+        return;
+    }
+    read_at = now;
+    deadzone = ini_read_float(CONTROLLER_SECTION, "Deadzone", DEFAULT_DEADZONE);
+    if (deadzone != ci_state.config.deadzone && deadzone_is_usable(deadzone)) {
+        ci_state.config.deadzone = deadzone;
+        log_info("the right stick's dead zone is now %.2f", (double)deadzone);
+    }
+}
+
 static void poll_once(void)
 {
     XINPUT_STATE state;
@@ -389,6 +419,7 @@ static void poll_once(void)
            Without it a trigger held at the moment the pad drops out leaves a synthetic Alt down
            in the game, and in whatever gets focus after it, until the pad comes back. */
         release_everything_held(&state.Gamepad, ci_state.config.trigger_threshold);
+        rumble_pad_lost();
         ci_state.pad_connected = false;
         return;
     }
@@ -404,12 +435,15 @@ static void poll_once(void)
        poll itself keeps running, so the pad stays tracked and a return to the game is instant. */
     if (!is_game_foreground()) {
         release_everything_held(&state.Gamepad, ci_state.config.trigger_threshold);
+        rumble_poll((uint32_t)ci_state.config.controller_index, false);
         return;
     }
+    rumble_poll((uint32_t)ci_state.config.controller_index, true);
 
     if (ci_state.config.look_enabled) {
         float x, y;
 
+        refresh_deadzone();
         if (stick_apply_radial_deadzone(state.Gamepad.sThumbRX, state.Gamepad.sThumbRY,
                                         ci_state.config.deadzone, &x, &y)) {
             synthesize_look(x, y, dt);
@@ -420,6 +454,10 @@ static void poll_once(void)
         bool start_down = (state.Gamepad.wButtons & XINPUT_GAMEPAD_START) != 0;
 
         if (start_down && !ci_state.start_was_down) {
+            /* A trigger holds Alt down, and Alt with Escape is Windows' own shortcut that sends
+             * the window behind the others; the game would not hear it as Escape either. The
+             * triggers below take Alt again if they still want it. */
+            set_alt_held(false);
             synthesize_pause_press();
         }
         ci_state.start_was_down = start_down;
@@ -460,7 +498,7 @@ static void load_config(controller_input_config_t *config)
                     config->controller_index);
         config->controller_index = 0;
     }
-    if (!(config->deadzone >= 0.0f) || config->deadzone >= 1.0f) {
+    if (!deadzone_is_usable(config->deadzone)) {
         log_warning("Deadzone=%.3f is out of range (0 to just under 1), using %.3f",
                     (double)config->deadzone, (double)DEFAULT_DEADZONE);
         config->deadzone = DEFAULT_DEADZONE;
@@ -519,17 +557,16 @@ void controller_input_install(void)
                  "here");
         return;
     }
-    if (!ci_state.config.look_enabled && !ci_state.config.pause_enabled &&
-        !ci_state.config.roll_enabled) {
-        log_info("LookEnabled=0, PauseEnabled=0 and RollEnabled=0, nothing for this DLL to do");
-        return;
-    }
+    /* The thread runs even with LookEnabled, PauseEnabled and RollEnabled all off: Rumble can be
+     * switched on while the game runs. */
 
     if (!QueryPerformanceFrequency(&ci_state.qpc_frequency) ||
         ci_state.qpc_frequency.QuadPart == 0) {
         log_error("QueryPerformanceCounter is not available, controller look cannot be timed");
         return;
     }
+
+    rumble_install();
 
     /* The thread runs for the life of the process and nothing stops it: feature DLLs are never
      * unloaded, and the loop owns nothing that has to be released before the process ends. */

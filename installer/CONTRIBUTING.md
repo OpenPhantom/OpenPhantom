@@ -102,7 +102,9 @@ to stand on its own.
 ## What must not appear
 
 * Absolute paths belonging to anyone's machine.
-* A download by the installer, at install time or after it, for any reason.
+* A download by the installer, at install time or after it, for any reason. `update_notice` reads a
+  version number in the game and opens the download page in a browser. It fetches no program, and
+  everything works without it.
 
   There is one exception, and it is bounded. `dist/patch/` is also
   published as a patch archive on its own, and that archive carries no FFmpeg, so a player who

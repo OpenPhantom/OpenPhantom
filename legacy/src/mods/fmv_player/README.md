@@ -135,6 +135,7 @@ does not match switches off the part that needed it and the log says which.
 | `MovieDirectory` | `movies_hd` | Where converted files live, relative to `WMAIN.EXE`. |
 | `Extension` | `mp4` | The file extension to look for. |
 | `Scaling` | `letterbox` | `letterbox` keeps the movie's own shape and puts black bars where the screen differs. `stretch` fills the screen exactly. Anything else reads as `letterbox`. |
+| `SkipLogos` | `0` | `1` leaves out `logo` and `bigape`, the two companies' films in front of the title. The retail player is asked for neither. |
 | `PostMovieHoldMs` | `2500` | How long the overlay stays up, still solid black, after a movie that was played once a level and its player already exist. `0` disables it. See "The post-movie curtain" below. |
 | `PostMovieFadeMs` | `300` | How long the curtain then takes to fade from opaque to transparent before it is destroyed, instead of cutting straight to the game. `0` skips the fade. |
 | `MutePostMovieAudio` | `1` | Suppress the one scripted sound call behind the curtain's own thud. Not a volume mute; dialogue and every other sound path are untouched. See "The post-movie curtain" below. |

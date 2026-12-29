@@ -283,7 +283,7 @@ static void build_gate(free_look_gate_t *gate, uint8_t **out_record, const uint8
      * recentre freeze, the authored-region release and the arm select, is shared and neither
      * driver needs its own copy of any of it. */
     gate->enabled         = free_state->installed &&
-                            (free_state->config.enabled || camera_follow_wants_camera());
+                            (free_look_is_live() || camera_follow_wants_camera());
     gate->record_valid    = (record != NULL);
     gate->module_state    = (record != NULL) ? *(const int32_t *)(record + PLAYER_MODULE_STATE) : 0;
     gate->mode_index      = player_sites_mode_index(free_state->player, record);
@@ -348,7 +348,7 @@ static float camera_without_free_look(void)
      * The switch is there because this is a change in FEEL rather than a repair of a fault. */
     if (!free_state->config.rigid_mouse_look_camera ||
         free_state->camera.last_interp == NULL ||
-        !enhanced_input_is_active() || free_look_is_enabled()) {
+        !enhanced_input_is_active() || free_look_is_live()) {
         view_lead_release();
         return 0.0f;
     }
@@ -473,7 +473,7 @@ static float update_camera_yaw(void)
      * hold is released on every frame free look is off, which is every frame the follow is
      * for. Below this point nothing else asks whether free look itself is on; the gate takes
      * either driver and the wanted yaw is set from whichever it is. */
-    if (!free_look_is_enabled() && !camera_follow_wants_camera()) {
+    if (!free_look_is_live() && !camera_follow_wants_camera()) {
         return camera_without_free_look();
     }
 

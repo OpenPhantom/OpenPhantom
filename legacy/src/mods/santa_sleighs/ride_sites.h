@@ -70,6 +70,7 @@ typedef float (__cdecl *headroom_fn_t)(const float *at, uint32_t groups);
 /* The player's record. */
 #define PLAYER_OBJECT       0x00Cu
 #define PLAYER_MODE         0x060u     /* the mode's list, a pointer, 0x00447A00 */
+#define PLAYER_ACTION       0x064u     /* the action running beside any mode, a routine, or 0 */
 #define PLAYER_STEP         0x074u     /* float, seconds in this step */
 #define PLAYER_MOVES        0x0A0u     /* whether desired is taken over */
 #define PLAYER_DRIVE        0x0A4u     /* float */

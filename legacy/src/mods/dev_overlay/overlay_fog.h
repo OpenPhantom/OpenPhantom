@@ -19,8 +19,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* No fog, the thickness, its slider, what it follows. */
-#define OVERLAY_FOG_ROW_COUNT 4u
+/* No fog, the thickness, its slider, what it follows, where the fog starts, that one's slider. */
+#define OVERLAY_FOG_ROW_COUNT 6u
 
 /* What the group's table draws, so the constant above can be checked against it instead of
  * believed. The rows are a table now (overlay_kit.h) and a number row is two of them. */

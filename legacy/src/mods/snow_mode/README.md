@@ -64,9 +64,12 @@ operand is repointed once at install to a float of this DLL's, which holds 8.0 w
 are off and 3.0e38 while they are on, so every step on a floor that is not water prints. They
 are on while snow is live, the switch is on, and the floor snow is thick enough: `FloorCover`
 times the settling floor factor at least 0.35, since prints on bare or barely white ground
-looked odd in game. The poll decides it once a second, so with `Settle=1` at the default cover
-the prints start about 45 seconds into a level, and with `FloorCover` under 0.35 there are
-none. With it, the print's life (the immediate 4.0 at `0x004385F1`) becomes 14 seconds
+looked odd in game. With `Settle=1` at the default cover the prints start about 45 seconds into a
+level, and with `FloorCover` under 0.35 there are none. This is decided each frame after the level
+has been judged, and a level start puts the prints out, because the player takes steps before the
+first frame is drawn. The Christmas Beta decided it earlier, and an indoor level could get one wet
+print at its start. Under a roof the window is 8.0 again, so no step prints on a floor without
+snow. With the prints on, the print's life (the immediate 4.0 at `0x004385F1`) becomes 14 seconds
 and the number of prints one polygon keeps (the `push 2` at `0x0043AA99`) becomes 6; each is
 checked for its expected value before it is written, and both go back when the switch does.
 The print pool also leaks: `fxprint_tick` (`0x0043A44E`) never frees a static print slot that

@@ -1,10 +1,12 @@
 # Third-party components
 
 Everything under `dist/` except `patch/` and `saves/` is third-party, carried here so the
-installer needs no network, during installation or afterwards. `dist/ffmpeg/ffmpeg.exe` is the
-exact build `convert_movies.ps1` pins, the one the converter would have downloaded on first use,
-so carrying it keeps cutscene conversion offline too. Each is redistributable; this file records
-what they are, what they are under, and what shipping them obliges us to do.
+installer needs no network, during installation or afterwards. (`update_notice`, one of the
+patches, asks once a day whether there is a newer version, and does without when there is no
+network.) `dist/ffmpeg/ffmpeg.exe` is the exact build `convert_movies.ps1` pins, the one the
+converter would have downloaded on first use, so carrying it keeps cutscene conversion offline
+too. Each is redistributable; this file records what they are, what they are under, and what
+shipping them obliges us to do.
 
 The repository's own MIT licence in [../LICENSE](../LICENSE) does **not** cover any of it. The
 patch's own files in `dist/patch/` are this project's; the two libraries compiled into its
@@ -12,7 +14,7 @@ patch's own files in `dist/patch/` are this project's; the two libraries compile
 
 | Component | Version | Licence | Upstream |
 |---|---|---|---|
-| OpenPhantom patch | 1.0.1 | this project's | https://github.com/OpenPhantom/OpenPhantom |
+| OpenPhantom patch | 1.0.2 | this project's | https://github.com/OpenPhantom/OpenPhantom |
 | HACL* (compiled into the patch's `multiplayer.dll`) | commit `504c2987452f87fe44bce9b9f12e19d6e051761f` | MIT | https://github.com/hacl-star/hacl-star |
 | KaRaMeL headers (included by HACL*), Copyright (c) INRIA and Microsoft Corporation | the copy HACL* carries at that commit | Apache 2.0 and MIT | https://github.com/FStarLang/karamel |
 | Mbed TLS with TF-PSA-Crypto (compiled into the patch's `multiplayer.dll`) | 4.1.1 | Apache 2.0, chosen from its dual Apache 2.0 or GPL 2.0 or later | https://github.com/Mbed-TLS/mbedtls |

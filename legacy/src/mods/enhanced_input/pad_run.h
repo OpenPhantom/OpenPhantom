@@ -24,8 +24,16 @@
 
 #include <stdbool.h>
 
+/* Finds the engine's action query. Called once, before pad_run_install and before pad_run_held is
+ * of any use. */
+bool pad_run_resolve(void);
+
 /* Optional. A failure is a named degraded mode, not a refusal: the stick still steers and still
  * carries a magnitude, the player simply keeps whatever gait the Run key gives them. */
 bool pad_run_install(void);
+
+/* Whether the player is holding Run, by a bound key or button or by the stick. False when the
+ * query did not resolve. On the game thread. */
+bool pad_run_held(void);
 
 #endif /* ENHANCED_INPUT_PAD_RUN_H */

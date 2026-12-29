@@ -4,7 +4,7 @@
 ; Everything optional is in the includes at the bottom.
 ;
 ; No game data is compiled in; the game comes off the player's own disc. Everything else this
-; installs is carried inside it, in dist\, and nothing is fetched while it runs or afterwards. That
+; installs is carried inside it, in dist\, and Setup fetches nothing. That
 ; includes FFmpeg, which the cutscene converter would otherwise download on first use.
 ;
 ; Executables carried here: the archive extractor built from src\is3_extract\, FFmpeg for the
@@ -15,6 +15,10 @@
 ; The disc is copied with Flags: external rather than by a helper process; that lets Inno
 ; record every file it wrote. The uninstaller then removes exactly those and leaves the rest, so it
 ; never has to delete the whole directory with the saved games in it.
+;
+; A folder that already holds a whole game can be updated instead: only the patch is written, the disc
+; is not asked for, and the player's settings are carried into the new files. UpdatesOnly is the one
+; answer to whether that is what this run does.
 
 #define GameName "Star Wars Episode I: The Phantom Menace"
 
@@ -56,7 +60,7 @@
 ; what to do with it, so no number decides whether an install is allowed.
 ;
 ; Tagged with an i in front, the prefix the installer has always used. The patch's tag has a v.
-#define AppVer "2.0.1"
+#define AppVer "2.0.2"
 
 ; A name behind the number for a build handed out between two releases, given as
 ; ISCC "/DAppLabel=Beta". A release leaves it out.
@@ -123,9 +127,9 @@ PrivilegesRequired=admin
 ; a restored selection silently leaves every new one unticked. Starting from "everything" each time
 ; is how an update installs the whole patch.
 ;
-; The cost is that somebody who deliberately took less than everything is offered everything again,
-; including the cutscene player and its converter. They are still on the
-; Back button, and nothing installs before the ready page.
+; The cost would be that somebody who deliberately took less than everything is offered everything
+; again. On an update ShowLastChoice in src/kept_settings.iss unticks the parts that were left out last
+; time, and only those, so a new part is still ticked.
 UsePreviousSetupType=no
 
 ; A log is written, always, to the user's temp folder. This installer writes into a folder that
@@ -162,9 +166,9 @@ Name: "german";  MessagesFile: "compiler:Languages\German.isl"
 ; Inno's own welcome text names only the program. This is the one page everybody sees.
 [Messages]
 english.WelcomeLabel1=The OpenPhantom installer {#AppVerText}
-english.WelcomeLabel2=This installs Star Wars Episode I: The Phantom Menace from your own disc, and then the OpenPhantom patches that make it run properly on a current machine.%n%nBy J0nny and Chip-Biscuit.
+english.WelcomeLabel2=This installs Star Wars Episode I: The Phantom Menace from your own disc, and then the OpenPhantom patches that make it run properly on a current machine.%n%nIf the game is already installed, this can update the patches on their own, without the disc.%n%nBy J0nny and Chip-Biscuit.
 german.WelcomeLabel1=Das OpenPhantom Installationsprogramm {#AppVerText}
-german.WelcomeLabel2=Es installiert Star Wars Episode I: Die dunkle Bedrohung von Ihrer eigenen CD und danach die OpenPhantom-Patches, mit denen es auf einem heutigen Rechner sauber läuft.%n%nVon J0nny und Chip-Biscuit.
+german.WelcomeLabel2=Es installiert Star Wars Episode I: Die dunkle Bedrohung von Ihrer eigenen CD und danach die OpenPhantom-Patches, mit denen es auf einem heutigen Rechner sauber läuft.%n%nIst das Spiel schon installiert, können die Patches auch allein aktualisiert werden, ohne die CD.%n%nVon J0nny und Chip-Biscuit.
 
 [Types]
 ; Listed first, so it is the preselected one. Every component row carries "everything", so
@@ -192,33 +196,33 @@ Source: "{#ExtractorExe}"; Flags: dontcopy signonce
 
 ; PrepareToInstall has already produced this from the disc, so by now it exists and Inno copies and
 ; records it like any other file.
-Source: "{tmp}\big.lab"; DestDir: "{app}"; Flags: external ignoreversion
+Source: "{tmp}\big.lab"; DestDir: "{app}"; Flags: external ignoreversion; Check: ReadsDisc
 
-; Everything below is read off the disc at install time. The wizard has already checked that the five
+; Everything below is read off the disc at install time, and none of it on an update. The wizard has already checked that the five
 ; landmarks of a genuine disc are there.
 
 ; The launcher, at the root of the disc.
-Source: "{code:DiscPath}\TPM.EXE"; DestDir: "{app}"; Flags: external ignoreversion
+Source: "{code:DiscPath}\TPM.EXE"; DestDir: "{app}"; Flags: external ignoreversion; Check: ReadsDisc
 
 ; The program itself and the audio and video runtimes beside it. They go into the root of the
 ; installation and not into a BIN folder, because that is where the shortcuts and the registry
 ; entry below expect WMAIN.EXE to be.
 Source: "{code:DiscPath}\GAMEDATA\BIN\*"; DestDir: "{app}"; \
-    Flags: external ignoreversion recursesubdirs createallsubdirs
+    Flags: external ignoreversion recursesubdirs createallsubdirs; Check: ReadsDisc
 
 ; Cutscene audio and music, which the game reads from these two folder names.
 Source: "{code:DiscPath}\GAMEDATA\JCG\*"; DestDir: "{app}\JCG"; \
-    Flags: external ignoreversion recursesubdirs createallsubdirs
+    Flags: external ignoreversion recursesubdirs createallsubdirs; Check: ReadsDisc
 Source: "{code:DiscPath}\GAMEDATA\MUSIC\*"; DestDir: "{app}\MUSIC"; \
-    Flags: external ignoreversion recursesubdirs createallsubdirs
+    Flags: external ignoreversion recursesubdirs createallsubdirs; Check: ReadsDisc
 
 ; The localisation archive, at the root rather than in GOBS. VOICE.LAB is not on every pressing;
 ; some releases keep the spoken lines inside big.lab instead, so it is the one file here allowed
 ; to be absent, and this is the only place in the tree where that flag is correct.
 Source: "{code:DiscPath}\GAMEDATA\GOBS\LOCALIZE.LAB"; DestDir: "{app}"; \
-    Flags: external ignoreversion
+    Flags: external ignoreversion; Check: ReadsDisc
 Source: "{code:DiscPath}\GAMEDATA\GOBS\VOICE.LAB"; DestDir: "{app}"; \
-    Flags: external ignoreversion skipifsourcedoesntexist
+    Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
 
 ; The whole data tree a second time, under its own name. This is what lets the game run without
 ; the disc in the drive: the registry entry below points its CD path at the installation folder,
@@ -232,24 +236,24 @@ Source: "{code:DiscPath}\GAMEDATA\GOBS\VOICE.LAB"; DestDir: "{app}"; \
 ;               so it cannot be unpacked and nothing reads it.
 Source: "{code:DiscPath}\GAMEDATA\*"; DestDir: "{app}\GAMEDATA"; \
     Excludes: "\GOBS\BIG.Z,\GOBS\MENACE.DAT"; \
-    Flags: external ignoreversion recursesubdirs createallsubdirs
+    Flags: external ignoreversion recursesubdirs createallsubdirs; Check: ReadsDisc
 
 ; ---- support files from the disc's INSTALL folder ----------------------------------------------
 ; Named one by one rather than copied wholesale, because that folder also holds the original
 ; 16-bit setup program, which must not end up in the installation. Which of them a given pressing
 ; carries varies, so each may be absent.
-Source: "{code:DiscPath}\INSTALL\DSETUP.DLL";   DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\DSETUP16.DLL"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\DSETUP32.DLL"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\INSTDX50.EXE"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\LAUNCHER.INI"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\LICENSE.TXT";  DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\README.RTF";   DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\README.TXT";   DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist isreadme
-Source: "{code:DiscPath}\INSTALL\REGISTER.EXE"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\SYSCHECK.EXE"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\SYSCHECK.INI"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
-Source: "{code:DiscPath}\INSTALL\WEBSITE.EXE";  DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist
+Source: "{code:DiscPath}\INSTALL\DSETUP.DLL";   DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\DSETUP16.DLL"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\DSETUP32.DLL"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\INSTDX50.EXE"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\LAUNCHER.INI"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\LICENSE.TXT";  DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\README.RTF";   DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\README.TXT";   DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist isreadme; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\REGISTER.EXE"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\SYSCHECK.EXE"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\SYSCHECK.INI"; DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
+Source: "{code:DiscPath}\INSTALL\WEBSITE.EXE";  DestDir: "{app}"; Flags: external ignoreversion skipifsourcedoesntexist; Check: ReadsDisc
 
 [Registry]
 ; What the game itself reads. The installer runs in 32-bit mode, so these land under WOW6432Node
@@ -324,13 +328,13 @@ Name: "{commondesktop}\{#ShortcutName}"; Filename: "{app}\WMAIN.EXE"; WorkingDir
 #include "src\openphantom_patch.iss"
 #include "src\dsoal.iss"
 #include "src\complete_saves.iss"
-#include "src\game_defaults.iss"
 
 [CustomMessages]
 english.DiscPageCaption=Find your game disc
 english.DiscPageDescription=This installer contains no game data
 english.DiscPageText=You need your own disc of Star Wars Episode I: The Phantom Menace, or an image of it.%n%nPick the top folder of the disc. That is the one holding TPM.EXE and GAMEDATA.
 english.DiscPageLabel=Disc or mounted image:
+english.PackedGame=This disc cannot be patched.%n%nIts game program, WMAIN.EXE, is packed differently from the English release, and the patches cannot read it. The Italian release is known to be like this.%n%nThis has worked for another language: install from an English disc, then copy LOCALIZE.LAB and, if it is there, VOICE.LAB from GAMEDATA\GOBS on this disc into the game folder. That brings back the text and voices of your language.%n%nInstall from this disc anyway?
 english.NotADisc=This folder is not the game disc.%n%nThese are missing:%n%n%1%nPick the top folder of the disc, not a folder inside it.
 english.TypeEverything=Full installation, everything
 english.TypeFull=The patched game, without the extras
@@ -346,6 +350,7 @@ english.CompFov=Adjustable field of view, with a slider in the video options
 english.CompHud=Display and text are no longer stretched on wide screens
 english.CompInput=New input options, for example free look and sideways movement
 english.CompController=Controller support: right stick looks, Start pauses, the triggers roll
+english.CompUpdateNotice=Tells you when a newer version is out. Asks GitHub once a day, installs nothing
 english.CompDialogueAnim=Stops a talking character's head animation carrying into the next line
 english.CompDialogueMenu=Keeps a conversation open while the character's first line is still being spoken, instead of releasing you and repeating it
 english.CompCameraHandback=Gives the camera back when a conversation ends, instead of leaving it stuck on that shot
@@ -358,6 +363,7 @@ english.CompDevOverlay=New developer panel with the cheats
 english.CompFmvPlayer=Plays the cutscenes as MP4 and installs the tools for it
 english.CompFmvRuntime=The player needed for that. Carried in this installer
 english.CompViewDist=Fog now hides the draw distance (nicer at a higher FOV)
+english.CompSky=Skies behind the levels, picked in the developer panel, and those of levels made in the editor. Off until you pick one
 english.CompDismember=Lightsaber dismemberment (mod)
 english.CompCrashRep=Writes a crash report
 english.CompSoundLife=Fixes a save and load crash
@@ -368,18 +374,19 @@ english.CompDsoal=Restores the 3D sound audio option
 english.DsoundTaken=A different dsound.dll is already in the game folder and could not be moved aside:%n%n      %1%n%nNothing was installed. Sound support needs that exact name, and this installer never deletes a file it did not put there.%n%nUsually the game is still running. Close it and start again, or go back and untick sound support.
 english.OldWrapperFailed=An earlier version of this installer put the controller wrapper here, and it could not be moved aside:%n%n      %1%n%nEverything is installed and the game runs. On most machines that old file is never loaded and nothing is wrong.%n%nUsually the game is still running. If your controller behaves oddly, close the game and rename that file yourself.
 english.CompSaves=Saved games, one at the start of each chapter (for the shipped levels; a modded level needs a new game)
-english.CompGameDefaults=Starting settings: a PlayStation-style controller layout and 1920x1080. Overwrites your own bindings if you have any
 english.SavesFailed=Not all of the saved games could be copied into:%n%n      %1%n%nEverything else is installed and the game runs. Your own saved games were not touched.%n%nUsually the folder is write protected or the game is still running.
 english.ReinstallCaption=The game is already installed here
 english.ReinstallDescription=What should happen to it?
-english.ReinstallText=There is already an installation in:%n%n      %1%n%nIt may hold patches from elsewhere. Those often use the same file names as ours. Then ours are installed but never run.%n%nA fresh folder is the only one where you know what is in it. Your saved games and settings are kept either way.
-english.ReinstallClean=Delete it first, then install fresh (recommended)
-english.ReinstallOver=Install over it and keep what is already there
+english.ReinstallText=The game is already in:%n%n      %1%n%nAn update brings in the new patches and leaves the rest as it is: your saved games, your settings, your controls and your converted films. You do not need the disc.%n%nThe other choices install the game again from the disc. A fresh folder is the only one where you know what is in it, which helps if patches from elsewhere were put there.
+english.ReinstallTextParts=There is already an installation in:%n%n      %1%n%nParts of the game are missing there, so it cannot be updated and has to be installed from the disc.%n%nIt may hold patches from elsewhere. Those often use the same file names as ours. Then ours are installed but never run. A fresh folder is the only one where you know what is in it. Your saved games and settings are kept either way.
+english.ReinstallUpdate=Update the patches and keep everything else, no disc needed (recommended)
+english.ReinstallClean=Delete it first, then install fresh from the disc
+english.ReinstallOver=Install over it from the disc and keep what is already there
 english.ReinstallElsewhere=Install into a different folder instead
 english.ReinstallBrowse=Choose the folder to install into
 english.RemoveFailed=The installation in %1 could not be deleted.%n%nNothing was installed and your saved games are untouched.%n%nUsually the game is still running. Close it and start again.
-english.ConfirmClean=Everything in this folder will be deleted:%n%n      %1%n%nKept and put back afterwards: your saved games, your settings in obi.ini, your converted cutscenes, and your current ini files under the ending .previous.%n%nEverything else is gone, including files other patches left there. This cannot be undone.%n%nDelete the folder and install fresh?
-english.WrapperFound=The game folder already has a different graphics wrapper:%n%n%1%nTwo wrappers cannot work side by side. They use the same file names, so the game reaches only one of them and the other is never asked. Nothing reports this. You simply get settings that do nothing.%n%nDelete the installation first and install fresh? Your saved games, settings and converted cutscenes are kept.%n%nIf you choose No, nothing changes and our graphics wrapper cannot be installed. Untick it on the next page to keep yours.
+english.ConfirmClean=Everything in this folder will be deleted:%n%n      %1%n%nKept and put back afterwards: your saved games, your settings in obi.ini, your saved controls in my_controls.ini, your converted cutscenes, and your current ini files under the ending .previous.%n%nEverything else is gone, including files other patches left there. This cannot be undone.%n%nDelete the folder and install fresh?
+english.WrapperFound=The game folder already has a different graphics wrapper:%n%n%1%nTwo wrappers cannot work side by side. They use the same file names, so the game reaches only one of them and the other is never asked. Nothing reports this. You simply get settings that do nothing.%n%nDelete the installation first and install fresh from the disc? Your saved games, settings and converted cutscenes are kept.%n%nIf you choose No, nothing changes and our graphics wrapper cannot be installed. Untick it on the next page to keep yours.
 english.WrapperBlocks=Our graphics wrapper cannot be installed over the one that is already there:%n%n%1%nReplacing it would break a working setup that is not ours. Nothing was installed.%n%nGo back one page and untick the graphics wrapper. Or close Setup, move that file away yourself, and start again.%n%nEverything else in the patch installs either way.
 english.PreserveFailed=Your current ini files could not be backed up in:%n%n      %1%n%nNothing was installed. This version replaces them with its own and keeps yours under the ending .previous, so it stops rather than overwrite a file it could not back up first.%n%nUsually the folder is write protected or the game is still running.
 english.MoviePageCaption=Cutscene quality
@@ -437,6 +444,7 @@ german.DiscPageCaption=Spiel-CD suchen
 german.DiscPageDescription=Dieses Installationsprogramm enthält keine Spieldaten
 german.DiscPageText=Sie brauchen Ihre eigene CD von Star Wars Episode I: Die dunkle Bedrohung oder ein Abbild davon.%n%nWählen Sie das oberste Verzeichnis der CD. Das ist das mit TPM.EXE und GAMEDATA darin.
 german.DiscPageLabel=CD oder eingebundenes Abbild:
+german.PackedGame=Diese CD kann nicht gepatcht werden.%n%nIhr Spielprogramm, die WMAIN.EXE, ist anders verpackt als in der englischen Fassung, und die Patches können es nicht lesen. Bekannt ist das von der italienischen Ausgabe.%n%nBei einer anderen Sprachfassung hat dieser Weg geholfen: Installieren Sie von einer englischen CD. Kopieren Sie danach LOCALIZE.LAB und, falls vorhanden, VOICE.LAB aus GAMEDATA\GOBS dieser CD in das Spielverzeichnis. Das bringt die Texte und Stimmen Ihrer Sprache zurück.%n%nTrotzdem von dieser CD installieren?
 german.NotADisc=Dieses Verzeichnis ist nicht die Spiel-CD.%n%nDas fehlt:%n%n%1%nWählen Sie das oberste Verzeichnis der CD, nicht eines darin.
 german.TypeEverything=Vollständige Installation, alles
 german.TypeFull=Das gepatchte Spiel, ohne die Extras
@@ -452,6 +460,7 @@ german.CompFov=Einstellbares Sichtfeld, mit einem Regler in den Videooptionen
 german.CompHud=Anzeige und Schrift werden auf breiten Bildschirmen nicht mehr verzerrt
 german.CompInput=Neue Eingabeoptionen, z. B. freie Sicht und Seitwärtsbewegungen
 german.CompController=Controller-Unterstützung: rechter Stick blickt, Start pausiert, die Trigger rollen
+german.CompUpdateNotice=Sagt Ihnen, wenn eine neuere Version erschienen ist. Fragt einmal am Tag bei GitHub nach, installiert nichts
 german.CompDialogueAnim=Beendet die Sprechanimation einer Figur, sobald die nächste Zeile beginnt
 german.CompDialogueMenu=Hält ein Gespräch offen, solange die erste Zeile der Figur noch gesprochen wird, statt es abzubrechen und die Zeile zu wiederholen
 german.CompCameraHandback=Gibt die Kamera nach einem Gespräch wieder frei, statt sie auf der Szeneneinstellung stehen zu lassen
@@ -464,6 +473,7 @@ german.CompDevOverlay=Neues Entwicklerfenster mit den Cheats
 german.CompFmvPlayer=Spielt die Zwischensequenzen als MP4 und installiert die Werkzeuge dafür
 german.CompFmvRuntime=Der dafür nötige Abspieler. In diesem Installationsprogramm enthalten
 german.CompViewDist=Nebel verdeckt jetzt die Draw-Distance (bei höherem FOV schöner)
+german.CompSky=Himmel hinter den Levels, wählbar im Entwicklerfenster, und der Himmel von Levels aus dem Editor. Aus, bis Sie einen wählen
 german.CompDismember=Lichtschwert-Amputation (Mod)
 german.CompCrashRep=Schreibt einen Absturzbericht
 german.CompSoundLife=Behebt einen Absturz beim Speichern und Laden
@@ -474,18 +484,19 @@ german.CompDsoal=Wiederherstellung der 3D-Klang-Audio-Option
 german.DsoundTaken=Im Spielverzeichnis liegt bereits eine fremde dsound.dll, die nicht beiseitegelegt werden konnte:%n%n      %1%n%nEs wurde nichts installiert. Die Klang-Unterstützung braucht genau diesen Namen, und dieses Installationsprogramm löscht keine Datei, die es nicht selbst angelegt hat.%n%nMeist läuft das Spiel noch. Beenden Sie es und starten Sie erneut, oder gehen Sie zurück und wählen Sie die Klang-Unterstützung ab.
 german.OldWrapperFailed=Eine frühere Fassung dieses Installationsprogramms hat den Controller-Wrapper hier abgelegt, und er konnte nicht beiseitegelegt werden:%n%n      %1%n%nAlles ist installiert und das Spiel läuft. Auf den meisten Rechnern wird diese alte Datei nie geladen und es ist nichts kaputt.%n%nMeist läuft das Spiel noch. Falls sich Ihr Controller seltsam verhält, beenden Sie das Spiel und benennen Sie die Datei selbst um.
 german.CompSaves=Spielstände, je einer zu Beginn jedes Kapitels (für die mitgelieferten Level; ein modifizierter Level braucht ein neues Spiel)
-german.CompGameDefaults=Startwerte: eine Controller-Belegung im PlayStation-Stil und 1920x1080. Überschreibt vorhandene eigene Belegungen
 german.SavesFailed=Es konnten nicht alle Spielstände kopiert werden nach:%n%n      %1%n%nAlles Übrige ist installiert und das Spiel läuft. Ihre eigenen Spielstände wurden nicht angetastet.%n%nMeist ist das Verzeichnis schreibgeschützt oder das Spiel läuft noch.
 german.ReinstallCaption=Das Spiel ist hier bereits installiert
 german.ReinstallDescription=Was soll damit geschehen?
-german.ReinstallText=In diesem Verzeichnis liegt bereits eine Installation:%n%n      %1%n%nDort können Patches aus anderer Quelle liegen. Die benutzen oft dieselben Dateinamen wie unsere. Dann werden unsere zwar installiert, laufen aber nie.%n%nNur bei einem frischen Verzeichnis wissen Sie, was darin ist. Ihre Spielstände und Einstellungen bleiben in beiden Fällen erhalten.
-german.ReinstallClean=Zuerst löschen, dann frisch installieren (empfohlen)
-german.ReinstallOver=Darüber installieren und alles Vorhandene stehen lassen
+german.ReinstallText=Das Spiel liegt bereits in:%n%n      %1%n%nEine Aktualisierung bringt die neuen Patches und lässt alles Übrige, wie es ist: Ihre Spielstände, Ihre Einstellungen, Ihre Steuerung und Ihre umgewandelten Filme. Die CD brauchen Sie dafür nicht.%n%nDie anderen Möglichkeiten installieren das Spiel erneut von der CD. Nur bei einem frischen Verzeichnis wissen Sie, was darin ist. Das hilft, wenn dort Patches aus anderer Quelle liegen.
+german.ReinstallTextParts=In diesem Verzeichnis liegt bereits eine Installation:%n%n      %1%n%nDort fehlen Teile des Spiels. Es kann deshalb nicht aktualisiert werden und muss von der CD installiert werden.%n%nDort können Patches aus anderer Quelle liegen. Die benutzen oft dieselben Dateinamen wie unsere. Dann werden unsere zwar installiert, laufen aber nie. Nur bei einem frischen Verzeichnis wissen Sie, was darin ist. Ihre Spielstände und Einstellungen bleiben in beiden Fällen erhalten.
+german.ReinstallUpdate=Die Patches aktualisieren und alles Übrige behalten, ohne CD (empfohlen)
+german.ReinstallClean=Zuerst löschen, dann frisch von der CD installieren
+german.ReinstallOver=Von der CD darüber installieren und alles Vorhandene stehen lassen
 german.ReinstallElsewhere=Stattdessen in ein anderes Verzeichnis installieren
 german.ReinstallBrowse=Wählen Sie das Verzeichnis, in das installiert werden soll
 german.RemoveFailed=Die Installation in %1 konnte nicht gelöscht werden.%n%nEs wurde nichts installiert und Ihre Spielstände sind unberührt.%n%nMeist läuft das Spiel noch. Beenden Sie es und starten Sie erneut.
-german.ConfirmClean=Der gesamte Inhalt dieses Verzeichnisses wird gelöscht:%n%n      %1%n%nAufbewahrt und danach zurückgelegt: Ihre Spielstände, Ihre Einstellungen in der obi.ini, Ihre umgewandelten Zwischensequenzen und Ihre jetzigen ini-Dateien mit der Endung .previous.%n%nAlles Übrige ist weg, auch was andere Patches dort abgelegt haben. Das lässt sich nicht rückgängig machen.%n%nVerzeichnis löschen und frisch installieren?
-german.WrapperFound=Im Spielverzeichnis liegt bereits ein anderer Grafik-Wrapper:%n%n%1%nZwei Wrapper können nicht nebeneinander arbeiten. Sie benutzen dieselben Dateinamen, das Spiel erreicht also nur einen von beiden und der andere wird nie gefragt. Gemeldet wird das nirgends. Sie bekommen einfach Einstellungen, die nichts bewirken.%n%nDie Installation zuerst löschen und frisch installieren? Ihre Spielstände, Einstellungen und umgewandelten Filme bleiben erhalten.%n%nBei Nein bleibt alles wie es ist, und unser Grafik-Wrapper kann nicht installiert werden. Wählen Sie ihn auf der nächsten Seite ab, um Ihren zu behalten.
+german.ConfirmClean=Der gesamte Inhalt dieses Verzeichnisses wird gelöscht:%n%n      %1%n%nAufbewahrt und danach zurückgelegt: Ihre Spielstände, Ihre Einstellungen in der obi.ini, Ihre gespeicherte Steuerung in der my_controls.ini, Ihre umgewandelten Zwischensequenzen und Ihre jetzigen ini-Dateien mit der Endung .previous.%n%nAlles Übrige ist weg, auch was andere Patches dort abgelegt haben. Das lässt sich nicht rückgängig machen.%n%nVerzeichnis löschen und frisch installieren?
+german.WrapperFound=Im Spielverzeichnis liegt bereits ein anderer Grafik-Wrapper:%n%n%1%nZwei Wrapper können nicht nebeneinander arbeiten. Sie benutzen dieselben Dateinamen, das Spiel erreicht also nur einen von beiden und der andere wird nie gefragt. Gemeldet wird das nirgends. Sie bekommen einfach Einstellungen, die nichts bewirken.%n%nDie Installation zuerst löschen und frisch von der CD installieren? Ihre Spielstände, Einstellungen und umgewandelten Filme bleiben erhalten.%n%nBei Nein bleibt alles wie es ist, und unser Grafik-Wrapper kann nicht installiert werden. Wählen Sie ihn auf der nächsten Seite ab, um Ihren zu behalten.
 german.WrapperBlocks=Unser Grafik-Wrapper kann nicht über den vorhandenen installiert werden:%n%n%1%nIhn zu ersetzen würde eine funktionierende Einrichtung zerstören, die nicht uns gehört. Es wurde nichts installiert.%n%nGehen Sie eine Seite zurück und wählen Sie den Grafik-Wrapper ab. Oder beenden Sie die Installation, schieben Sie die Datei selbst weg und starten Sie erneut.%n%nAlles Übrige des Patches wird in beiden Fällen installiert.
 german.PreserveFailed=Ihre jetzigen ini-Dateien konnten nicht gesichert werden in:%n%n      %1%n%nEs wurde nichts installiert. Diese Fassung ersetzt sie durch ihre eigenen und legt Ihre mit der Endung .previous daneben. Deshalb bricht sie ab, statt eine Datei zu überschreiben, die sie vorher nicht sichern konnte.%n%nMeist ist das Verzeichnis schreibgeschützt oder das Spiel läuft noch.
 german.MoviePageCaption=Qualität der Zwischensequenzen
@@ -566,6 +577,12 @@ const
   DRIVE_FIXED     = 3;
   DRIVE_CDROM     = 5;
 
+  { The rows of the page that asks what happens to an installation already there. }
+  EXISTING_UPDATE    = 0;
+  EXISTING_CLEAN     = 1;
+  EXISTING_OVER      = 2;
+  EXISTING_ELSEWHERE = 3;
+
 var
   DiscPage: TInputDirWizardPage;
   ReinstallPage: TInputOptionWizardPage;
@@ -583,6 +600,29 @@ var
     settings file and converts nothing: the patch sizes the menus from that resolution as it runs. }
   StartSizePage: TInputOptionWizardPage;
   StartSizeEdit: TNewEdit;
+  StartSizeFolder: String;   { the folder the page was last preselected for }
+
+  { True when this run found an engine_fixes.ini in the folder. Without it an engine_fixes.ini.previous
+    lying there is from some earlier run, and its settings are not the ones last played with. }
+  FoundPatchSettings: Boolean;
+
+  { Settled once, before anything is written. From then on the folder answers differently: a game that
+    is being installed fresh becomes a whole game part of the way through the file rows. }
+  RunIsSettled, RunIsUpdate: Boolean;
+
+  { True when the audio wrapper was there before this run. }
+  HadSoundWrapper: Boolean;
+
+  { True when the last run put the chapter saves here. Asked before anything is written, because Setup
+    replaces its own record of the last run before the saves are copied. }
+  HadCompleteSaves: Boolean;
+
+  { True while the component page shows what the last run left out. }
+  ShowsLastChoice: Boolean;
+
+  { True when an earlier run gave D-pad up back under Wine. Read before anything is installed,
+    because Setup writes this run's own mark before the settings are touched. }
+  DpadUpGivenBack: Boolean;
 
   { Both are written into engine_fixes.ini after it has been installed, because the row that installs
     it replaces the file. }
@@ -655,7 +695,7 @@ end;
   question, but Inno's [Code] cannot call an export by address and this answer is good enough for
   the one thing it decides here.
 
-  There is exactly one caller, ApplyWinePovFix. An earlier version of this function skipped both
+  It decides one thing, GivesDpadUpBack. An earlier version of this function skipped both
   conversion pages under Wine, because both converters were PowerShell and Wine ships none; that is
   gone, because the converter is now a native executable Wine runs exactly as Windows does. }
 function RunningUnderWine: Boolean;
@@ -775,28 +815,29 @@ procedure InitializeWizard;
 var
   Found: String;
 begin
-  DiscPage := CreateInputDirPage(
+  { Only shown when the target folder already holds a game; see ShouldSkipPage. Before the
+    disc page, because an update does not need the disc. }
+  ReinstallPage := CreateInputOptionPage(
     wpSelectDir,
+    ExpandConstant('{cm:ReinstallCaption}'),
+    ExpandConstant('{cm:ReinstallDescription}'),
+    '',
+    True,
+    False);
+  ReinstallPage.Add(ExpandConstant('{cm:ReinstallUpdate}'));
+  ReinstallPage.Add(ExpandConstant('{cm:ReinstallClean}'));
+  ReinstallPage.Add(ExpandConstant('{cm:ReinstallOver}'));
+  ReinstallPage.Add(ExpandConstant('{cm:ReinstallElsewhere}'));
+  ReinstallPage.SelectedValueIndex := EXISTING_UPDATE;
+
+  DiscPage := CreateInputDirPage(
+    ReinstallPage.ID,
     ExpandConstant('{cm:DiscPageCaption}'),
     ExpandConstant('{cm:DiscPageDescription}'),
     ExpandConstant('{cm:DiscPageText}'),
     False,
     '');
   DiscPage.Add(ExpandConstant('{cm:DiscPageLabel}'));
-
-  { Only shown when the target folder already holds a game; see ShouldSkipPage. The first option
-    is preselected because it is the one that produces a folder whose contents are all known. }
-  ReinstallPage := CreateInputOptionPage(
-    DiscPage.ID,
-    ExpandConstant('{cm:ReinstallCaption}'),
-    ExpandConstant('{cm:ReinstallDescription}'),
-    '',
-    True,
-    False);
-  ReinstallPage.Add(ExpandConstant('{cm:ReinstallClean}'));
-  ReinstallPage.Add(ExpandConstant('{cm:ReinstallOver}'));
-  ReinstallPage.Add(ExpandConstant('{cm:ReinstallElsewhere}'));
-  ReinstallPage.SelectedValueIndex := 0;
 
   { The original size is preselected because upscaling a 1999 Bink source adds no detail and spends
     the space on compression artefacts. The larger sizes are offered anyway. }
@@ -871,9 +912,11 @@ begin
   { Assigned after the text above, so filling in the default does not tick the option. }
   FpsEdit.OnChange := @FpsEditChanged;
 
-  { The player's own screen is preselected, because it is what almost everybody wants and there is
-    no reason to make somebody read their own resolution off a label. The fixed sizes below it are
-    for setting up on one machine and playing on another. }
+  { The player's own screen is preselected for a new installation, because it is what almost
+    everybody wants and there is no reason to make somebody read their own resolution off a label.
+    The fixed sizes below it are for setting up on one machine and playing on another. A folder
+    that already has a resolution of the player's starts on the last row instead, see
+    PreselectStartSize. }
   StartSizePage := CreateInputOptionPage(
     FpsPage.ID,
     ExpandConstant('{cm:StartSizePageCaption}'),
@@ -929,26 +972,149 @@ begin
   Result := FileExists(AddBackslash(Dir) + 'WMAIN.EXE');
 end;
 
+{ A folder with the whole game in it, so that the patches are all it can be missing. The archive and
+  the data tree are what the disc is needed for. }
+function WholeGameIsAt(const Dir: String): Boolean;
+var
+  Base: String;
+begin
+  Base := AddBackslash(Dir);
+  Result := GameIsInstalledAt(Dir) and FileExists(Base + 'big.lab') and
+            FileExists(Base + 'LOCALIZE.LAB') and DirExists(Base + 'GAMEDATA');
+end;
+
+{ True when this run writes the patches and nothing else. }
+function UpdatesOnly: Boolean;
+begin
+  if RunIsSettled then
+    Result := RunIsUpdate
+  else
+    Result := (ReinstallPage.SelectedValueIndex = EXISTING_UPDATE) and
+              WholeGameIsAt(ExpandConstant('{app}'));
+end;
+
+{ The Check on every file row that comes off the disc. }
+function ReadsDisc: Boolean;
+begin
+  Result := not UpdatesOnly;
+end;
+
+{ True when this run carries the player's settings over, so nothing is asked that they already
+  answered. A game that never had the patches has no settings of theirs, and is asked. }
+function KeepsSettings: Boolean;
+begin
+  if RunIsSettled then
+    Result := RunIsUpdate and FoundPatchSettings
+  else
+    Result := UpdatesOnly and FileExists(ExpandConstant('{app}\engine_fixes.ini'));
+end;
+
+{ True when an update finds films that were converted before. A MovieDirectory of the player's own
+  counts without a look inside: whoever set it has arranged their films by hand. }
+function KeepsFilms: Boolean;
+var
+  Rec: TFindRec;
+  Folder: String;
+begin
+  Result := False;
+  if not KeepsSettings then
+    Exit;
+
+  Folder := GetIniString('fmv_player', 'MovieDirectory', 'movies_hd',
+                         ExpandConstant('{app}\engine_fixes.ini'));
+  if CompareText(Folder, 'movies_hd') <> 0 then
+    Result := True
+  else if FindFirst(ExpandConstant('{app}\movies_hd\*.mp4'), Rec) then begin
+    FindClose(Rec);
+    Result := True;
+  end;
+end;
+
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
   Result := False;
   if PageID = ReinstallPage.ID then
     Result := not GameIsInstalledAt(ExpandConstant('{app}'))
+  else if PageID = DiscPage.ID then
+    Result := UpdatesOnly
   else if PageID = MoviePage.ID then
-    Result := not WizardIsComponentSelected('patch\fmv_player')
+    Result := KeepsFilms or not WizardIsComponentSelected('patch\fmv_player')
   else if PageID = ScalingPage.ID then
     { Asked whenever the player is installed, including when nothing is being converted now: the
       setting is read at playback, so it applies to files converted later or by hand. }
-    Result := not WizardIsComponentSelected('patch\fmv_player')
+    Result := KeepsSettings or not WizardIsComponentSelected('patch\fmv_player')
   else if PageID = FpsPage.ID then
-    Result := not WizardIsComponentSelected('patch\framerate_fix')
+    Result := KeepsSettings or not WizardIsComponentSelected('patch\framerate_fix')
   else if PageID = StartSizePage.ID then
-    Result := not WizardIsComponentSelected('patch\enhanced_resolution');
+    Result := KeepsSettings or not WizardIsComponentSelected('patch\enhanced_resolution');
 end;
 
+{ The first row is an update only where there is a whole game. Anywhere else it is out of reach on the
+  page, and a silent run that never saw the page takes the clean installation it always took. }
 function WantsCleanReinstall: Boolean;
 begin
-  Result := GameIsInstalledAt(ExpandConstant('{app}')) and (ReinstallPage.SelectedValueIndex = 0);
+  Result := GameIsInstalledAt(ExpandConstant('{app}')) and (not UpdatesOnly) and
+            (ReinstallPage.SelectedValueIndex <> EXISTING_OVER);
+end;
+
+{ What the last run in this folder left in Windows' own list of programs, or '' for another folder's.
+  Inno writes these values itself. }
+function LastRunValue(const Name: String): String;
+var
+  Key, Folder: String;
+begin
+  Result := '';
+  { The setup section doubles the opening brace, and the key has one. }
+  Key := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' +
+         Copy('{#SetupSetting("AppId")}', 2, 100) + '_is1';
+  if not RegQueryStringValue(HKEY_AUTO, Key, 'Inno Setup: App Path', Folder) then
+    Exit;
+  if CompareText(RemoveBackslashUnlessRoot(Folder),
+                 RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0 then
+    RegQueryStringValue(HKEY_AUTO, Key, 'Inno Setup: ' + Name, Result);
+end;
+
+{ True when Name stands in a list of components as Inno keeps it. }
+function ListHas(const List, Name: String): Boolean;
+begin
+  Result := Pos(',' + Lowercase(Name) + ',', ',' + Lowercase(List) + ',') > 0;
+end;
+
+{ Unticks, for an update, what the player left out last time. A component that is new since then stands
+  in neither of the two lists and stays ticked, so an update brings it in.
+
+  Somebody who left the whole patch out last time and now asks for an update wants the patch. }
+procedure ShowLastChoice;
+var
+  Rest, Names: String;
+  Split: Integer;
+begin
+  Rest := LastRunValue('Deselected Components');
+  if (Rest = '') or ListHas(Rest, 'patch') then
+    Exit;
+
+  Names := '';
+  Rest := Rest + ',';
+  while Rest <> '' do begin
+    Split := Pos(',', Rest);
+    if Split > 1 then begin
+      if Names <> '' then
+        Names := Names + ',';
+      Names := Names + '!' + Copy(Rest, 1, Split - 1);
+    end;
+    Rest := Copy(Rest, Split + 1, Length(Rest));
+  end;
+  WizardSelectComponents(Names);
+  ShowsLastChoice := True;
+  Log('update: left out as last time: ' + Names);
+end;
+
+{ And back to everything when the player returns and picks another way. }
+procedure ForgetLastChoice;
+begin
+  if ShowsLastChoice then
+    WizardSelectComponents('*patch,complete_saves');
+  ShowsLastChoice := False;
 end;
 
 { True when the file contains Marker. }
@@ -1027,15 +1193,70 @@ begin
   AddIfPresent(Base, 'ddraw.ini',       Result);
 end;
 
+{ Starts the resolution page on "Leave the setting as it is" when the game in this folder already has
+  a resolution of the player's, so a reinstall that is clicked through keeps it. 640x480 is the
+  engine's own start and counts as none.
+
+  Once per folder, so an answer given on the page is still there when somebody comes back to it. }
+procedure PreselectStartSize;
+var
+  Ini: String;
+begin
+  if CompareText(StartSizeFolder, ExpandConstant('{app}')) = 0 then
+    Exit;
+  StartSizeFolder := ExpandConstant('{app}');
+
+  Ini := StartSizeFolder + '\obi.ini';
+  if (GetIniInt('options', 'screen_width', 0, 0, 65535, Ini) > 640) and
+     (GetIniInt('options', 'screen_height', 0, 0, 65535, Ini) > 480) then
+    StartSizePage.SelectedValueIndex := 5
+  else
+    StartSizePage.SelectedValueIndex := 0;
+end;
+
+{ Fills in the page for the folder it is about, which is only known once the directory page has been
+  passed. }
+procedure RefreshReinstallPage;
+var
+  Dir: String;
+  Shown: String;
+  Whole: Boolean;
+  Below: Integer;
+begin
+  Dir := WizardDirValue;
+  Whole := WholeGameIsAt(Dir);
+
+  { A long path is shortened in the middle, so that it takes one line and the height below is right. }
+  Shown := MinimizePathName(
+    Dir, ReinstallPage.SubCaptionLabel.Font, ReinstallPage.SurfaceWidth - ScaleX(48));
+  if Whole then
+    ReinstallPage.SubCaptionLabel.Caption := UserMessage('ReinstallText', Shown)
+  else
+    ReinstallPage.SubCaptionLabel.Caption := UserMessage('ReinstallTextParts', Shown);
+
+  { The page was made with no text, so its label is one line high. It grows to fit what it says now,
+    and the choices go below it. }
+  ReinstallPage.SubCaptionLabel.AdjustHeight;
+  Below := ReinstallPage.SubCaptionLabel.Top + ReinstallPage.SubCaptionLabel.Height + ScaleY(12);
+  ReinstallPage.CheckListBox.Top := Below;
+  ReinstallPage.CheckListBox.Height := ReinstallPage.SurfaceHeight - Below;
+
+  ReinstallPage.CheckListBox.ItemEnabled[EXISTING_UPDATE] := Whole;
+  if (not Whole) and (ReinstallPage.SelectedValueIndex = EXISTING_UPDATE) then
+    ReinstallPage.SelectedValueIndex := EXISTING_CLEAN;
+end;
+
 procedure CurPageChanged(CurPageID: Integer);
 var
   Found: String;
 begin
+  if CurPageID = StartSizePage.ID then begin
+    PreselectStartSize;
+    Exit;
+  end;
+
   if CurPageID = ReinstallPage.ID then begin
-    { The folder is only known once the directory page has been passed, so the explanation naming
-      it is filled in here rather than when the page was built. }
-    ReinstallPage.SubCaptionLabel.Caption :=
-      UserMessage('ReinstallText', ExpandConstant('{app}'));
+    RefreshReinstallPage;
     Exit;
   end;
 
@@ -1054,6 +1275,20 @@ begin
     WizardForm.PageDescriptionLabel.Caption := ExpandConstant('{cm:DiscPageDescription}');
 end;
 
+{ True when the disc's WMAIN.EXE was run through Petite, a packer that names a section of the program
+  after itself. The patches find the engine by the bytes of its code, and in a packed program there
+  are none to find. The Italian release is one. Only the packer is asked about: another pressing
+  whose program is merely a different size may patch well, and gets no warning. The section names
+  stand in the first kilobyte. }
+function GameIsPacked(const Root: String): Boolean;
+var
+  Data: AnsiString;
+begin
+  Result := False;
+  if LoadStringFromFile(AddBackslash(Root) + 'GAMEDATA\BIN\WMAIN.EXE', Data) then
+    Result := Pos('.petite', Copy(Data, 1, 1024)) > 0;
+end;
+
 { Leaving the disc page. Naming what is missing rather than saying the folder is wrong: on a disc
   that is merely the wrong pressing, that is the difference between a report and a shrug. }
 function DiscPageAccepted: Boolean;
@@ -1062,8 +1297,11 @@ var
 begin
   Result := True;
   Missing := MissingDiscParts(DiscPage.Values[0]);
-  if Missing = '' then
+  if Missing = '' then begin
+    if GameIsPacked(DiscPage.Values[0]) then
+      Result := MsgBox(ExpandConstant('{cm:PackedGame}'), mbError, MB_YESNO or MB_DEFBUTTON2) = IDYES;
     Exit;
+  end;
 
   MsgBox(UserMessage('NotADisc', Missing), mbError, MB_OK);
   Result := False;
@@ -1134,7 +1372,7 @@ begin
     MsgBox(ExpandConstant('{cm:FpsBadValue}'), mbError, MB_OK);
 end;
 
-{ The third option. Picks a new target folder and writes it back into the directory page's edit,
+{ The last option. Picks a new target folder and writes it back into the directory page's edit,
   which is where the app constant is read from for the rest of the wizard, so nothing else has to
   know the folder changed.
 
@@ -1156,16 +1394,17 @@ begin
   WizardForm.DirEdit.Text := RemoveBackslashUnlessRoot(Dir);
 
   if GameIsInstalledAt(Dir) then begin
-    ReinstallPage.SubCaptionLabel.Caption := UserMessage('ReinstallText', Dir);
+    ReinstallPage.SelectedValueIndex := EXISTING_UPDATE;
+    RefreshReinstallPage;
     Result := False;
   end
   else
-    ReinstallPage.SelectedValueIndex := 0;
+    ReinstallPage.SelectedValueIndex := EXISTING_UPDATE;
 end;
 
 { Leaving the reinstall page. The foreign wrapper is raised here because this is where the reinstall
-  decision is made, so answering the question changes it. Only asked of somebody installing over the
-  existing files; a clean reinstall removes the stranger anyway.
+  decision is made, so answering the question changes it. Only asked of somebody who keeps the existing
+  files, by an update or by installing over them; a clean reinstall removes the stranger anyway.
 
   No is taken at face value. The same stranger is refused again at the ready page if our wrapper is
   still ticked by then. }
@@ -1175,21 +1414,23 @@ var
 begin
   Result := True;
 
-  if ReinstallPage.SelectedValueIndex = 2 then begin
+  ForgetLastChoice;
+  if ReinstallPage.SelectedValueIndex = EXISTING_ELSEWHERE then begin
     Result := ChooseDifferentFolder;
     Exit;
   end;
 
-  if ReinstallPage.SelectedValueIndex = 0 then
+  if ReinstallPage.SelectedValueIndex = EXISTING_CLEAN then
     Exit;
 
   Foreign := ForeignWrapperFiles(ExpandConstant('{app}'));
-  if Foreign = '' then
-    Exit;
+  if Foreign <> '' then
+    if MsgBox(UserMessage('WrapperFound', Foreign),
+              mbConfirmation, MB_YESNO) = IDYES then
+      ReinstallPage.SelectedValueIndex := EXISTING_CLEAN;
 
-  if MsgBox(UserMessage('WrapperFound', Foreign),
-            mbConfirmation, MB_YESNO) = IDYES then
-    ReinstallPage.SelectedValueIndex := 0;
+  if UpdatesOnly then
+    ShowLastChoice;
 end;
 
 { Leaving the last page. The first point where both the reinstall choice and the ticked components
@@ -1332,7 +1573,8 @@ begin
     Ok := False;
 end;
 
-{ obi.ini is the game's own settings and goes back as it was.
+{ obi.ini is the game's own settings and goes back as it was, and so does my_controls.ini, the
+  controls a player saved from the dev menu.
 
   The patch configurations come back under a .previous name instead. Each names one section per DLL
   and DLLs are renamed between releases, so a file kept from an older one looks configured and
@@ -1373,6 +1615,7 @@ begin
     Result := False;
 
   CopyOptionalFile(AppDir + 'obi.ini',          Backup + 'obi.ini',                   RescuedCount, Result);
+  CopyOptionalFile(AppDir + 'my_controls.ini',  Backup + 'my_controls.ini',           RescuedCount, Result);
   CopyOptionalFile(AppDir + 'engine_fixes.ini', Backup + 'engine_fixes.ini.previous', RescuedCount, Result);
   CopyOptionalFile(AppDir + 'dxwrapper.ini',    Backup + 'dxwrapper.ini.previous',    RescuedCount, Result);
 end;
@@ -1415,6 +1658,7 @@ begin
     Result := False;
 
   CopyOptionalFile(Backup + 'obi.ini',                   AppDir + 'obi.ini',                   Restored, Result);
+  CopyOptionalFile(Backup + 'my_controls.ini',           AppDir + 'my_controls.ini',           Restored, Result);
   CopyOptionalFile(Backup + 'engine_fixes.ini.previous', AppDir + 'engine_fixes.ini.previous', Restored, Result);
   CopyOptionalFile(Backup + 'dxwrapper.ini.previous',    AppDir + 'dxwrapper.ini.previous',    Restored, Result);
 end;
@@ -1444,7 +1688,7 @@ end;
 function ChosenMovieHeight: Integer;
 begin
   Result := -1;
-  if not WizardIsComponentSelected('patch\fmv_player') then
+  if KeepsFilms or not WizardIsComponentSelected('patch\fmv_player') then
     Exit;
 
   case MoviePage.SelectedValueIndex of
@@ -1549,7 +1793,7 @@ procedure ChosenStartSize(var W, H: Integer);
 begin
   W := 0;
   H := 0;
-  if not WizardIsComponentSelected('patch\enhanced_resolution') then
+  if KeepsSettings or not WizardIsComponentSelected('patch\enhanced_resolution') then
     Exit;
 
   case StartSizePage.SelectedValueIndex of
@@ -1701,6 +1945,12 @@ begin
   if not WizardIsComponentSelected('complete_saves') then
     Exit;
 
+  { They are in the folder since the last run, and one that is gone was deleted by the player. }
+  if UpdatesOnly and HadCompleteSaves then begin
+    Log('complete_saves: this folder has had them, so an update leaves the slots alone');
+    Exit;
+  end;
+
   SaveDir := AddBackslash(ExpandConstant('{app}\Save'));
   SrcDir := AddBackslash(ExpandConstant('{#SavesTmp}\Save'));
   Found := 0;
@@ -1755,6 +2005,79 @@ begin
     MsgBox(UserMessage('SavesFailed', ExpandConstant('{app}\Save')), mbError, MB_OK);
 end;
 
+{ The control settings of the patch that an update keeps, as section/key. The new engine_fixes.ini
+  replaces the old one, so without this a player's free look, mouse speed and menu key went back to
+  the standard with every update.
+
+  Controls only, and only settings a player makes: the switches of the dev menu's Controls group, the
+  keys and pad buttons picked there, and what the pad's two sections offer for tuning by hand. Every
+  one of these has had the same standard value in each release since 0.2.1, so an old file cannot
+  bring back a standard that was changed for a reason. The picture, the frame rate and the fog do
+  change that way between releases and start from the new file. Check a new entry here against the
+  older releases before it goes in. The dev menu's saved controls carry the same list, in
+  KEPT_SETTINGS of legacy/src/mods/dev_overlay/controls_file.c, and the two change together. }
+const
+  KeptControlSettings =
+    'enhanced_input/MouseLook;enhanced_input/MouseDegreesPerCount;' +
+    'enhanced_input/Strafe;enhanced_input/StrafeInvert;enhanced_input/FreeLook;' +
+    'enhanced_input/CameraFollow;enhanced_input/AirControl;' +
+    'enhanced_input/OriginalMovementKey;enhanced_input/OriginalMovementButton;' +
+    'enhanced_input/PadStick;enhanced_input/PadControllerIndex;enhanced_input/PadDeadzone;' +
+    'enhanced_input/PadRunThreshold;enhanced_input/PadEngineRightStick;' +
+    'enhanced_input/TurnFasterRunning;enhanced_input/RunTurnScale;' +
+    'controller_input/Rumble;controller_input/RumbleStrength;' +
+    'controller_input/Enabled;controller_input/LookEnabled;controller_input/LookVertical;' +
+    'controller_input/PauseEnabled;controller_input/RollEnabled;' +
+    'controller_input/ControllerIndex;controller_input/Deadzone;' +
+    'controller_input/LookSensitivity;controller_input/TriggerThreshold;' +
+    'dev_overlay/OpenKey;dev_overlay/SpawnPlaceKey;dev_overlay/SpawnFaceKey;' +
+    'dev_overlay/PadEnabled;dev_overlay/PadOpenButtons;dev_overlay/PadDeadzone;' +
+    'dev_overlay/PadPointerSpeed;dev_overlay/PadLookSpeed;' +
+    'gameplay/QuickLoadKey;multiplayer/ChatKey;multiplayer/ScoreboardKey;';
+
+{ Writes those settings from the player's last file into the new one, as the text they were. A key the
+  old file does not have is left as the new one ships it, and so is one whose value is the same. }
+procedure KeepControlSettings;
+var
+  Old, Ini, Rest, Entry, Section, Key, Value, Failed: String;
+  Split, Kept: Integer;
+begin
+  Ini := ExpandConstant('{app}\engine_fixes.ini');
+  Old := ExpandConstant('{app}\engine_fixes.ini.previous');
+  if (not FoundPatchSettings) or (not FileExists(Old)) or (not FileExists(Ini)) then
+    Exit;
+
+  Failed := '';
+  Kept := 0;
+  Rest := KeptControlSettings;
+  while Rest <> '' do begin
+    Split := Pos(';', Rest);
+    Entry := Copy(Rest, 1, Split - 1);
+    Rest := Copy(Rest, Split + 1, Length(Rest));
+
+    Split := Pos('/', Entry);
+    Section := Copy(Entry, 1, Split - 1);
+    Key := Copy(Entry, Split + 1, Length(Entry));
+
+    Value := Trim(GetIniString(Section, Key, '', Old));
+    if (Value <> '') and (Value <> Trim(GetIniString(Section, Key, '', Ini))) then begin
+      if SetIniString(Section, Key, Value, Ini) then begin
+        Kept := Kept + 1;
+        Log('controls: kept [' + Section + '] ' + Key + '=' + Value);
+      end
+      else
+        AddName('[' + Section + '] ' + Key, Failed);
+    end;
+  end;
+  Log('controls: ' + IntToStr(Kept) + ' setting(s) of the player''s carried into the new '
+      + 'engine_fixes.ini');
+
+  if Failed <> '' then
+    MsgBox(UserMessage('SettingsFailed', Failed), mbError, MB_OK);
+end;
+
+#include "src\kept_settings.iss"
+
 { The answers that are keys rather than files. After the install, because the row that installs
   engine_fixes.ini replaces it and anything written earlier would go with it.
 
@@ -1768,8 +2091,8 @@ var
   Ini, Failed: String;
 begin
   Ini := ExpandConstant('{app}\engine_fixes.ini');
-  if not FileExists(Ini) then
-    Exit;   { the patch was not installed, so there is no configuration to answer into }
+  if KeepsSettings or not FileExists(Ini) then
+    Exit;   { nothing was asked, or the patch was not installed and there is nothing to answer into }
 
   Failed := '';
 
@@ -1791,165 +2114,90 @@ begin
     MsgBox(UserMessage('SettingsFailed', Failed), mbError, MB_OK);
 end;
 
+{ The player's own settings file copied beside itself before the steps below write into it. They write
+  the sound provider, the resolution picked on its page and, once under Wine, D-pad up. The key and
+  pad bindings belong to the player and no step here touches them on Windows. }
+procedure BackUpGameSettings;
+var
+  Backed: Integer;
+  Ok: Boolean;
+begin
+  Backed := 0;
+  Ok := True;
+  CopyOptionalFile(ExpandConstant('{app}\obi.ini'), ExpandConstant('{app}\obi.ini.previous'),
+                   Backed, Ok);
+end;
+
 { Without this line the audio wrapper installs and is never asked for anything. The game reaches EAX
   through a Miles provider plugin, and this key names the plugin word for word; a stock installation
   names the 2D one, which has no 3D and no EAX. The name was read out of MSSEAX.M3D beside the game.
 
   obi.ini is the player's file, holding their key bindings, resolution and gamma, so one key is
-  written and the file is copied beside itself first.
+  written and the rest stays as it is.
 
   Written even when the file does not exist yet. On a fresh installation the game writes it on first
   run, and waiting for that would leave the component inert. }
 procedure ApplySoundProvider;
 var
   Ini: String;
-  Backed: Integer;
-  Ok: Boolean;
 begin
   if not WizardIsComponentSelected('patch\dsoal') then
     Exit;
 
-  Ini := ExpandConstant('{app}\obi.ini');
-  Backed := 0;
-  Ok := True;
-  CopyOptionalFile(Ini, ExpandConstant('{app}\obi.ini.previous'), Backed, Ok);
+  { On an update the wrapper was there already, and another provider is the player's own choice. }
+  if UpdatesOnly and HadSoundWrapper then
+    Exit;
 
+  Ini := ExpandConstant('{app}\obi.ini');
   if not SetIniString('options', 'Sound 3D Driver',
                       'Microsoft DirectSound3D with Creative Labs EAX(TM)', Ini) then
     MsgBox(UserMessage('SettingsFailed', '[options] Sound 3D Driver' + #13#10), mbError, MB_OK);
 end;
 
-{ A controller layout and a display mode, written into the player's own obi.ini one key at a time.
+{ Gives D-pad up back to players on Wine, once.
 
-  Sixty writes rather than a file copy, for the reason the sound provider above gives: obi.ini holds
-  the player's gamma, their sound choice and anything else they have set, so it is merged and never
-  replaced. The previous file is copied beside itself first, the same as there.
+  P0JOY is the game's binding for D-pad up. Under Wine the game read the D-pad as held up, so the
+  character walked without a hand on the pad, and up to 2.0.1 this installer answered that by writing
+  5133 there, the game's own "none". enhanced_input repairs the reading itself now, so 5133 goes back
+  to 781, the binding the game ships with: in the bindings in force and in the set the dev menu's
+  "PS1 controller layout" keeps aside.
 
-  The bindings are the PlayStation release's arrangement, read off a working installation rather
-  than derived: the engine stores each one as a packed integer whose meaning is not documented
-  anywhere in this project, so they are carried as the numbers they are. JOYENABLE is among them
-  because a layout with the pad switched off is the state this component exists to save people from.
+  Once, because after that a 5133 is a choice made on the controls screen. The mark for it is kept
+  with Setup's own data beside the uninstall entry. Without enhanced_input there is no repair, so
+  nothing is changed and no mark is left.
 
-  1920x1080 replaces the engine's own 640x480, the value a fresh obi.ini carries. It is a
-  starting value and not a limit: enhanced_resolution offers the full mode list, and the video
-  options screen still writes whatever the player picks.
-
-  Values are written even where the key already exists, which is the whole point when somebody ticks
-  this, and is why the caption says so in both languages. }
-{ One semicolon-separated string rather than an array, because Inno's Pascal Script has no typed
-  constants and cannot initialise an array where it is declared. Broken on key boundaries so a line
-  never splits a binding in half. }
-const
-  GameDefaultBindings =
-    'X0JOY=258;X1JOY=513;Y0JOY=772;Y1JOY=1027;' +
-    'Z0JOY=261;Z1JOY=518;R0JOY=775;R1JOY=2560;' +
-    'R2JOY=1032;U0JOY=5129;U1JOY=5130;P0JOY=781;' +
-    'P1JOY=1038;P2JOY=4623;K0JOY=1553;K1JOY=2322;' +
-    'K2JOY=1299;K3JOY=1812;K4JOY=2069;K8JOY=2072;' +
-    'K9JOY=3097;K10JOY=1306;K11JOY=1307;K12JOY=3100;' +
-    'K13JOY=3357;K14JOY=3614;K15JOY=3871;K16JOY=4128;' +
-    'K17JOY=4385;K18JOY=1314;K19JOY=1315;K20JOY=1316;' +
-    'K21JOY=293;K22JOY=2048;K23JOY=550;K24JOY=2048;' +
-    'K25JOY=807;K26JOY=2560;K27JOY=1064;K28JOY=2560;' +
-    'K29JOY=297;K30JOY=1280;K31JOY=554;K32JOY=1280;' +
-    'K33JOY=811;K34JOY=1280;K35JOY=1068;K36JOY=1280;' +
-    'K37JOY=2605;K38JOY=2606;K39JOY=2607;K40JOY=2608;' +
-    'K41JOY=65535;K42JOY=65535;JOYENABLE=1;R3JOY=2560;' +
-    'P3JOY=4880;K5JOY=2582;K6JOY=2071;K7JOY=256';
-
-procedure ApplyGameDefaults;
-var
-  Ini, Rest, Entry, Failed: String;
-  Backed, Split, Written: Integer;
-  Ok: Boolean;
+  Windows never reaches this. }
+function GivesDpadUpBack: Boolean;
 begin
-  if not WizardIsComponentSelected('game_defaults') then
-    Exit;
-
-  Ini := ExpandConstant('{app}\obi.ini');
-  Backed := 0;
-  Ok := True;
-  CopyOptionalFile(Ini, ExpandConstant('{app}\obi.ini.previous'), Backed, Ok);
-
-  Failed := '';
-  Written := 0;
-  Rest := GameDefaultBindings + ';';
-  while Rest <> '' do begin
-    Split := Pos(';', Rest);
-    if Split = 0 then begin
-      Entry := Rest;
-      Rest := '';
-    end else begin
-      Entry := Copy(Rest, 1, Split - 1);
-      Rest := Copy(Rest, Split + 1, Length(Rest) - Split);
-    end;
-
-    Split := Pos('=', Entry);
-    { Every entry is written as KEY=VALUE above, so a missing separator is an edit to that table
-      rather than anything the machine can produce. Skipped rather than guessed at. }
-    if Split > 1 then begin
-      if SetIniString('options', Copy(Entry, 1, Split - 1),
-                      Copy(Entry, Split + 1, Length(Entry) - Split), Ini) then
-        Written := Written + 1
-      else
-        Failed := Failed + '[options] ' + Copy(Entry, 1, Split - 1) + #13#10;
-    end;
-  end;
-
-  { The game's own default, and it is meant to be overwritten. ApplyStartSize runs after this and
-    writes whatever the player chose on the starting resolution page. This used to be 1920x1080,
-    which was a guess made when the menus could only be enlarged by converting artwork for one
-    fixed size beforehand; the patch now sizes them from whatever resolution it finds, so there is
-    nothing left for a guess here to serve. }
-  if not SetIniString('options', 'screen_width', '640', Ini) then
-    Failed := Failed + '[options] screen_width' + #13#10;
-  if not SetIniString('options', 'screen_height', '480', Ini) then
-    Failed := Failed + '[options] screen_height' + #13#10;
-
-  { A count rather than a decoration. Every write above reports its own failure, but a table that
-    parsed into nothing would report nothing at all and leave this component looking as though it
-    had worked, which is the one way this can fail silently. }
-  if (Written = 0) and (Failed = '') then
-    Failed := 'the controller layout table parsed into no entries' + #13#10;
-
-  if Failed <> '' then
-    MsgBox(UserMessage('SettingsFailed', Failed), mbError, MB_OK);
+  Result := RunningUnderWine and WizardIsComponentSelected('patch\enhanced_input');
 end;
 
-{ D-pad up is held down for ever under Wine, and this unbinds it.
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  if DpadUpGivenBack or GivesDpadUpBack then
+    SetPreviousData(PreviousDataKey, 'DpadUpGivenBack', '1');
+end;
 
-  P0JOY is the game's binding for D-pad up. The POV hat on a pad reports a DIRECTION when it is
-  pressed and a centred value when it is not, and Windows and Wine do not agree on what centred is:
-  under Wine the game reads the hat as permanently pushed up, so the menus scroll on their own and
-  the character walks without a hand on the pad. FIELD CONFIRMED on a Steam Deck and on Linux Mint.
-
-  5133 is not a number invented here. It is what the game itself wrote into obi.ini when the binding
-  was set to "none" on the controls screen, which is also why it is trusted: the engine's own answer
-  for that control, in the engine's own encoding, rather than a value reasoned out from the others.
-  It belongs to the same 0x14xx family as the shipped U0JOY=5129 and U1JOY=5130, which are the U
-  axis left unbound for the same reason.
-
-  NOT gated on the game_defaults component. That component is a preference, it is off unless asked
-  for, and it writes a whole controller layout; this is a defect that makes the game unplayable with
-  a pad attached, so gating it behind an optional component would leave most people broken. It does
-  run after ApplyGameDefaults, because that component's own table sets P0JOY=781 and the last write
-  is the one that counts.
-
-  Windows never reaches this, so a Windows installation is untouched. }
-procedure ApplyWinePovFix;
+procedure GiveDpadUpBackIn(const Section: String);
 var
   Ini: String;
 begin
-  if not RunningUnderWine then
-    Exit;
-
   Ini := ExpandConstant('{app}\obi.ini');
-  if SetIniString('options', 'P0JOY', '5133', Ini) then
-    Log('wine: P0JOY (D-pad up) set to 5133, the game''s own "none", because Wine reports the '
-        + 'POV hat as permanently pushed up')
+  if Trim(GetIniString(Section, 'P0JOY', '', Ini)) <> '5133' then
+    Exit;
+  if SetIniString(Section, 'P0JOY', '781', Ini) then
+    Log('wine: P0JOY (D-pad up) in [' + Section + '] is bound to walking again')
   else
-    Log('wine: P0JOY could not be written to ' + Ini + '. D-pad up will read as held down; set it '
-        + 'to none on the controls screen to fix it by hand.');
+    Log('wine: P0JOY in [' + Section + '] could not be written to ' + Ini + ', so D-pad up stays '
+        + 'unbound. The controls screen can bind it by hand.');
+end;
+
+procedure GiveDpadUpBack;
+begin
+  if DpadUpGivenBack or not GivesDpadUpBack then
+    Exit;
+  GiveDpadUpBackIn('options');
+  GiveDpadUpBackIn('openphantom_own_pad_layout');
 end;
 
 { The resolution the game starts at, which is one pair of numbers in its own settings file.
@@ -2015,15 +2263,17 @@ begin
   if not RestoreCarryOver then
     MsgBox(UserMessage('RestoreFailed', CarryOverDir), mbError, MB_OK);
 
+  if KeepsSettings then
+    KeepEverySetting
+  else
+    KeepControlSettings;
   ApplyChosenSettings;
+
+  BackUpGameSettings;
   ApplySoundProvider;
-  ApplyGameDefaults;
-
-  { After ApplyGameDefaults, which writes the game's own 640x480 into a settings file it may have
-    just created. This is the one that puts the player's answer there. }
   ApplyStartSize;
+  GiveDpadUpBack;
 
-  ApplyWinePovFix;
   InstallCompleteSaves;
   ConvertMovies;
   RetireConvertedMenuArt;
@@ -2104,6 +2354,21 @@ begin
   Result := '';
   NeedsRestart := False;
 
+  { For a run that never showed the resolution page. The settings are still in the folder here. }
+  PreselectStartSize;
+
+  if FileExists(ExpandConstant('{app}\engine_fixes.ini')) then
+    FoundPatchSettings := True;
+
+  DpadUpGivenBack := GetPreviousData('DpadUpGivenBack', '') = '1';
+  HadSoundWrapper := SlotHoldsOurFile(ExpandConstant('{app}'), 'dsound.dll');
+  HadCompleteSaves := ListHas(LastRunValue('Selected Components'), 'complete_saves');
+
+  RunIsUpdate := UpdatesOnly;
+  RunIsSettled := True;
+  if RunIsUpdate then
+    Log('this run updates the patches in ' + ExpandConstant('{app}') + ' and does not read the disc');
+
   { First, because a clean reinstall removes the folder the steps below would inspect. The rescue is
     checked before the delete, which is the only point where checking it is still worth anything. }
   if WantsCleanReinstall then begin
@@ -2140,6 +2405,9 @@ begin
     if Result <> '' then
       Exit;
   end;
+
+  if RunIsUpdate then
+    Exit;   { big.lab is there }
 
   ArchivePath   := AddBackslash(DiscPage.Values[0]) + 'GAMEDATA\GOBS\BIG.Z';
   OutputPath    := ExpandConstant('{tmp}\big.lab');

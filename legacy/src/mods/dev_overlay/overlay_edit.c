@@ -12,6 +12,9 @@
 #include "overlay_multiplayer.h"
 #include "overlay_picture.h"
 #include "overlay_row_ids.h"
+#include "overlay_play.h"
+#include "original_hold_row.h"
+#include "overlay_sky.h"
 #include "overlay_spawn.h"
 #include "overlay_utilities.h"
 #include "overlay_window.h"
@@ -91,10 +94,22 @@ void overlay_model_capture_hotkey(int32_t virtual_key)
     }
     row = edit.capture_row;
     edit.capturing = false;
+    /* The game's own movement is held with a key, so another row bound to it would act on every
+     * hold. Asked here once for all of them. The hold's own row may take its key again. */
+    if (original_hold_row_key_is(virtual_key) &&
+        !(row >= CONTROLS_FIRST_ID && row < PICTURE_FIRST_ID)) {
+        overlay_notice_say("Refused: that key is held for the original movement");
+        return;
+    }
     /* Tested from the HIGHEST base downwards. These are open-ended ranges, so asking about
      * Utilities first would answer yes for a Window row as well and bind the wrong setting. The
-     * Festive block is the highest and binds no key. The multiplayer's is next, and without
-     * its arm its key row would fall into the model swap's below it and be dropped. */
+     * Gameplay block is the highest and binds one key, and the Sky, Cut content and Festive blocks
+     * bind none. The multiplayer's is next, and without its arm its key row would fall into the
+     * model swap's below it and be dropped. */
+    if (row >= PLAY_FIRST_ID) {
+        (void)overlay_play_bind(row - PLAY_FIRST_ID, virtual_key);
+        return;
+    }
     if (row >= FESTIVE_FIRST_ID) {
         return;     /* nothing there binds a key */
     }
@@ -114,6 +129,13 @@ void overlay_model_capture_hotkey(int32_t virtual_key)
     }
     if (row >= FREECAM_FIRST_ID) {
         cheats_openphantom_freecam_set_hotkey(virtual_key);
+        return;
+    }
+    if (row >= PICTURE_FIRST_ID) {
+        return;     /* neither the picture nor the fog binds a key */
+    }
+    if (row >= CONTROLS_FIRST_ID) {
+        (void)overlay_controls_bind(row - CONTROLS_FIRST_ID, virtual_key);
         return;
     }
     if (row >= WINDOW_FIRST_ID) {
@@ -179,6 +201,15 @@ void overlay_model_value_backspace(void)
  * Highest base first, for the reason given at the matching test in the hotkey path. */
 static bool take_the_number(uint32_t row, const char *typed)
 {
+    if (row >= PLAY_FIRST_ID) {
+        return true;    /* nothing there is typed into, so nothing was refused either */
+    }
+    if (row >= SKY_FIRST_ID) {
+        return overlay_sky_commit(row - SKY_FIRST_ID, typed);
+    }
+    if (row >= CUT_FIRST_ID) {
+        return true;    /* nothing there is typed into, so nothing was refused either */
+    }
     if (row >= FESTIVE_FIRST_ID) {
         return overlay_festive_commit(row - FESTIVE_FIRST_ID, typed);
     }

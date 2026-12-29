@@ -67,6 +67,15 @@
  * refusal stands, and the fold's lines and the kind list while either is open. */
 uint32_t overlay_spawn_row_count(void);
 
+/* Why nothing in this group can be used now, in one short sentence, or NULL when it can. Read when
+ * it is asked. The Cut content group spawns through the same spawner and asks the same question. */
+const char *overlay_spawn_why_not(void);
+
+/* The words a kind is shown by: the name a person reads, with the file's stem behind it when asked
+ * for, or the stem alone when it has no name. */
+void overlay_spawn_kind_words(const npc_spawner_kind_t *kind, bool with_stem, char *out,
+                              uint32_t out_size);
+
 /* Closes the lists and the fold, so the panel opens the way the groups do: folded. */
 void overlay_spawn_reset(void);
 

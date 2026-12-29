@@ -489,6 +489,9 @@ static void test_the_word_on_every_band(void)
 {
     static const struct { const char *heading; const char *word; } BANDS[] = {
         { "Cheats",          ""      },
+        /* The one of its switches that is on by default is greyed with the rest here, and a greyed
+         * switch is not counted. */
+        { "Gameplay",        ""      },
         /* Four switches and none of them on, which a band says by saying nothing, as it does
          * for the cheats. Neither snow_mode.dll nor santa_hats.dll is loaded in a test process,
          * so every row under it is greyed as well. */
@@ -503,8 +506,11 @@ static void test_the_word_on_every_band(void)
          * the kind list as well and the group carries two choices, which no one word can say. */
         { "Entity spawner",  ""      },
         { "Appearance",      ""      },  /* a list with nothing chosen: no model is worn here */
+        { "Cut content",     ""      },  /* its three lists are shut */
         { "Level selection", ""      },  /* its list is shut, so there is no entry to name */
         { "Engine",          "2 on"  },
+        /* No switch and one chosen entry, the level's own while the file names no sky. */
+        { "Sky",             "Level's own" },
         { "Controls",        ""      },
         { "Multiplayer",     ""      },  /* one key row: no switch and no choice to name */
         { "Window",          "ON"    },  /* the stretch switch: the five shapes are a choice */

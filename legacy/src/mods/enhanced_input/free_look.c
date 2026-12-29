@@ -65,6 +65,7 @@
 #include "free_look_math.h"
 #include "input_config.h"
 #include "mouse_look.h"
+#include "original_hold.h"
 #include "player_record.h"
 #include "player_sites.h"
 #include "strafe_walk.h"
@@ -291,6 +292,27 @@ bool free_look_is_enabled(void)
     return free_state.installed && free_state.config.enabled;
 }
 
+bool free_look_is_live(void)
+{
+    return free_look_is_enabled() && !original_hold_is_down();
+}
+
+void free_look_let_go(void)
+{
+    if (!free_state.installed) {
+        return;
+    }
+    free_look_camera_release();
+    free_state.aim_hold_seconds = 0.0f;
+    free_state.aim_stance       = false;
+}
+
+float free_look_live_offset(void)
+{
+    return (free_state.installed && free_state.camera.camera_yaw_offset != NULL)
+               ? free_look_wrap180(*free_state.camera.camera_yaw_offset) : 0.0f;
+}
+
 bool free_look_level_owns_camera(void)
 {
     return free_state.installed && free_look_release_is_authored_region(free_state.world_gate);
@@ -316,9 +338,7 @@ bool free_look_set_enabled(bool enabled)
      * taking substeps immediately and the mouse is back on the body on the very next one. The
      * model-root latch needs no reset: free look walks it home on every substep it takes, so by
      * the time this runs it is already at zero and the sideways walk owns it again. */
-    free_look_camera_release();
-    free_state.aim_hold_seconds = 0.0f;
-    free_state.aim_stance       = false;
+    free_look_let_go();
     return true;
 }
 
@@ -338,7 +358,7 @@ bool free_look_set_enabled(bool enabled)
  * So the camera side keeps asking `armed`, and the four steering sites ask this instead. */
 bool free_look_is_steering(void)
 {
-    return free_state.installed && free_state.armed && free_state.config.enabled;
+    return free_state.armed && free_look_is_live();
 }
 
 bool free_look_steer(uint8_t *record, float mouse_step_degrees, float strafe, float forward,

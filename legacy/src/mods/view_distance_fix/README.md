@@ -38,6 +38,7 @@ order of thing from a per-object syscall.
 | `FogSettleSeconds` | `1.5` | 0-10 | how long a fog change takes; `0` steps immediately |
 | `FogScale` | `0.0` | 0 or 1.0-4.0 | 0 follows `ViewRangeScale` |
 | `FogBandScale` | `1.00` | 0.25-1.0 | how near the band sits as a share of where every term above put it; the only one that can bring the fog in. 1.0 is the computed limit, where the fog is guaranteed to hide the edge; anything below is taste inside it. Polled while running |
+| `FogStart` | `1.00` | 0-2.0 | where the fog begins, its end left alone: 0 at the camera, 1 where the terms above put it, 2 just short of the end. The very last term. 1 on every machine in a multiplayer session. Polled while running |
 | `LevelOpenSeconds` | `0` | 0-30 | how long a level opens with the fog off and the draw distance raised; `0`, the default, leaves the engine's own behaviour alone |
 | `EffectiveViewRange` | | | written by the game, never read: the draw distance actually in force after the governor and the watchdog have had their say. The dev menu's note reads it. Not written on a client in a multiplayer session while the host decides the draw distance; the number then goes to the multiplayer in the acknowledgement `host_taken_view_distance_fix`, and the first value after the session goes to the ini |
 | `LevelOpenViewRange` | `2.5` | 1.0-2.5 | the draw distance held during that window; it only ever raises |

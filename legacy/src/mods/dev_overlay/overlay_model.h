@@ -26,7 +26,7 @@
 #define OVERLAY_LABEL_MAX    48u
 
 /* Every group on the open tab is built at once, headings included, and the OpenPhantom tab shows
- * thirteen headings. With all of them open, every fold open and a display offering a full size
+ * sixteen headings. With all of them open, every fold open and a display offering a full size
  * list, that tab passes 550 rows. This was 64 when the tab had four groups, so 27 of the 91 it
  * then had were built and dropped by a bounds test with no log and no way to scroll to what
  * went missing. overlay_row_ids.h asserts this against the parts it is made of, so a group that
@@ -48,7 +48,7 @@ typedef enum overlay_tab {
  *
  * A group here is a SOURCE of rows, not necessarily a heading on screen. Two of them are drawn
  * inside another group's body rather than under a heading of their own, so the OpenPhantom tab
- * reads as thirteen subjects while the row ids, the slot numbers and the session lock's lists all
+ * reads as sixteen subjects while the row ids, the slot numbers and the session lock's lists all
  * stay exactly where they were. overlay_headings.c holds the drawn order and says which those two
  * are.
  *
@@ -73,6 +73,9 @@ typedef enum overlay_group {
     OVERLAY_GROUP_OPENPHANTOM_FRAMERATE,
     OVERLAY_GROUP_OPENPHANTOM_MULTIPLAYER,
     OVERLAY_GROUP_OPENPHANTOM_FESTIVE,
+    OVERLAY_GROUP_OPENPHANTOM_CUT,
+    OVERLAY_GROUP_OPENPHANTOM_SKY,
+    OVERLAY_GROUP_OPENPHANTOM_PLAY,
     OVERLAY_GROUP_COUNT
 } overlay_group_t;
 

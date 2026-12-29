@@ -17,6 +17,7 @@
 /* character_model_candidate_of is DEFINED in the roster and DECLARED in the panel's own
  * header, because it is what the panel asks and the roster answers. */
 #include "character_model.h"
+#include "cut_content.h"
 
 #include "common/character_profile.h"
 
@@ -94,8 +95,10 @@ static void check_the_rows_read_from_the_data_file(void)
     ut_section("the rows the data file adds, which are every NPC the swap can offer");
     ut_check(character_profile_load(), "the shipped characters.ini beside this program is read");
     count = character_model_roster_count();
-    ut_checkf(count == 5u + character_profile_count() && character_profile_count() >= 160u,
-              "every profile is a row after the five heroes (%u rows)", (unsigned)count);
+    ut_checkf(count == 5u + character_profile_count() + CUT_CONTENT_WEARABLE &&
+                  character_profile_count() >= 160u,
+              "every profile is a row after the five heroes, and the cut characters after those "
+              "(%u rows)", (unsigned)count);
     first = character_profile_at(0u);
     ut_check(first != NULL && character_model_roster_asset(5u) != NULL &&
                  strcmp(character_model_roster_asset(5u), first->asset) == 0,
@@ -105,10 +108,35 @@ static void check_the_rows_read_from_the_data_file(void)
     ut_check(character_model_roster_asset(count) == NULL, "with nothing past the last");
 }
 
+/* The last rows, from the program and not from the file: the multiplayer compares characters.ini
+ * and turns away a player whose copy differs, so nothing may be added to it for them. */
+static void check_the_cut_characters(void)
+{
+    const uint32_t first = character_model_roster_cut_first();
+    const uint32_t count = character_model_roster_count();
+    uint32_t       i;
+
+    ut_section("the characters no level shows");
+    ut_check(count - first == CUT_CONTENT_WEARABLE, "the last rows, twenty of them");
+    ut_check(cut_content_kind(character_model_roster_asset(first - 1u)) == CUT_NONE,
+             "and the row before them is the last character of the file");
+    for (i = first; i < count; ++i) {
+        const char *asset = character_model_roster_asset(i);
+
+        ut_checkf(cut_content_kind(asset) == CUT_CHARACTER &&
+                      character_model_candidate_of(asset) == (int32_t)i,
+                  "%s is a cut character, and nothing else in the roster carries its name",
+                  asset != NULL ? asset : "(none)");
+    }
+    ut_check(strcmp(character_model_roster_label(first), "Look like Barada") == 0,
+             "and a row reads by the character's name and not the file's");
+}
+
 int main(void)
 {
     check_two_names_are_one_asset();
     check_the_rows_written_in_code();
     check_the_rows_read_from_the_data_file();
+    check_the_cut_characters();
     return ut_summary("character_model_roster");
 }

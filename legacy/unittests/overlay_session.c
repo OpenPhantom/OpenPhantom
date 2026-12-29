@@ -81,6 +81,8 @@ static bool name_is(const char *label, const char *expected)
  * Written out rather than counted: a list of names is the only form of this that survives a
  * heading being renamed or a group being drawn somewhere else. */
 static const taken_row_t EXPECTED[] = {
+    /* The two switches are this player's own convenience. */
+    { "Gameplay", "Quick load" },
     /* Nothing under Festive: snow and hats are each player's own picture, in a session too. */
     { "Entity spawner", "Place with the mouse" },
     { "Entity spawner", "    Key: place with the mouse" },
@@ -90,6 +92,11 @@ static const taken_row_t EXPECTED[] = {
      * SEGMENT kind, so it also holds the lock to that kind. */
     { "Entity spawner", "Spawned entities" },
     { "Entity spawner", "Remove spawned entities" },
+    /* The cut content's three spawning rows go with the spawner they work through. The character to
+     * look like stays the player's, as the whole of Appearance does. */
+    { "Cut content", "Cut character to spawn" },
+    { "Cut content", "Cut model to spawn" },
+    { "Cut content", "Place with the mouse" },
     { "Level selection", "Skip to next level (debug)" },
     { "Engine", "Draw distance (1.0 to 2.5)" },
     { "Engine", "" },
@@ -100,6 +107,9 @@ static const taken_row_t EXPECTED[] = {
     { "Engine", "Fog thickness (0.25 to 1.0)" },
     { "Engine", "" },
     { "Engine", "Fog follows the draw distance" },
+    { "Engine", "Fog starts (0 near, 1 normal, 2 far)" },
+    { "Engine", "" },
+    /* Nothing under Sky: the sky is drawn behind this machine's own picture. */
     { "Frame rate", "Match the screen*" },
     { "Frame rate", "  Fraction of the screen's rate" },
     { "Frame rate", "Frame rate limit" },

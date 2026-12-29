@@ -6,10 +6,10 @@ player's own disc and then whichever parts of the OpenPhantom patch were ticked.
 |  |  |
 |---|---|
 | Form | Inno Setup script plus one small C helper, `is3_extract` |
-| Input | the original PC disc, or a mounted image of it |
+| Input | the original PC disc, or a mounted image of it. An update of an installed game needs neither |
 | Output | `output/OpenPhantom_Installer.exe` |
 | Carries | everything it installs: the extractor, the patch, libVLC, FFmpeg, DSOAL, dxwrapper and the saved games. No game data |
-| Fetches | nothing, during installation or afterwards. Only the multiplayer, in a public session, talks to its relay |
+| Fetches | nothing, during installation or afterwards. In the game, `update_notice` reads one small text file a day to see whether there is a newer version, and the multiplayer talks to its relay in a public session |
 
 **You need your own copy of the game.** No game data, no executable and no patched binary is included
 here or distributed with this project.
@@ -35,10 +35,10 @@ installation is reproducible years from now, with no dependence on somebody else
 Three tiers. Part of the patch and not unpickable: the graphics wrapper, the two crash repairs, the
 crash reporter and the three audio repairs. Recommended, so a full installation takes them:
 resolution, frame rate, field of view, HUD scaling, decals, view distance, the ground clip repair,
-the conversation animation repair, the camera handback repair and the Christmas set, which brings the
-developer overlay with it. Offered but not ticked: large
+the conversation animation repair, the camera handback repair, the skies and the Christmas set. The
+last two each bring the developer overlay with them. Offered but not ticked: large
 textures, input, sound, the movie player, dismemberment, the developer overlay, the diagnostics,
-the multiplayer, a set of finished saved games, and a starting controller layout and display mode.
+the multiplayer, and a set of finished saved games.
 The tiers are the `Types:` column of each row in `src/openphantom_patch.iss`, which is the list to
 trust over this paragraph.
 
@@ -48,8 +48,46 @@ its own source. This directory does not repeat those.
 The wizard asks three questions of its own and writes the answers into the settings files: how the
 cutscenes are scaled (`[fmv_player] Scaling`), the frame rate cap (`[framerate_fix] TargetFps`,
 `MatchDisplayRefresh` and `RefreshDivisor`, where the default answer is the screen's own rate with
-the fraction left automatic), and the starting resolution, one key in the game's own `obi.ini`,
-whenever the resolution patch is installed.
+the fraction left automatic), and the starting resolution, one pair of keys in the game's own
+`obi.ini`, whenever the resolution patch is installed. A folder whose game already has a resolution
+of the player's starts that page on "Leave the setting as it is", so a reinstall keeps it.
+
+**The player's controls are theirs.** The installer never writes a key or pad binding on Windows. Up
+to `2.0.1` a component ticked in a full installation wrote a PlayStation controller layout into
+`obi.ini`, and every update put it over the bindings a player had made. The layout is a row of the
+dev menu now, `PS1 controller layout` under Controls, off until somebody turns it on. Under Wine one
+binding is written, once: up to `2.0.1` the installer set D-pad up to none there, because the game
+read it as held down. `enhanced_input` repairs that now, so an update binds it to walking again, and
+a player who sets it to none afterwards keeps that.
+
+## A folder that already holds the game
+
+The wizard asks what to do with it, after the folder page and before the disc page:
+
+| choice | disc | what happens |
+|---|---|---|
+| Update, preselected | not needed | the patches are replaced and everything else is left alone |
+| Delete it first | needed | a fresh installation, with the saved games, films and controls carried over |
+| Install over it | needed | the disc is copied over what is there |
+| A different folder | | back to the folder page |
+
+The update row is greyed out when `WMAIN.EXE`, `big.lab`, `LOCALIZE.LAB` or `GAMEDATA` is missing,
+because a folder like that can only be repaired from the disc.
+
+**An update keeps every setting.** The new `engine_fixes.ini` and `dxwrapper.ini` are installed and
+the values of the old files are then written into them, so a new setting arrives with its standard
+value and a choice the player made stays. `src/kept_settings.iss` holds the two exceptions: a
+setting no DLL reads any more is left behind, and in a file older than `1.0.0` a value that is still
+the old standard takes the new one. The questions about the films, the frame rate and the resolution
+are not asked again. A part the player left out last time starts unticked, and a new part starts
+ticked.
+
+**The two choices that use the disc keep the controls.** They start from the new `engine_fixes.ini`
+and carry over the settings named in `KeptControlSettings`: free look, strafe, the camera follow,
+the air steer, the mouse speed, the pad's tuning, and the keys for the dev menu, the spawner and the
+chat. The picture, frame rate and fog settings start again.
+
+Either way the old file is beside the new one as `engine_fixes.ini.previous`.
 
 ## Version numbers
 
@@ -79,7 +117,7 @@ in that release was not rebuilt and still reports `1.5.0` in its own properties,
 it would change every hash and the file is already referenced from ModDB and PCGW. `2.0.0` sits
 above all of them in Add/Remove Programs.
 
-Nothing in the script compares versions. An existing installation is found by `AppId` and the player
+Nothing in the installer compares versions. An existing installation is found by `AppId` and the player
 is asked what to do with it, so no number decides whether an install is allowed, and the renumbering
 cannot block anybody.
 
@@ -137,7 +175,6 @@ src/
   openphantom_patch.iss    the patch and the libVLC runtime
   dsoal.iss                the audio wrapper
   complete_saves.iss       the optional saved games
-  game_defaults.iss        the optional starting settings written into obi.ini
   is3_extract/             the extractor, a small C project of its own
 output/                    the built installer, ignored
 ```
@@ -177,13 +214,6 @@ opening. Earlier builds of this same script were also installed with the network
 a different target folder, and completed without pausing for anything; that is the claim the
 offline form exists to support and nothing in the script has since touched a network.
 
-**The starting settings component**, installed onto a fresh installation: every binding byte for
-byte the layout it was taken from, `JOYENABLE` on, and the game starting at the chosen size rather
-than the engine's own 640x480. The backup beside it, `obi.ini.previous`, held the two lines the
-sound provider had just written; that is preserving a player's file when there is not yet a
-player's file to preserve. The resolution is a starting value and not a limit; the
-player changed it in the game's own video options afterwards and the new mode stuck.
-
 **The bundled saved games never overwrite a slot the player already has.** They used to: the copy
 went through the same helper the carry-over restore uses, which overwrites because that is what
 restoring somebody's own files back needs, and a returning player updating a patch lost slots 1 to
@@ -199,9 +229,21 @@ group is how a new game gets there. That is a property of the game's save format
 `SetupLogging` is on because of this: the first installation to exercise the skip produced nothing
 to read the decision in.
 
+**The update was run on made-up game folders.** A copy of this script with its own `AppId`, no
+administrator rights and a stand-in for the extractor updated a folder from `1.0.1` with settings
+changed by hand, one from `0.4.1`, one from `0.4.3` as it shipped, a second time over its own result,
+an installation with parts left out, and a game that never had the patches. The game's files, saved
+games and films were unchanged each time and the settings came out as described above. A folder with
+parts of the game missing was refused without a disc, with nothing deleted, and installed fresh with
+one, its saved game and film carried out and back. The page was looked at in both languages.
+
+**And on a real installation.** On 2026-12-29 the installer updated a game with the Christmas Beta,
+`1.0.1`, without the disc. All 36 modules were the new ones, every setting the old file had was
+kept, `obi.ini` was unchanged, the saved games were there, and the game started.
+
 **Still not watched.** A run that succeeds does not exercise a branch it never reached, and these
 were not reached: detecting a graphics wrapper that belongs to somebody else, the confirmation
-before a folder is deleted and the carrying out and back that goes with it, and retiring a
+before a folder is deleted, and retiring a
 controller wrapper an older version of this installer left under the name `winmm.dll`. Each of them
 stops, but a branch nobody has taken is a branch nobody has watched.
 

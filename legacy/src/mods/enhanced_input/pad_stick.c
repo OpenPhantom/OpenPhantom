@@ -1,6 +1,7 @@
 /* pad_stick.c: see pad_stick.h. */
 #include "pad_stick.h"
 
+#include "input_foreground.h"
 #include "input_mode.h"
 #include "strafe_walk.h"
 
@@ -78,6 +79,11 @@ void pad_stick_configure(bool enabled, int controller_index, float deadzone,
     pad_state.absent_next_tick = 0;
 }
 
+void pad_stick_set_deadzone(float deadzone)
+{
+    pad_state.deadzone = deadzone;
+}
+
 void pad_stick_poll(void)
 {
     XINPUT_STATE state;
@@ -102,6 +108,13 @@ void pad_stick_poll(void)
      * each have to remember is a gate one of them will not. A stick with nothing to say is a
      * state every consumer already handles, so this says exactly that. */
     if (!input_mode_is_gameplay()) {
+        pad_state.running = false;
+        return;
+    }
+
+    /* XInput answers whichever window is in front and the game runs on behind it, so a stick
+     * moved for another program would walk the player off a ledge. */
+    if (!input_foreground_is_ours()) {
         pad_state.running = false;
         return;
     }
@@ -298,6 +311,24 @@ float pad_stick_y(void)
     return pad_state.active ? pad_state.y : 0.0f;
 }
 
+
+bool pad_stick_read_buttons(uint32_t *out)
+{
+    XINPUT_STATE state;
+
+    if (!pad_state.enabled ||
+        (pad_state.absent && GetTickCount64() < pad_state.absent_next_tick)) {
+        return false;
+    }
+    ZeroMemory(&state, sizeof state);
+    if (XInputGetState((DWORD)pad_state.controller_index, &state) != ERROR_SUCCESS) {
+        pad_state.absent           = true;
+        pad_state.absent_next_tick = GetTickCount64() + ABSENT_RECHECK_MS;
+        return false;
+    }
+    *out = state.Gamepad.wButtons;
+    return true;
+}
 
 bool pad_stick_wants_run(void)
 {

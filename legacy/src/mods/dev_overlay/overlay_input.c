@@ -74,6 +74,7 @@
 #include "overlay_model.h"
 #include "overlay_notice.h"
 #include "overlay_slider.h"
+#include "quick_load.h"
 #include "spawn_mode.h"
 
 #include "common/detour.h"
@@ -755,6 +756,11 @@ static int32_t __cdecl hook_key(uint32_t window, int32_t message, int32_t wparam
             overlay_model_rebuild();
             spawn_mode_ask(true);
         }
+        return HANDLED;
+    }
+
+    if (!input_state.open && is_key_down(message) &&
+        quick_load_take(wparam, (lparam & KEY_WAS_ALREADY_DOWN) != 0u)) {
         return HANDLED;
     }
 

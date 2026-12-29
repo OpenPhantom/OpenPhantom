@@ -69,7 +69,9 @@ the game draws it. A body of another size than the game's, as in a mod, is left 
 off, ahead first. The sleigh goes on the first one with the player's own floor under it and half way
 to it. With none free it is parked where the player stands. The player can get in from 2.6 units
 away, and the sleigh then slides to the player's feet. Parked, it keeps the light the player had
-there.
+there. After a landing the player stands in it, so the button only gets them back in once they
+have walked out of that reach. Before that change every press there got them in or out again, and
+a jump or a Force push on the same button became a ride that ended on the spot.
 
 **Flying it.** The engine walks the player through thirteen steps, 32 times a second, and each of
 its modes may put a routine of its own in the place of any step. Flying is such a mode. The DLL has
@@ -77,6 +79,12 @@ routines for the timers, the steering, the pose, the move and the walls, and lea
 the floor, the slopes and the ground actions. The engine still does the damage, the weapon, the
 people in the way, the triggers on the floor and the camera. The mode is in the player's record only
 while `Plr_RunPhases` runs, so everything else in the game meets a player who stands.
+
+Two things the flight writes would outlast it. On foot the engine sets only the flat part of the
+player's step, yet adds the height of it to where the player goes next, so the last drop of a landing
+is cleared when a flight ends; left there, it pulled every jump after the ride towards the floor.
+The buttons are read while flying, but an action they start, such as a Force push, waits for an
+animation the flight never finishes, so the action slot is shown as taken while they are read.
 
 `sleigh_flight.c` has the flying itself, with no engine in it. For walls the engine's own probe is
 asked, with a ball of 0.4 units, and the sleigh slides along what it meets. It stays above the floor,

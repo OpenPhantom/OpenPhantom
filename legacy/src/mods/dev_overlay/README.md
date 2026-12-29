@@ -20,18 +20,21 @@ settings now, and a player looking for any of those was looking under the wrong 
 * **Original** holds two groups: the eleven codes the shipped console can switch on and off, and
   the sixteen it can only run once, typed in retail one backspace and one line of text at a
   time. Here they are both just rows in the same tab.
-* **OpenPhantom** shows thirteen headings, each named for what is under it rather than for the
-  DLL that reads it, in the order they are wanted: **Cheats**, **Festive** (seasonal switches,
-  snow first), **Free camera** (that cheat with its key
+* **OpenPhantom** shows sixteen headings, each named for what is under it rather than for the
+  DLL that reads it, in the order they are wanted: **Cheats**, **Gameplay**
+  (quick load, and the pause while another window is in front), **Festive** (seasonal
+  switches, snow first), **Free camera** (that cheat with its key
   and its instructions), **Entity spawner** (any actor in the game, in front of you or where the
-  mouse puts it), **Appearance** (who the player looks like), **Level selection** (the skip, and the
-  level a new game starts at), **Engine** (the draw distance, the field of view, the fog and the
-  subtitle size), **Controls** (the control scheme), **Multiplayer** (the key that opens the
+  mouse puts it), **Appearance** (who the player looks like), **Cut content** (the
+  characters and models the game ships and never shows, to spawn or to look like), **Level
+  selection** (the skip, and the level a new game starts at), **Engine** (the draw distance, the field of view, the fog and the
+  subtitle size), **Sky** (the sky behind a level: its own, or one of eight made by
+  `editor_b3d_compatibility`), **Controls** (the control scheme), **Multiplayer** (the key that opens the
   multiplayer chat, and two buttons for a player who is stuck in a session), **Window**,
-  **Frame rate**, **Menus** (this panel's own size and key, and whether this patch's settings
-  appear on the game's own screens) and **Dismemberment**. The three used while standing in a
-  level, which is where the panel is opened from, are at the top, with **Festive** beside the
-  cheats.
+  **Frame rate**, **Menus** (this panel's own size and key, the support file, and whether this
+  patch's settings appear on the game's own screens) and **Dismemberment**. The three used while standing in a
+  level, which is where the panel is opened from, are near the top, with **Gameplay** and
+  **Festive** beside the cheats.
 
   **Engine** names how the engine draws the world, and no DLL: three of them read the rows under
   it. Inside, the group keeps its name, the picture, because its slots and its row ids are written
@@ -67,7 +70,7 @@ setting that has to be looked at in the game costs one keypress each way instead
 does NOT survive is what was half done, a key capture waiting or a number half typed, because
 either would reach into the game. A folded heading carries a short word on the right saying what
 is under it, `2 on`, `ON`, the name of a chosen entry, or `session` when a running session has
-taken the whole group, so a list of thirteen bands answers most questions without being opened.
+taken the whole group, so a list of sixteen bands answers most questions without being opened.
 
 The word is worked out from the rows and not asked of each group, which is what keeps it from
 disagreeing with what the group draws. SWITCHES are counted: a list counts none of its entries,
@@ -788,14 +791,16 @@ longer named and the count at the end of the world carries them. Without it a wi
 a wish that never left looked the same in a log.
 
 **What is offered.** The list is shelved under headings: From this level, Figures, Creatures and
-droids, Vehicles, Pickups, Guns, each sorted by the name a person reads. A file is offered when the
+droids, Vehicles, Pickups, Guns, Cut characters and Cut models, each sorted by the name a person reads. A file is offered when the
 data say it is safe to raise, four gates in this order (`entity_offer.c`):
 
 * no clip at all: never. The spawn plays clip 0, the play refuses it on a file with no tracks and
   leaves the animation slot at -1, and the script opcodes then write in front of the track array.
   Eighteen files of the archive have no clip, and no retail level places one of them.
 * `inviso.baf`: never, the engine's own script anchor with no body.
-* a node named `head` or `chest`: a figure, as before.
+* a node named `head` or `chest`: a figure, as before. So is one of the ten cut models
+  (`cut_content.c`), which have neither and which no level gives a class, because no level places
+  them: each has a clip, so the spawn binds it, and each is raised to stand still.
 * a class the eleven retail levels place the file under: 1 to 3 a living thing, 10 to 27 a pickup
   (the player's pickup range), 4 with the nodes `turret` and `target` the one gun, `tripod.baf`.
   Class 0 (props, ships, quest items) and class 8 (the tank) are not proven for a copy and are left
@@ -804,20 +809,21 @@ data say it is safe to raise, four gates in this order (`entity_offer.c`):
 The classes live in the levels, which the panel never reads, so they are carried as generated data,
 `entity_class_data.h`, one row per archive file with its clip count and node facts, written by
 `tools/census_entity_classes.py` from `big.lab` and the retail levels (`--check` compares the
-committed table with the data). The unit test runs the rule over every row: 303 files, 204 offered,
-99 refused, not one of the clipless files among the offered. At run time the archive is read as
+committed table with the data). The unit test runs the rule over every row: 303 files, 214 offered,
+89 refused, not one of the clipless files among the offered. At run time the archive is read as
 before and held against the table, and a line says what the offer came to and how far the two
 agree.
 
 A pickup is raised as its own class, so the player takes it up as the level's own, and it runs the
-still script whatever the behaviour row says, which then reads `n/a`, as it does for the gun. Both
+still script whatever the behaviour row says, which then reads `n/a`, as it does for the gun and for a cut model. All
 are functions of the file name, so no behaviour number is added and every machine of a session
 builds the same copy. In a session a pickup the host takes is gone for everyone: its life ends on
 the host, and every client gives up its copy. One a client takes is taken on that client only, and
 the others still see it.
 
-Names come from a table in `entity_names.c`, which is a courtesy and never a filter: a file it does
-not name shows its stem. The level's own kinds show how many the level placed, `x31`.
+Names come from a table in `entity_names.c`, which has one for every file offered, `M` and `F`
+standing for male and female. It is a courtesy and never a filter: a file it does not name shows its
+stem. The level's own kinds show how many the level placed, `x31`.
 
 **Placing with the mouse.** "Place with the mouse", or its key, hides the panel and frees the
 pointer; the player stays held. In a single player game the world stays held as it is under the
@@ -1059,6 +1065,44 @@ nothing holds the pool, and the host's stay where they are.
 
 On the loopback, or beside a multiplayer older than the copies, the group stays locked for the
 length of the session, since a copy nobody hands a key out for cannot be shown to anybody else.
+
+### Cut content
+
+The archive holds characters and models that no level shows: twenty five figures and ten things.
+They are in three places in the panel, always apart from what the game uses. The entity spawner's
+list ends with two shelves, **Cut characters** and **Cut models**. **Appearance** ends with a
+heading, **Cut characters**, over the twenty that can be worn. And **Cut content** is a heading of
+its own, under those two, which brings both together for these files alone:
+
+* **Cut character to spawn** and **Cut model to spawn** each open a list, and a pick closes it.
+* **Place with the mouse** places the pick. It is the entity spawner's own mode, with its keys, its
+  corners and its limits, and the pick is the spawner's own too, so the two groups always agree.
+  What a spawned character does and the remove are rows of **Entity spawner**, as a note says.
+* **Cut character to look like** opens the twenty. A second press on the one worn goes back to the
+  player's own body, as in **Appearance**.
+
+**What counts as cut** (`cut_content.h`): the file has a clip, none of the eleven retail levels
+places it, no script gives it and the program does not name it. Fourteen of them are loaded by
+Coruscant, which then never places one, and `spawn_actor` is the only thing in the game that brings
+a level's model out, always by a placement. The unit test holds every file against the generated
+table: it is in the archive, it has a clip, it has no placement.
+
+| | Files |
+|---|---|
+| Characters, to spawn and to look like | `21b`, `21bgrn`, `21bgry`, `2twigrn`, `barada`, `bugeye5`, `corbum1` to `corbum5`, `corhum3`, `corthug3`, `gungkid1`, `quarcor1`, `quifinal`, `r3poblk`, `r3poprp`, `senldr`, `teemto` |
+| Characters, to spawn only | `r2blu1`, `r2grn1`, `r2jabba`, `r2yel1`, `sebulbap` |
+| Models | `falcor`, `fedbox1`, `keymisc`, `keyyel`, `pwrbazk1`, `pwrpist1`, `shot2`, `shotblue`, `shotcurl`, `shotred` |
+
+The five that cannot be worn have no waist, chest and head for the player's own animations to move,
+which is what `r2d2.baf` lacks as well. A cut weapon or key is a model to look at and not a pickup:
+no level says what it would have given, so nothing takes it up. Left out are the eighteen files with
+no clip, which the engine cannot raise, and two specks too small to see, `particle` and `sprkwht`.
+
+The names are what the film calls the character where that is known, and what is seen where it is
+not. In a session the spawning rows follow the entity spawner's rule and the bodies are each
+player's own. Another player sees a cut body only with a build that knows it; an older one leaves the
+player in their own. The bodies are written in code and not in `characters.ini`, because a session
+compares that file and turns away a player whose copy differs.
 
 ## The eleven original toggle codes
 
@@ -1633,15 +1677,32 @@ number this can default to that is right everywhere, so it is a row and not a co
 
 **It takes effect on the next frame, and it moves itself while it is being used.** Committing a
 value redraws the menu at the new size immediately, including the row that was just typed into.
-This row is near the bottom because a control that moves while you are working it is easier to
-find again at the end of a group than in the middle of one. Only the two key bindings sit below
-it, and each is used once.
+Under it sit the key binding and the support file's button.
 
 **The value is owned by `dev_menu_size_row.c`, not by the drawing.** The row is asked for the
 current scale on every frame and answers from memory, reading the ini only on the first ask of a
 session. Writing goes the other way, straight to the ini, so the setting survives a restart in the
 same place the drawing would have looked for it anyway. Nothing here calls into another mod, so
 this row works whatever else is or is not in the `mods` folder.
+
+## The support file
+
+`Make a support file (to report a bug)`, the third row under **Menus**, writes
+`openphantom_support.txt` into the game folder. A report without the log cannot be looked into, and
+asking for the log, then for the settings, then for the log before that takes a player days. The
+file holds all of it: the patch, Windows or Wine and the graphics card, the programs and libraries
+in the game folder and in `mods` with their sizes and days, the settings of `engine_fixes.ini`,
+`obi.ini` and `dxwrapper.ini` without their comments, and the logs of this run and the last one.
+Nothing is sent anywhere; the player attaches the file where they report the problem.
+
+It is made to be posted, so `support_text.c` blanks out the user name inside a path, internet
+addresses, and the multiplayer settings that name the player or say where they connect. The names
+of other players in a session can still stand in the log, and the top of the file says so. A log of
+more than two megabytes is sent as its first 400 KB and its last 1.6 MB, with a line where the rest
+was. The file is written beside itself and moved into place, so a press that fails leaves the older
+file whole. A line under the row says what came of it.
+
+`legacy/unittests/support_text.c` covers what is blanked and what is not.
 
 ## The panel had a row limit it could reach
 
@@ -1894,10 +1955,12 @@ cap. The log lines to look for:
 
 ## The Controls group
 
-Five switches and the mouse speed, all of them `[enhanced_input]` keys, drawn under Enhanced
-resolution. They were Utilities rows until a player asked for one switch that turned the pad's
-scheme on, and a switch that sets four rows wants the four rows under it, under a heading that
-says what they are together.
+Eight switches, a key and a pad button to hold, the mouse speed and two buttons that save and load
+all of them, drawn under Enhanced
+resolution. All but the controller layout, the rumble and the two buttons are `[enhanced_input]`
+keys. They were Utilities rows until a player asked for one switch that turned the pad's scheme on,
+and a switch that sets four rows wants the four rows under it, under a heading that says what they
+are together.
 
 `Mouse speed` is `[enhanced_input] MouseDegreesPerCount`, named after the controls screen's own
 caption, and it has a track too. Unlike the field of view it needs nothing published, because both
@@ -1950,6 +2013,67 @@ So this row is not an addition to the game, it is what gives back what our own s
 it is offered wherever that scheme is on. With free look on and the sideways walk off it still
 steers, with fewer directions, because a lone forward key is a turn toward the camera. With both
 off it is greyed out, because the engine is already doing the job.
+
+`Hold for original movement` (`original_hold_row.c`) is the key, and the row under it the pad button,
+that bring the game's own movement back for as long as they are held. They write `[enhanced_input]
+OriginalMovementKey` and `OriginalMovementButton`, C and the left bumper unless the player picks
+others; what the hold does is in that DLL's README. The key is captured like every key here, and
+refuses the keys the panel, the placement mode, quick load and the chat have. The pad row steps to
+the next button on each press and ends on none, since the panel is driven with that same pad and
+cannot wait for a press of it. While free look or strafe is on no other row can be bound to the
+hold's key, which `overlay_edit.c` asks once for all of them.
+
+`PS1 controller layout` (`pad_layout_row.c`, `pad_layout_file.c`, `pad_layout_live.c`) gives a pad
+the buttons the PlayStation release has. It is off until somebody turns it on, and it took the
+place of an installer component that wrote the same layout over the player's own bindings on every
+update. It is the one row here whose settings are the game's own: the pad's bindings are numbers
+under `[options]` in `obi.ini`, and this row writes those.
+
+Turning it on copies every pad binding in the file into a section of its own there,
+`[openphantom_own_pad_layout]`, and then writes the layout. Turning it off puts that copy back and
+removes the section. With no copy, as in a folder where the old installer wrote the layout, the pad
+keys are removed and the game falls back to the layout built into it. The row reads ON while the
+file holds that layout exactly, so a button changed on the game's controls screen turns it to OFF,
+and the next press keeps the changed set aside in its turn. Keyboard bindings are never touched.
+
+A press takes effect at once. The game reads its bindings only as it starts, so the row calls the
+game's own routine that loads the pad's table, at `0x004698D3`, and then its switch between the
+binding sets, at `0x004658C1`, with the set already in force, so the same set is installed again
+from the new table. Both are found by pattern. In a build where they are not, the file is written
+and the log says the layout is in force on the next start.
+
+A line under the row says which of the two a player has: `Takes effect straight away`, or
+`Takes effect after a restart` when the routines were not found or the last change could not be
+put in force. It is always drawn, so the rows below keep their ids.
+
+The layout is the same under Wine. Up to 1.0.1 it was written there with D-pad up set to none, because
+the game read it as held down; `enhanced_input` repairs that now. A file from that time still reads ON,
+and OFF and ON again writes D-pad up as well.
+
+`Turn faster while running (turn keys)` and `Controller rumble` (`controls_extra_row.c`) write
+`[enhanced_input] TurnFasterRunning` and `[controller_input] Rumble`. Both are off until a player
+turns them on, and the DLL that owns each key reads it again about once a second.
+
+`Rumble strength`, `Left stick dead zone` and `Right stick dead zone` (`pad_tuning_row.c`) write
+`[controller_input] RumbleStrength`, `[enhanced_input] PadDeadzone` and `[controller_input] Deadzone`,
+read again at the same pace. The left stick walks and the right one looks around, and each belongs to
+a DLL of its own, hence two keys.
+
+`Save my controls to a file` and `Load my controls from the file` (`controls_save_row.c`,
+`controls_file.c`) came from a player who wanted to keep their bindings safe and bring them back.
+Saving writes `my_controls.ini` in the game folder: every keyboard and pad binding under `[options]`
+in `obi.ini`, and the patch's control settings from `engine_fixes.ini`. Those are the same keys the
+installer carries over an update, listed in `KEPT_SETTINGS`, and the two lists change together. The
+file is written beside itself and moved into place, so a save that fails leaves the old file whole.
+
+Loading checks the file's `[openphantom_controls]` heading before it writes anything, then replaces
+the bindings in `obi.ini` with the saved ones. A binding the file does not carry is removed, so the
+game fills that row from its built in layout, the same as when the file was saved. Nothing else in
+`obi.ini` is touched.
+Bindings kept aside by the PS1 layout are dropped unless the loaded set is that layout, so switching
+it off later never brings an older set back over the loaded one. The game then reads both tables
+again, the keyboard's through its own loader at `0x0046951A`, and the line under the buttons says
+whether the result is in force now or after a restart. The clean reinstall keeps the file.
 
 ## The Window group
 
@@ -2165,3 +2289,61 @@ until every feature is on, and `Turn everything festive OFF` from then on. It co
 the ten features and `Footprints in the snow`. It leaves `Snow settles` and everything that only
 changes how a feature looks as they are, and passes over a feature whose DLL is not loaded. The
 button and those four rows are in `festive_switches.c`.
+
+## The Sky group
+
+A heading of its own, drawn directly under **Engine**: how the engine draws the world, then what
+stands behind it. It is its own source in `overlay_sky.c`, appended to the group list with a block
+of row ids of its own (`SKY_FIRST_ID`), so nothing that was already numbered moved. It starts
+folded, like every heading.
+
+Its rows write three keys of `[editor_b3d_compatibility]` and never call that DLL, which reads them
+about once a second (`sky_style_row.c`). Each is offered only while editor_b3d_compatibility.dll
+is loaded.
+
+| Row | Key | Range | Default | Step, held step |
+|---|---|---|---|---|
+| The list: Level's own, Clear day, Golden hour, Sunset, Starry night, Overcast, Storm clouds, Twin suns, Alien dusk | `Sky` | 0 to 8, in that order | 0, Level's own | |
+| Variation (1 to 100) | `SkyVariation` | 1 to 100, whole numbers | 1 | 1, 10 |
+| Reach down (0 to 90) | `SkyReach` | 0 to 90 degrees below eye level, whole numbers | 90 | 1, 10 |
+
+`Level's own` is the game as it shipped, or the sky an edited level carries. The other eight are
+skies the sky DLL makes; the variation moves where their clouds, stars and sun fall, and the same
+number gives the same sky every time. The reach is how far below eye level a made sky comes down
+before the level's fog takes over: the camera mostly looks down, so at 0 little of the sky is seen,
+and 90 takes it all the way round. Two note lines under them say that a sky shows wherever a
+level is open to it and that nothing changes indoors.
+
+The list is always drawn, the way the window's shapes are, rather than opened from a row. A
+folded heading's word comes only from a chosen entry on screen, so a list behind a row that opens
+would leave **Sky** reading nothing while folded; drawn whole, it reads the sky in force. Every
+entry is read from the file each time the panel is built, so a hand edit shows within a second
+and there is nothing kept in the panel to fall out of step with it.
+
+The names are a copy of the sky DLL's own list, because the two DLLs share nothing at run time.
+`unittests/overlay_sky.c` links that DLL's list beside the panel's and fails on any difference in
+a name, the order or the count, so a style is added at the end of both and never renamed in one.
+
+A multiplayer session takes none of the group: the sky is drawn behind this machine's own picture
+and its keys reach no other player.
+
+The button under the two tracks, `This sky is for`, writes `SkyPerLevel`. While it reads "this level
+only", what the group sets goes to keys with the level's file name behind them (`Sky.coruscnt`), and a
+level that has none yet shows what all of them share. Both DLLs reach the keys through
+`common/sky_setting.c`, so what a key is called stands in one place.
+
+## The Gameplay group
+
+`overlay_play.c`, over the `[gameplay]` section that `play_values.c` keeps in memory and reads again
+once a second.
+
+* **Pause when you click away**: on from the start. Holds the simulation, the animations and the
+  sounds while another window has had the keyboard for a fifth of a second.
+* **Skip the logo films at the start**: written for `fmv_player.dll`, which reads it.
+* **Quick load** and its key, F9 unless it is changed: the engine's own loader, on the slot its own
+  quick save on F5 writes. `play_frame.c` runs it between two frames, straight after the wait the
+  engine's frame begins with. The save's head is looked at first, because the engine ends the level
+  before it finds out that there is nothing to read. Refused, with a line on the screen, while the
+  game is paused, while the player is down, in the free camera, in a session and with no save.
+
+A running session takes the load. The two switches are this player's own convenience and stay.

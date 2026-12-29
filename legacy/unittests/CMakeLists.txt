@@ -63,19 +63,27 @@ add_unit_test(numeric "")
 # actor behind it, with the rule that asked the clip's name alone held beside it as the reference.
 add_unit_test(dialogue_rest_rule dialogue_anim_fix)
 
+# Which script a pickup handed over by a conversation runs, over every handover in the game.
+add_unit_test(trade_pickup_rule dialogue_menu_fix)
+
 # The music volume latch: the two-deep rule that decides what a provider change puts back, in the
 # file the hooks feed. The hooks themselves need a patched process and are not linked.
 add_unit_test(music_volume imuse_fix imuse_fix/music_volume_latch.c)
-add_unit_test(sound_owner sound_lifetime_fix sound_lifetime_fix/sound_lifetime_fix.c)
+add_unit_test(sound_owner sound_lifetime_fix sound_lifetime_fix/sound_lifetime_fix.c
+    sound_lifetime_fix/level_loop.c)
+# Which sound placed in a level is meant to loop and lacks the bit, header only.
+add_unit_test(level_loop_rule sound_lifetime_fix)
 add_unit_test(hud_layout hud_ratio_scaling hud_ratio_scaling/hud_layout.c)
 # The NPC spawner's compiled scripts are data; the checks are on the data's shape, and the clip
 # filling is refused without the archive, which a test process never has beside it.
 add_unit_test(spawn_scripts dev_overlay dev_overlay/spawn_scripts.c dev_overlay/actor_catalog.c
-    dev_overlay/entity_offer.c dev_overlay/entity_names.c)
+    dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
 # The same, with the installed game's archive where there is one: the clipless file refused and a
 # pickup's still script, the two claims the data alone cannot show.
 add_unit_test(spawn_scripts_archive dev_overlay dev_overlay/spawn_scripts.c
-    dev_overlay/actor_catalog.c dev_overlay/entity_offer.c dev_overlay/entity_names.c)
+    dev_overlay/actor_catalog.c dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
 # Without the game the program exits 77 and says why, and ctest shows it skipped, not passed.
 set_tests_properties(spawn_scripts_archive PROPERTIES SKIP_RETURN_CODE 77)
 # The panel's own savegame block, as bytes: the layout, the torn and the foreign, and the round
@@ -85,7 +93,8 @@ add_unit_test(npc_spawn_block dev_overlay dev_overlay/npc_spawn_block.c)
 add_unit_test(npc_spawn_list dev_overlay dev_overlay/npc_spawn_list.c)
 # The record a spawned copy is raised from, settled over its source.
 add_unit_test(npc_spawn_record dev_overlay dev_overlay/npc_spawn_record.c
-    dev_overlay/entity_offer.c dev_overlay/entity_names.c)
+    dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
 # Riding a copy, reading a block, and when a loaded block raises its copies.
 add_unit_test(npc_spawn_rules dev_overlay dev_overlay/npc_spawn_rules.c)
 # The panel's half of the spawn contract in a session: wishes, grants, epochs, with the engine
@@ -93,10 +102,14 @@ add_unit_test(npc_spawn_rules dev_overlay dev_overlay/npc_spawn_rules.c)
 add_unit_test(npc_spawn_session dev_overlay dev_overlay/npc_spawn_session.c)
 # The entity spawner's offer: the rule over made-up facts and over every file of the retail game,
 # whose facts are generated into the table the rule reads.
-add_unit_test(entity_offer dev_overlay dev_overlay/entity_offer.c dev_overlay/entity_names.c)
+add_unit_test(entity_offer dev_overlay dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
+# The cut content: every file of it held against the same table, a clip and no retail placement.
+add_unit_test(cut_content dev_overlay dev_overlay/entity_offer.c dev_overlay/entity_names.c
+    dev_overlay/cut_content.c)
 # What a loaded level offers as its own, counted over a level record laid out in memory.
 add_unit_test(npc_census dev_overlay dev_overlay/npc_census.c dev_overlay/entity_offer.c
-    dev_overlay/entity_names.c)
+    dev_overlay/entity_names.c dev_overlay/cut_content.c)
 # The placement mode: its state, the turn, the click lock, where the pointer puts the entity.
 add_unit_test(spawn_place dev_overlay dev_overlay/spawn_place.c)
 # Why the entity spawner cannot be used: the one rule the group's rows, the mode and the log read.
@@ -156,6 +169,20 @@ add_unit_test(spawn_mode dev_overlay dev_overlay/spawn_mode.c dev_overlay/spawn_
     dev_overlay/input_owner.c)
 # The pad's deadzone and its hold that fires once; the pad itself is never polled here.
 add_unit_test(pad_input dev_overlay dev_overlay/pad_input.c)
+add_unit_test(sky_cube editor_b3d_compatibility
+    editor_b3d_compatibility/sky_cube.c
+    editor_b3d_compatibility/sky_camera.c
+    editor_b3d_compatibility/sky_texture.c)
+add_unit_test(sky_data editor_b3d_compatibility editor_b3d_compatibility/sky_data.c)
+add_unit_test(b3d_trailer editor_b3d_compatibility editor_b3d_compatibility/b3d_trailer.c)
+add_unit_test(sky_procedural editor_b3d_compatibility
+    editor_b3d_compatibility/sky_procedural.c
+    editor_b3d_compatibility/sky_procedural_styles.c
+    editor_b3d_compatibility/sky_reach.c
+    editor_b3d_compatibility/sky_cube.c
+    editor_b3d_compatibility/sky_camera.c
+    editor_b3d_compatibility/sky_texture.c
+    editor_b3d_compatibility/sky_data.c)
 target_link_libraries(pad_input_test PRIVATE xinput)
 
 # The damper, the mouse bank and the travel angle together: all three are the arithmetic that
@@ -166,6 +193,19 @@ add_unit_test(strafe_walk enhanced_input
     enhanced_input/strafe_walk.c
     enhanced_input/free_look_math.c
 )
+
+# The original movement while a key or a button is held: the rule, then the real steering phase and
+# the real camera follow with the hold down and up.
+add_unit_test(original_hold enhanced_input
+    enhanced_input/original_hold_rule.c
+    enhanced_input/input_steer.c
+    enhanced_input/camera_follow.c
+    enhanced_input/strafe_walk.c
+    enhanced_input/free_look_math.c
+)
+
+# The one flag Wine needs before it fills the pad's hat in, on an instruction of the test's own.
+add_unit_test(pad_hat enhanced_input enhanced_input/pad_hat.c)
 
 # The mouse step gets its own test rather than more cases in the one above, because it checks a
 # different kind of claim: not "this formula is right" but "no input is ever lost", which only
@@ -746,6 +786,9 @@ set(MODEL_SWAP_FAMILY
     dev_overlay/character_ground.c
     dev_overlay/character_model.c
     dev_overlay/character_model_roster.c
+    # The roster ends with the cut characters, by the names a person reads.
+    dev_overlay/cut_content.c
+    dev_overlay/entity_names.c
     dev_overlay/character_model_sites.c
     dev_overlay/character_mount.c
     dev_overlay/character_nodemap.c
@@ -799,6 +842,8 @@ set(OVERLAY_MODEL_SOURCES
     # the chat's key row, which the open key row also asks so the two never share a key, and the
     # multiplayer group it is drawn in
     dev_overlay/chat_key_row.c
+    # the key and the pad button of the Controls group; every captured key is asked against the first
+    dev_overlay/original_hold_row.c
     dev_overlay/overlay_multiplayer.c
     # the two buttons of that group, which file an ask for the multiplayer and read its answer.
     # A press asks whether the free camera keeps the panel up, which is input_owner.c's answer;
@@ -806,6 +851,7 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/player_help_row.c
     dev_overlay/input_owner.c
     dev_overlay/fog_follow_row.c
+    dev_overlay/fog_start_row.c
     # the rows of the Festive group; none of the DLLs they belong to is ever loaded in
     # a test, so they are unoffered
     dev_overlay/snow_row.c
@@ -816,6 +862,18 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/candy_canes_row.c
     dev_overlay/festive_switches.c
     dev_overlay/sleighs_row.c
+    # the Sky group's rows; editor_b3d_compatibility.dll is never loaded in a test, so they are
+    # unoffered
+    dev_overlay/sky_style_row.c
+    dev_overlay/overlay_sky.c
+    # the Gameplay group with what stands under it: no site resolves in a test process, so its rows
+    # are unavailable and nothing is hooked
+    dev_overlay/play_values.c
+    dev_overlay/play_frame.c
+    dev_overlay/play_banner.c
+    dev_overlay/quick_load.c
+    dev_overlay/focus_pause.c
+    dev_overlay/overlay_play.c
     dev_overlay/auto_range_row.c
     dev_overlay/dismemberment_row.c
     dev_overlay/fov_row.c
@@ -824,6 +882,16 @@ set(OVERLAY_MODEL_SOURCES
     dev_overlay/free_look_row.c
     dev_overlay/strafe_row.c
     dev_overlay/controller_mode_row.c
+    dev_overlay/profile_section.c
+    dev_overlay/pad_layout_file.c
+    dev_overlay/pad_layout_live.c
+    dev_overlay/pad_layout_row.c
+    dev_overlay/controls_file.c
+    dev_overlay/controls_save_row.c
+    dev_overlay/controls_extra_row.c
+    dev_overlay/pad_tuning_row.c
+    dev_overlay/support_text.c
+    dev_overlay/support_file.c
     dev_overlay/overlay_controls.c
     # a group's rows written as a table; the three groups under it are built out of it
     dev_overlay/overlay_kit.c
@@ -897,6 +965,7 @@ set(OVERLAY_MODEL_SOURCES
     # answers nothing in a process that has none, which is what the rows are asked here. The
     # family brings local_look.c, which the cheats also say the player's size through.
     dev_overlay/overlay_modelswap.c
+    dev_overlay/overlay_cut.c
     ${MODEL_SWAP_FAMILY}
     # The archive catalogue, the same: there is no big.lab beside a test process, so it reads
     # nothing and the spawner's list holds no archive entries.
@@ -906,7 +975,6 @@ set(OVERLAY_MODEL_SOURCES
     # spawner reach: none of them resolves anything in a test process, so the mode reads
     # unavailable and the ghost is never bound.
     dev_overlay/entity_offer.c
-    dev_overlay/entity_names.c
     dev_overlay/npc_spawner_sites.c
     dev_overlay/spawn_ghost.c
     dev_overlay/spawn_keys.c
@@ -928,6 +996,10 @@ target_link_libraries(overlay_model_test PRIVATE xinput)
 add_unit_test(overlay_groups dev_overlay ${OVERLAY_MODEL_SOURCES})
 target_link_libraries(overlay_groups_test PRIVATE xinput)
 set_tests_properties(overlay_groups PROPERTIES RESOURCE_LOCK engine_fixes_ini)
+# The same feature's two rows, pressed: the capture lands on them and no other row takes their key.
+add_unit_test(original_hold_row dev_overlay ${OVERLAY_MODEL_SOURCES})
+target_link_libraries(original_hold_row_test PRIVATE xinput)
+set_tests_properties(original_hold_row PROPERTIES RESOURCE_LOCK engine_fixes_ini)
 # Which rows a running session takes, walked through the whole panel and checked BY NAME. The
 # lock decides by a group number and a slot number, and renaming, reordering or merging headings
 # moves them; a slot that moved would open a hashed setting in the middle of a session, and
@@ -947,6 +1019,21 @@ target_link_libraries(overlay_choice_test PRIVATE xinput)
 # limits. Split out of overlay_groups, which sat at the size limit.
 add_unit_test(festive_group dev_overlay ${OVERLAY_MODEL_SOURCES})
 target_link_libraries(festive_group_test PRIVATE xinput)
+# The Sky group: its list held name by name against the sky DLL's own styles, which are linked
+# in beside the panel, its rows by position, the variation's range, and the two defaults against
+# the shipped settings file.
+add_unit_test(overlay_sky dev_overlay ${OVERLAY_MODEL_SOURCES}
+    editor_b3d_compatibility/sky_procedural.c
+    editor_b3d_compatibility/sky_procedural_styles.c
+    editor_b3d_compatibility/sky_reach.c
+    editor_b3d_compatibility/sky_cube.c
+    editor_b3d_compatibility/sky_camera.c
+    editor_b3d_compatibility/sky_texture.c
+    editor_b3d_compatibility/sky_data.c)
+target_include_directories(overlay_sky_test PRIVATE ${MODS}/editor_b3d_compatibility)
+target_compile_definitions(overlay_sky_test PRIVATE
+    "SHIPPED_INI=\"${CMAKE_SOURCE_DIR}/dist/engine_fixes.ini\"")
+target_link_libraries(overlay_sky_test PRIVATE xinput)
 # What the panel keeps across a close, and the row the keyboard is on: two rules that are pure,
 # driven against the real row list because what is interesting is that the count moves under
 # them.
@@ -959,6 +1046,10 @@ add_unit_test(overlay_layout dev_overlay ${OVERLAY_MODEL_SOURCES})
 # fold open. A program of its own rather than part of the overlay_model test, whose walk down
 # the tab it shares nothing with.
 add_unit_test(overlay_width dev_overlay ${OVERLAY_MODEL_SOURCES})
+# The Gameplay group: its rows, and every part of it that needs no engine, from the pause's delay
+# to the head of a save.
+add_unit_test(play_groups dev_overlay ${OVERLAY_MODEL_SOURCES})
+target_link_libraries(play_groups_test PRIVATE xinput)
 target_link_libraries(overlay_width_test PRIVATE xinput)
 # The panel's end of the two buttons under Multiplayer, with the multiplayer stood in for by the
 # records it would file: when a button is offered and the word it carries when it is not, what a
@@ -995,7 +1086,8 @@ target_link_libraries(overlay_dump_test PRIVATE xinput)
 # heroes are characters.ini, found beside the configuration file and so beside the program; this
 # one program is built into a directory of its own with the shipped file copied in, and every other
 # program here goes on finding none.
-add_unit_test(character_model_roster dev_overlay dev_overlay/character_model_roster.c)
+add_unit_test(character_model_roster dev_overlay dev_overlay/character_model_roster.c
+    dev_overlay/cut_content.c dev_overlay/entity_names.c)
 set_target_properties(character_model_roster_test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/with_profiles)
 add_custom_command(TARGET character_model_roster_test POST_BUILD
@@ -1069,6 +1161,12 @@ add_unit_test(move_mode ground_clip_fix ground_clip_fix/move_mode.c)
 
 add_unit_test(creeping_mover ground_clip_fix ground_clip_fix/creeping_mover.c)
 
+# When a swimmer is put on the floor of a pool whose water is let out.
+add_unit_test(water_depth ground_clip_fix ground_clip_fix/water_depth.c)
+
+# Which face is the hangar railing that looks the wrong way, header only.
+add_unit_test(solid_railing_rule ground_clip_fix)
+
 # The camera hand-back's one decision, and it is mostly about what it refuses. Being too
 # permissive here does not fail loudly, it takes the camera off a cutscene or a death shot,
 # which reads as the engine misbehaving rather than as this module doing it.
@@ -1094,6 +1192,12 @@ add_unit_test(limb_mode_pick dismemberment dismemberment/limb_mode_pick.c)
 # than a whole mouse count, and SendInput only takes whole ones, so the fraction owed has to
 # survive from one poll to the next or the stick is dead until it is pushed a long way.
 add_unit_test(look_counts controller_input controller_input/look_counts.c)
+
+# What the support file keeps of a player's files and what it blanks out.
+add_unit_test(support_text dev_overlay dev_overlay/support_text.c)
+
+# What makes the controller rumble: a hit and not a savegame, and a Force push once.
+add_unit_test(rumble_rule controller_input controller_input/rumble_rule.c)
 
 # Where each drawn object was a simulation step ago. The engine keeps that beside the current
 # position and blends between the two, but a platform's carry overwrites it with the current
@@ -1151,9 +1255,23 @@ add_unit_test(snow_tuning_row dev_overlay dev_overlay/snow_tuning_row.c
 add_unit_test(hats_tuning_row dev_overlay dev_overlay/hats_tuning_row.c
     dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
 
+# The controller's three numbers, with the same clamp.
+add_unit_test(pad_tuning_row dev_overlay dev_overlay/pad_tuning_row.c
+    dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
+
 # The candy canes' five keys, with the same clamp.
 add_unit_test(candy_canes_row dev_overlay dev_overlay/candy_canes_row.c
     dev_overlay/snow_tuning_row.c dev_overlay/view_range_row.c)
+
+# The PlayStation controller layout in obi.ini: written over a player's bindings, kept aside and
+# put back. It works on a file of its own beside the test.
+add_unit_test(pad_layout_file dev_overlay dev_overlay/pad_layout_file.c
+    dev_overlay/profile_section.c)
+
+# The player's controls saved to a file of their own and loaded back: keyboard, pad and this
+# patch's control settings, on files of the test's own.
+add_unit_test(controls_file dev_overlay dev_overlay/controls_file.c dev_overlay/pad_layout_file.c
+    dev_overlay/profile_section.c)
 
 # The button that turns the Festive group on or off: the rule of a press, a feature without its DLL,
 # and what the button covers.
@@ -4077,3 +4195,6 @@ add_unit_test(mp_wallclock multiplayer multiplayer/mp_wallclock.c)
 # and this machine does not simulate it. Frames without a substep are the ordinary case, the front
 # end runs on, and a hold of any length neither counts nor wraps.
 add_unit_test(mp_live_clock multiplayer multiplayer/mp_live_clock.c)
+
+# What the version file from the network may say, which page it may open, and who is told.
+add_unit_test(update_rule update_notice update_notice/update_rule.c)

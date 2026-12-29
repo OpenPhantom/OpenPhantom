@@ -18,6 +18,8 @@
 #include "free_look.h"
 #include "input_config.h"
 #include "camera_follow.h"
+#include "original_hold.h"
+#include "pad_stick.h"
 #include "strafe_walk.h"
 
 #include "frame_clock.h"
@@ -260,6 +262,26 @@ void enhanced_input_set_free_look(bool enabled)
 #define SWITCH_POLL_SECONDS 1.0f
 #define SWITCH_POLL_FRAMES_UNCLOCKED 60u
 
+/* No setter that can refuse and nothing that depends on it, so it needs no shadow. */
+static void poll_turn_faster(void)
+{
+    const bool now = ini_read_bool(INPUT_SECTION, "TurnFasterRunning",
+                                   input_config()->turn_faster_running);
+
+    if (now != input_config()->turn_faster_running) {
+        input_config_set_turn_faster_running(now);
+        log_info("turning faster while running is now %s", now ? "on" : "off");
+    }
+}
+
+static void poll_pad_deadzone(void)
+{
+    if (input_config_refresh_pad_deadzone()) {
+        pad_stick_set_deadzone(input_config()->pad_deadzone);
+        log_info("the left stick's dead zone is now %.2f", (double)input_config()->pad_deadzone);
+    }
+}
+
 static void poll_switches(void)
 {
     static uint32_t frames;
@@ -302,6 +324,9 @@ static void poll_switches(void)
         frames  = 0;
     }
 
+    poll_turn_faster();
+    poll_pad_deadzone();
+    original_hold_refresh();
     strafe        = ini_read_bool(INPUT_SECTION, "Strafe", seen_strafe);
     free_look     = ini_read_bool(INPUT_SECTION, "FreeLook", seen_free_look);
     camera_follow = ini_read_bool(INPUT_SECTION, "CameraFollow", seen_camera_follow);

@@ -22,8 +22,15 @@ bool snow_cover_resolve(void);
  * is decided and its index begun here, and the build is carried on. */
 void snow_cover_frame(uint32_t world, const float eye[3]);
 
-/* No snow now: the level is one of the two, or its index is still being built. */
+/* No snow now: the level is one of the three, or its index is still being built. */
 bool snow_cover_holds(void);
+
+/* It snows in the level being drawn: it was judged, it is not one of the three, and its roofs are
+ * indexed. Not the opposite of snow_cover_holds, which also says no before any level is judged. */
+bool snow_cover_stands(void);
+
+/* Whether the player was under a roof in the last frame of the level. */
+bool snow_cover_player_sheltered(void);
 
 /* Whether a roof shelters this floor face, by its engine address. */
 bool snow_cover_floor_covered(const void *face);

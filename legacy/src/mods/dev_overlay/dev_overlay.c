@@ -22,6 +22,7 @@
 #include "cheats_original.h"
 #include "cheats_original_actions.h"
 #include "far_model.h"
+#include "focus_pause.h"
 #include "input_freeze.h"
 #include "input_owner.h"
 #include "sim_pause.h"
@@ -36,7 +37,11 @@
 #include "pad_input.h"
 #include "pad_panel.h"
 #include "panel_cage.h"
+#include "play_banner.h"
+#include "play_frame.h"
+#include "play_values.h"
 #include "player_help_row.h"
+#include "quick_load.h"
 #include "spawn_mode.h"
 #include "start_level.h"
 #include "start_level_row.h"
@@ -46,6 +51,7 @@
 #include "common/signature.h"
 #include "common/host_image.h"
 #include "common/ini.h"
+#include "common/level_place.h"
 #include "common/logging.h"
 
 #include <windows.h>
@@ -106,6 +112,19 @@ typedef void (__cdecl *scene_end_fn_t)(void);
 static scene_end_fn_t scene_end_original;
 static uintptr_t      scene_end_call;      /* the call that is redirected, once found */
 
+/* What the Gameplay group does once a frame. */
+static void play_tick(void)
+{
+    uint32_t      now   = (uint32_t)GetTickCount();
+    input_owner_t owner = input_owner_sync();
+
+    play_values_tick(now);
+    focus_pause_tick(now);
+    if (owner == INPUT_OWNER_GAME || owner == INPUT_OWNER_FREE_CAMERA) {
+        play_banner_draw(now);
+    }
+}
+
 static void __cdecl hook_scene_end(void)
 {
     pad_panel_tick();     /* before the panel's own update, so a press lands this frame */
@@ -155,6 +174,7 @@ static void __cdecl hook_scene_end(void)
      * of what it did stands for a moment after it ends, which is after the panel has the picture
      * back. It draws nothing when the mode has nothing to say. */
     spawn_mode_banner();
+    play_tick();
     panel_cage_tick();   /* after the paint laid the panel out; releases when it is not shown */
     scene_end_original();
 }
@@ -304,6 +324,15 @@ void dev_overlay_install(void)
      * sources, see unittests/CMakeLists.txt) never has to drag in the whole message-hook
      * subsystem just to satisfy one symbol it never exercises. */
     cheats_openphantom_set_wheel_source(&input_owner_take_wheel);
+
+    /* The Gameplay group. Each part looks for its own sites and is on its own when they are not
+     * there. The frame comes before the quick load, which runs in it, and all of it after the
+     * cheats, whose keys it asks about. */
+    (void)level_place_resolve();   /* which level a sky of its own belongs to */
+    play_values_load();
+    play_frame_install();
+    quick_load_install();
+    focus_pause_install();
 
     log_info("F6 or the key below Escape opens the dev menu. The panel is drawn into the "
              "game's own frame, so it needs "

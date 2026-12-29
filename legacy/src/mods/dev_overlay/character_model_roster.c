@@ -1,6 +1,8 @@
 #include "character_model_roster.h"
 
 #include "character_model.h"
+#include "cut_content.h"
+#include "entity_names.h"
 
 #include "common/character_profile.h"
 #include "common/text.h"
@@ -64,9 +66,16 @@ bool character_model_asset_matches(const char *left, const char *right)
 
 uint32_t character_model_roster_count(void)
 {
-    uint32_t count = HERO_ROWS + character_profile_count();
+    uint32_t count = character_model_roster_cut_first() + CUT_CONTENT_WEARABLE;
 
     return (count > MODEL_ROWS_MAX) ? MODEL_ROWS_MAX : count;
+}
+
+uint32_t character_model_roster_cut_first(void)
+{
+    uint32_t first = HERO_ROWS + character_profile_count();
+
+    return (first > MODEL_ROWS_MAX) ? MODEL_ROWS_MAX : first;
 }
 
 const char *character_model_roster_asset(uint32_t id)
@@ -75,6 +84,9 @@ const char *character_model_roster_asset(uint32_t id)
 
     if (id < HERO_ROWS) {
         return HEROES[id].asset;
+    }
+    if (id >= character_model_roster_cut_first()) {
+        return cut_content_wearable_at(id - character_model_roster_cut_first());
     }
     profile = character_profile_at(id - HERO_ROWS);
     return (profile != NULL) ? profile->asset : NULL;
@@ -92,6 +104,11 @@ const char *character_model_roster_label(uint32_t id)
     asset = character_model_roster_asset(id);
     if (asset == NULL) {
         return NULL;
+    }
+    /* A cut character has a name a person reads; the actor table's rows show the file's own. */
+    if (id >= character_model_roster_cut_first() && entity_name_of(asset) != NULL) {
+        text_format(label, sizeof label, "Look like %s", entity_name_of(asset));
+        return label;
     }
     /* A player is choosing a character, not a file, so the suffix goes. */
     text_format(label, sizeof label, "Look like %s", asset);

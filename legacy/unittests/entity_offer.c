@@ -2,13 +2,14 @@
  *
  * The second half is the one that matters. The table is generated from the retail archive and the
  * eleven retail levels, so the rule is run here over the real data, and the claims are about the
- * game: 303 actor files, 204 of them offered, not one of the eighteen files without a clip among
+ * game: 303 actor files, 214 of them offered, not one of the eighteen files without a clip among
  * them, and every offered file offered for a reason the data hold.
  */
 #include "unittest.h"
 
 #include "common/text.h"
 
+#include "cut_content.h"
 #include "entity_names.h"
 #include "entity_offer.h"
 
@@ -126,26 +127,31 @@ static void the_retail_data(void)
         ++offered;
         ++shelf[o.section];
         no_clips_offered += row->clips == 0u ? 1u : 0u;
-        if (!f.body && row->classes == 0u) {
+        if (!f.body && row->classes == 0u && cut_content_kind(row->file) != CUT_MODEL) {
             ++unfounded;
         }
     }
     ut_check(sorted && found, "the table is sorted by name and every row is found by its name");
-    text_format(what, sizeof what, "204 files are offered and 99 are not (%u and %u)",
+    text_format(what, sizeof what, "214 files are offered and 89 are not (%u and %u)",
                 offered, refused);
-    ut_check(offered == 204u && refused == 99u, what);
+    ut_check(offered == 214u && refused == 89u, what);
     text_format(what, sizeof what, "eighteen files have no clip and no retail level places "
                 "one (%u, %u placed)", no_clips, no_clips_placed);
     ut_check(no_clips == 18u && no_clips_placed == 0u, what);
     ut_check(no_clips_offered == 0u, "not one offered file lacks a clip");
-    ut_check(unfounded == 0u, "every offered file has a body or a class the levels raise it as");
-    text_format(what, sizeof what, "the shelves: 158 figures, 31 creatures, 4 vehicles, "
-                "10 pickups and one gun (%u, %u, %u, %u, %u)", shelf[ENTITY_SECTION_FIGURES],
+    ut_check(unfounded == 0u,
+             "every offered file has a body, a class the levels raise it as, or is a cut model");
+    text_format(what, sizeof what, "the shelves: 133 figures, 31 creatures, 4 vehicles, "
+                "10 pickups, one gun, 25 cut characters and 10 cut models "
+                "(%u, %u, %u, %u, %u, %u, %u)", shelf[ENTITY_SECTION_FIGURES],
                 shelf[ENTITY_SECTION_CREATURES], shelf[ENTITY_SECTION_VEHICLES],
-                shelf[ENTITY_SECTION_PICKUPS], shelf[ENTITY_SECTION_GUNS]);
-    ut_check(shelf[ENTITY_SECTION_FIGURES] == 158u && shelf[ENTITY_SECTION_CREATURES] == 31u &&
+                shelf[ENTITY_SECTION_PICKUPS], shelf[ENTITY_SECTION_GUNS],
+                shelf[ENTITY_SECTION_CUT_FIGURES], shelf[ENTITY_SECTION_CUT_MODELS]);
+    ut_check(shelf[ENTITY_SECTION_FIGURES] == 133u && shelf[ENTITY_SECTION_CREATURES] == 31u &&
                  shelf[ENTITY_SECTION_VEHICLES] == 4u && shelf[ENTITY_SECTION_PICKUPS] == 10u &&
-                 shelf[ENTITY_SECTION_GUNS] == 1u && shelf[ENTITY_SECTION_LEVEL] == 0u,
+                 shelf[ENTITY_SECTION_GUNS] == 1u && shelf[ENTITY_SECTION_LEVEL] == 0u &&
+                 shelf[ENTITY_SECTION_CUT_FIGURES] == 25u &&
+                 shelf[ENTITY_SECTION_CUT_MODELS] == 10u,
              what);
     ut_check(entity_offer_pickup_class("pwrhlth1.baf") == 14 &&
                  entity_offer_pickup_class("PWRBACTA.BAF") == 13 &&

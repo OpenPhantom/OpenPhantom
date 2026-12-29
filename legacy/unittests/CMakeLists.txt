@@ -4195,3 +4195,6 @@ add_unit_test(mp_wallclock multiplayer multiplayer/mp_wallclock.c)
 # and this machine does not simulate it. Frames without a substep are the ordinary case, the front
 # end runs on, and a hold of any length neither counts nor wraps.
 add_unit_test(mp_live_clock multiplayer multiplayer/mp_live_clock.c)
+
+# What the version file from the network may say, which page it may open, and who is told.
+add_unit_test(update_rule update_notice update_notice/update_rule.c)

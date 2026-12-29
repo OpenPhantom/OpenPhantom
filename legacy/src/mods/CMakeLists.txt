@@ -231,6 +231,17 @@ add_engine_fix(sfx_volume_save_fix
     slider_rounding.c
 )
 
+# A message box before the game starts when a newer version is out. WinHTTP is delay loaded, so with
+# Enabled=0 it never enters the process.
+add_engine_fix(update_notice
+    dll_main.c
+    update_notice.c
+    update_rule.c
+    update_fetch.c
+)
+target_link_libraries(update_notice PRIVATE winhttp shell32 user32 delayimp)
+target_link_options(update_notice PRIVATE /DELAYLOAD:winhttp.dll)
+
 add_engine_fix(ground_clip_fix
     dll_main.c
     ground_clip_fix.c

@@ -46,6 +46,7 @@ included here or distributed with this project.
 | `dev_overlay` | A panel over the running game, opened with F6 or the key below Escape: the game's own cheat codes, the ten this project adds, every OpenPhantom setting on a row, a free camera, a level to start a new game at, quick load, the characters and models the game never shows, saved controls and a support file |
 | `editor_b3d_compatibility` | Draws a sky behind a level: the one a level saved by the editor carries, or one of eight made here, picked in the developer menu. Off until one of the two is there, so the game's own levels look as they shipped |
 | `multiplayer` | Co-operative play for up to four players, over the LAN or through a relay, with a lobby in the game's own menu. See its README |
+| `update_notice` | A box at the start when a newer version is out, with a button for the download page. Reads one text file from GitHub once a day; it installs nothing and can be switched off |
 | `crash_report` | On a crash: exception code, address, module, registers and the engine frames from the stack |
 | `sound_lifetime_fix` | Stops a pinned voice keeping the address of a local whose function has returned, which crashed a load made with blaster bolts in flight. Background sounds that lack their loop setting no longer stop and start again |
 | `camera_handback_fix` | Gives the camera back after a conversation that took it and never returned it |

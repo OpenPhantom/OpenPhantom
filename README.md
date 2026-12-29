@@ -15,10 +15,6 @@ OpenPhantom is a PC fix and modding project for Star Wars Episode I: The Phantom
 
 The project has two parts. The legacy patches are useful today: they modify the retail executable in memory so the game you already own runs with modern fixes. The new engine is the long-term work: a modern engine of our own that plays the game from your own copy, built for deeper modding and new features.
 
-<img width="1920" height="1080" alt="Star Wars Episode I: The Phantom Menace with snow, Santa hats, a snowman and candy cane lightsabers in OpenPhantom" src="https://github.com/user-attachments/assets/2c0d3404-0c75-46a9-95fe-80b8d39979c5" />
-
-*Snow, Santa hats, usable snowballs and candy cane lightsabers, all off until you turn them on.*
-
 <img width="1920" height="400" alt="Star Wars Episode I: The Phantom Menace running at ultrawide resolution with OpenPhantom." src="https://github.com/user-attachments/assets/ad9cd6fb-8bcd-4b25-8d0a-65e221888bfc" />
 
 *Ultrawide support with OpenPhantom.*
@@ -34,6 +30,10 @@ The project has two parts. The legacy patches are useful today: they modify the 
 <img width="1920" height="1080" alt="Star Wars  Episode 1 The Phantom Menace Screenshot 2026 10 01 - 21 21 52 11" src="https://github.com/user-attachments/assets/02f6c873-99b4-40aa-b792-3855fdf21075" />
 
 *Multiplayer Mode*
+
+<img width="1920" height="1080" alt="Star Wars Episode I: The Phantom Menace with snow, Santa hats, a snowman and candy cane lightsabers in OpenPhantom" src="https://github.com/user-attachments/assets/2c0d3404-0c75-46a9-95fe-80b8d39979c5" />
+
+*Snow, Santa hats, usable snowballs and candy cane lightsabers, all off until you turn them on.*
 
 **Want to play?** Download the [latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest) and run the OpenPhantom installer. It installs the original game from your own disc and applies the available patches and fixes for modern Windows PCs. You don't need to build anything from source.
 

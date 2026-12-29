@@ -7,9 +7,8 @@ of those is a sky. The developer panel can also put a sky made here behind any l
 own included, for a player who wants to try one.
 
 **A player of the unmodified game sees nothing.** The game's own levels carry no sky, and the
-panel's Sky row starts on **Level's own**, so nothing is ever drawn until a player picks a sky. The
-one thing that is there from the start is the module's hook on the world pass, which then calls the
-engine and does nothing else.
+panel's Sky row starts on **Level's own**, so nothing is drawn until a player picks a sky. The
+module's hook on the world pass is there from the start and then only calls the engine.
 
 ## What stands behind a level today
 
@@ -19,9 +18,8 @@ line: ask for the packed fog colour, clear the viewport to it. The fog band then
 geometry into that same colour as it recedes, so the background reads as air and not as a hole: it
 is the far end of the fog, chosen by the level author.
 
-So a sky is not a gap to be filled. It has to be drawn where the level is drawn, behind everything
-it draws, and it has to stay out of the fog, or the engine paints it the colour it was meant to
-replace.
+A sky has to be drawn where the level is drawn, behind everything it draws, and it has to stay out
+of the fog, or the engine paints it the colour it was meant to replace.
 
 ## How a level carries one
 
@@ -119,7 +117,7 @@ from the direction it stands for, so the clouds run on across the edges of the c
 the same style and number give the same sky every time.
 
 **How far down it comes is a choice.** The engine fades a level's distant geometry into its fog
-colour, and until now the background behind it was that same colour. A sky that meets the fog at
+colour, and the background behind it is that same colour. A sky that meets the fog at
 eye level hides the outline of every far wall, but the camera mostly looks down at the player, and
 in play such a sky showed only at the very top of the screen. So the sky goes on below eye level for
 `SkyReach` degrees and fades into the fog under that (`sky_reach.c`). Below eye level its colours
@@ -147,26 +145,21 @@ on a frame that draws a world, and only from the world's own pass, so nothing he
 menu, a briefing screen or a movie.
 
 The sky is drawn first and the engine's state call runs after it, so the world takes its render
-state from the engine rather than from whatever the pass left behind.
+state from the engine and not from what the pass left behind.
 
-The clear was tried first and is the wrong site, for three reasons, each measured:
+The clear is the wrong site, for two reasons, each measured:
 
 | | |
 |---|---|
 | it runs only when the world submit opened the scene | five routines can open one, text drawing among them, so anything drawn earlier in a frame took the sky away with nothing in the log to say so |
 | it runs before the "no world" return | so it fired in frames with no level at all |
-| it reads as "the clear is also the sky" | which the next reader has to un-learn |
 
-**The redirect stays for the whole session.** It used to be written only while a level carried a
-sky, and put back for the next level that did not. The panel's Sky row can ask for a sky in the
-middle of a level, though, and something has to run every frame to notice, so the hook now stays
-and, with no sky to draw, calls the engine and does nothing else. No other module redirects this
-call.
+**The redirect stays for the whole session**, because the panel's Sky row can ask for a sky in the
+middle of a level. With no sky to draw the hook only calls the engine. No other module redirects
+this call.
 
-One consequence, and it is a change, not a repair: on a frame where the engine skipped
-its own clear, the sky is drawn anyway, where the unmodified game would leave the previous picture
-standing. A sky covers every direction, so this is the better answer, but it is not what the engine
-did.
+One change in behaviour: on a frame where the engine skipped its own clear the sky is drawn anyway,
+where the unmodified game leaves the previous picture standing.
 
 ## How a picture reaches the device
 
@@ -249,20 +242,18 @@ by hand and the game's own levels either side of it.
 
 * The level with a trailer drew its sky, and the log named all six faces at 256 square through the
   engine's texture path.
-* The game's own levels loaded before and after it drew no sky, three times over. That build took
-  its hook out again for them; this one leaves it in for the session and forwards.
+* The game's own levels loaded before and after it drew no sky, three times over.
 
-The sky itself was built and played before the module read it from a level: behind the world in
-Theed and on Coruscant, in a cutscene, seamless overhead, with the world drawn over it.
+A sky was also played behind the world in Theed and on Coruscant and in a cutscene: seamless
+overhead, with the world drawn over it.
 
 A level the editor itself wrote, carrying a sky it made, was drawn in the retail game on
 2026-09-23, by the editor's own account.
 
 Played on 2026-12-21 and 2026-12-22 in the retail game: all eight made skies picked from the panel
 while a level ran, the variation changed, a switch to Level's own and back, and a second level with
-another fog colour. A first build met the fog at eye level only and showed little but fog under the
-tilted camera, which is why `SkyReach` exists; at 90 the sky was seen all round.
+another fog colour. A sky that meets the fog at eye level showed little but fog under the tilted
+camera; with `SkyReach` at 90 it was seen all round.
 
-Not yet played: `SkyReach` below 90 in this build, the upload again after a change of resolution or
-window mode, and a level carrying its own sky since the hook became permanent. Those are built and
-unit tested only.
+Not played: `SkyReach` between 0 and 90, the upload again after a change of resolution or window
+mode, and a level carrying its own sky in the finished build. Those are built and unit tested only.

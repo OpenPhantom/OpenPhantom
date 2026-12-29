@@ -346,6 +346,10 @@ passed in, so the test drives the same code the game runs without an engine cell
 
 **The unit test builds and passes.** `face_bounds` is a registered ctest target, so CI runs it.
 
+**The loading picture was played on 2026-12-29 (NVIDIA)**, through two level changes: the picture
+was there both times, the log named the scene that was still open, and the wrapper's own log no
+longer refused a flip.
+
 **The node vertex balance was played on the rig (NVIDIA)** in Mos Espa beside Obi-Wan, with the
 diagnostics DLL's x87 observer on: the stack pointer no longer moved across any of the seven
 calls it watches and sat at 0 at every frame's end, where before the repair it had moved once a

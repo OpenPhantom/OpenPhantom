@@ -2,15 +2,15 @@
  *
  * Every file named here is in the retail archive, has at least one clip, and is placed by none of
  * the eleven retail levels. The program names none of them either, so nothing in the game can bring
- * one out. Several are loaded by a level that never places them, Coruscant alone loads fourteen,
- * which is what an actor cut late in the work leaves behind.
+ * one out. Several are loaded by a level that never places them; Coruscant alone loads
+ * fourteen.
  *
  * A file no level places is not cut for that reason alone. The binoculars, the lizard and the tooth
- * are given by a script and shown on the pause screen, a few pickups are drawn on the weapon screen,
- * and the shots and sparks the program names are drawn by it. Those are used and are not here, and
- * neither are the eighteen files without a clip, which the engine cannot raise (entity_offer.h). Two
- * specks a fiftieth of a unit across, particle.baf and sprkwht.baf, are cut as well and left out,
- * because nobody could see one.
+ * are given by a script and shown on the pause screen, a few pickups are drawn on the weapon
+ * screen, and the shots and sparks the program names are drawn by it. Those are used and are not
+ * here, and neither are the eighteen files without a clip, which the engine cannot raise
+ * (entity_offer.h). Two specks a fiftieth of a unit across, particle.baf and sprkwht.baf, are cut
+ * as well and left out, because nobody could see one.
  *
  * Three places read this: the entity spawner's offer, which puts the cut files on shelves of their
  * own; the roster of bodies the player can wear; and the panel's Cut content group. The names a

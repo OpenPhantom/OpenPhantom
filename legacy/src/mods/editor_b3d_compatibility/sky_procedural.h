@@ -9,10 +9,10 @@
  * texel's place on its face, and that place is x / (side - 1), not the texel's middle: the pass
  * pulls each face's corners in by half a texel (sky_cube_inset_uv), so the outermost texel is drawn
  * exactly on the cube's edge. Two faces that share an edge therefore work out their edge texels for
- * one and the same direction, and the seam is not there to see.
+ * one and the same direction, so no seam shows.
  *
  * The horizon is where the fog matters. The engine fades the level's geometry into its fog colour
- * as it recedes, and until now the cleared background was that same colour. A sky whose horizon is
+ * as it recedes, and the cleared background is that same colour. A sky whose horizon is
  * some other colour shows every distant wall as a fog-coloured shape against it, so when the fog
  * colour is known the sky meets it at the horizon and below, and becomes its own colours above.
  * Where it meets the fog is the player's choice, from eye level to straight down (sky_reach.h),

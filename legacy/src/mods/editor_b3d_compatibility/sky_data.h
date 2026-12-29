@@ -1,7 +1,7 @@
 /* sky_data.h: the sky block a level carries, read into six pictures.
  *
- * The block is the first thing the editor writes into a level's trailer, and its own shape is
- * deliberately dull: a version, a face count, and then each face as a size and its pixels. It
+ * The block is the first thing the editor writes into a level's trailer, and its shape is
+ * plain: a version, a face count, and then each face as a size and its pixels. It
  * carries no file format, because a decoder is a dependency and the editor is already holding
  * the pixels when it writes the level.
  *
@@ -18,8 +18,8 @@
  * sky; nothing is invented for it. The faces are in the order north, east, south, west, up and
  * down, the same order the pass itself keeps them in.
  *
- * A version this build does not know is refused whole, and said so once, which is the one case
- * where refusing beats guessing: a sky drawn from a layout that has moved is worse than no sky.
+ * A version this build does not know is refused whole and named in the log once, because a sky
+ * drawn from a layout that has moved is worse than no sky.
  *
  * Internal to editor_b3d_compatibility.
  */

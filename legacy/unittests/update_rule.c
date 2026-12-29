@@ -1,6 +1,7 @@
 /* update_rule.c: what the version file from the network may say, and when a player is told. */
 #include "unittest.h"
 
+#include "common/text.h"
 #include "update_rule.h"
 
 #include <stdint.h>
@@ -34,7 +35,7 @@ static void the_file(void)
     ut_check(!update_release_parse("version=1.0\0.3\npage=" PAGE "\n", 80, &r) ,
              "a NUL inside a value is refused");
 
-    strcpy(long_news, "version=1.0.3\npage=" PAGE "\nnews=");
+    text_format(long_news, sizeof long_news, "%s", "version=1.0.3\npage=" PAGE "\nnews=");
     memset(long_news + strlen(long_news), 'a', UPDATE_NEWS_MAX);
     long_news[strlen("version=1.0.3\npage=" PAGE "\nnews=") + UPDATE_NEWS_MAX] = '\0';
     ut_check(!parses(long_news, &r), "news one character too long refuses the file");
@@ -108,7 +109,7 @@ static void who_is_told(void)
     memset(&r, 0, sizeof r);
     ut_check(!update_should_tell(&r, "1.0.2", ""), "nobody when nothing was ever read");
     (void)parses("version=1.0.3\npage=" PAGE "\n", &r);
-    strcpy(r.page, "https://example.org/");
+    text_format(r.page, sizeof r.page, "%s", "https://example.org/");
     ut_check(!update_should_tell(&r, "1.0.2", ""),
              "nobody when the kept file was changed to another page");
 }

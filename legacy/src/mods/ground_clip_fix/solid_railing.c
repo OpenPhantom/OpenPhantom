@@ -17,8 +17,8 @@
  * face for collision and leaves its picture alone. It is put back before anything else runs, so
  * the face keeps its own side as well and now stops a body from both.
  *
- * Turning the face for good was the smaller change and the wrong one: a body coming along the
- * wall from the corridor then walked through the end of the railing from outside.
+ * Turning the face for good does not work: a body coming along the wall from the corridor then
+ * walks through the end of the railing from outside.
  *
  * Shots, sight and the camera use other routines and see the face as the level has it.
  */

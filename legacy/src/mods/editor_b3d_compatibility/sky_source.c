@@ -41,7 +41,7 @@ typedef enum shown {
 static struct {
     sky_data_t               level;          /* what the level carries, kept for the whole level */
     bool                     level_has;
-    sky_data_t               made;           /* the last sky made here, kept while it may be shown */
+    sky_data_t               made;           /* the last sky made here, kept while it can show */
     bool                     made_has;
     sky_procedural_request_t made_for;       /* what `made` was made from */
     uint32_t                 style;          /* the panel's settings, as last read */
@@ -64,7 +64,7 @@ static void read_settings(void)
     uint32_t count = sky_procedural_style_count();
 
     if (style < 0 || (uint32_t)style > count) {
-        style = (int32_t)SKY_DEFAULT;     /* a style this build does not have shows the level's own */
+        style = (int32_t)SKY_DEFAULT;     /* an unknown style shows the level's own */
     }
     if (variation < (int32_t)SKY_PROCEDURAL_VARIATION_MIN) {
         variation = (int32_t)SKY_PROCEDURAL_VARIATION_MIN;

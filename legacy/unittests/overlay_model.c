@@ -126,8 +126,8 @@ static void test_folding(void)
     overlay_model_rebuild();
     ut_check(overlay_model_row_count() == HEADINGS,
              "the OpenPhantom tab shows sixteen headings now, named for what is under them: "
-             "cheats, festive, free camera, entity spawner, appearance, cut content, level "
-             "selection, engine, sky, controls, multiplayer, window, frame rate, menus and "
+             "cheats, gameplay, festive, free camera, entity spawner, appearance, cut content, "
+             "level selection, engine, sky, controls, multiplayer, window, frame rate, menus and "
              "dismemberment, all folded to start with");
     overlay_model_toggle_group((uint32_t)OVERLAY_GROUP_OPENPHANTOM);
     overlay_model_rebuild();

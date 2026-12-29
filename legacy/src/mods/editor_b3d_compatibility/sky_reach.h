@@ -7,9 +7,9 @@
  * the fog. At 0 it meets the fog at eye level; at 90 it goes all the way round, as the editor's own
  * skies do.
  *
- * Below eye level the sky is its upper half seen in a mirror: the colour at some depth is the colour
- * at the same height above, so the two halves meet at eye level without a line. Suns, moons and
- * planets are not mirrored; they stay where they are, above.
+ * Below eye level the sky is its upper half seen in a mirror: the colour at some depth is the
+ * colour at the same height above, so the two halves meet at eye level without a line. Suns,
+ * moons and planets are not mirrored; they stay where they are, above.
  *
  * Internal to editor_b3d_compatibility.
  */
@@ -24,7 +24,7 @@
 
 typedef struct sky_reach {
     uint32_t degrees;    /* 0 to SKY_REACH_MAX_DEG */
-    float    fog_full;   /* the height, as the sine of the elevation, at and below which it is fog */
+    float    fog_full;   /* the height, as the sine of the elevation, up to which it is fog */
     float    sky_full;   /* and at and above which it is all sky */
 } sky_reach_t;
 

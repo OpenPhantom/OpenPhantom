@@ -41,7 +41,8 @@ int main(void)
             "a path without one stays as it is");
 
     ut_section("an internet address");
-    redacts("from 86.12.200.4:27960 now", "from ***********:27960 now", "is blanked, its port kept");
+    redacts("from 203.0.113.4:27960 now", "from ***********:27960 now",
+            "is blanked, its port kept");
     redacts("8.8.8.8", "*******", "at the very start and end of a line");
     redacts("on 127.0.0.1:27960 and 0.0.0.0", "on 127.0.0.1:27960 and 0.0.0.0",
             "the machine's own is nobody's");
@@ -54,7 +55,7 @@ int main(void)
     ini(&state, "[snow_mode]\r\n", "[snow_mode]\r\n", "a heading is kept");
     ini(&state, "PlayerName=5\r\n", "PlayerName=5\r\n", "a setting is kept");
     ini(&state, "[multiplayer]\r\n", "[multiplayer]\r\n", "the multiplayer's too");
-    ini(&state, "PlayerName=Chip\r\n", "PlayerName=****\r\n", "but not who the player is");
+    ini(&state, "PlayerName=Anna\r\n", "PlayerName=****\r\n", "but not who the player is");
     ini(&state, "MenuServer=1.2.3.4\r\n", "MenuServer=*******\r\n", "nor where they connect");
     ini(&state, "SessionName=\r\n", "SessionName=\r\n", "one that is not set is shown so");
     ini(&state, "Slots=4\r\n", "Slots=4\r\n", "the rest is kept");

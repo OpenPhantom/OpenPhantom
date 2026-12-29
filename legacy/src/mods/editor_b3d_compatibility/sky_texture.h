@@ -11,8 +11,8 @@
  * Two things it asks of a source picture:
  *
  *   Sixteen bits a texel, in the device's own layout. A palettised source would be converted for
- *   us, but a palette of 256 colours is the one thing a sky cannot afford, and index 0 is the
- *   engine's colour key besides. So the pixels are packed here, through the shifts in the format
+ *   us, but 256 colours are too few for a sky, and index 0 is the
+ *   engine's colour key. So the pixels are packed here, through the shifts in the format
  *   record the device chose, and no guess is made about whether that is 565 or 555.
  *
  *   A size the engine will accept. It clamps a texture to 256 on each axis and crops what is

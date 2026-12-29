@@ -134,7 +134,7 @@ flag word carries the loop bit while the engine starts it. The level's record is
 A point with an interval, a random wait or a choice of files is left alone, and so is a sound the
 level loops nowhere else: `wind1.wav` in `GARDEN` and `QUEEN` and `wind2.wav` in `ASSAULT`.
 
-Not yet played. A player hears a crackle in two places in `GUNGA`; whether it is these two points
+No log of a play test shows a point being looped yet. A player hears a crackle in two places in `GUNGA`; whether it is these two points
 is open, and `rumble.wav` is itself clipped, 2.6 per cent of its samples at the ceiling.
 
 ## Limitations, and what this does not settle

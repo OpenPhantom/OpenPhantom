@@ -33,8 +33,8 @@
 
 #define SECTION "editor_b3d_compatibility"
 
-/* How many quads the sky is cut into along each edge of a face. One is a flat face, which is all
- * a picture needs; the engine's own near plane is what the cut against it handles, not this. */
+/* How many quads the sky is cut into along each edge of a face. One would do for a
+ * picture. The cut against the near plane does not depend on it. */
 #define FACE_GRID 2u
 
 static struct {

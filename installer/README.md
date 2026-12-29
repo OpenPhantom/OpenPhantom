@@ -235,8 +235,11 @@ changed by hand, one from `0.4.1`, one from `0.4.3` as it shipped, a second time
 an installation with parts left out, and a game that never had the patches. The game's files, saved
 games and films were unchanged each time and the settings came out as described above. A folder with
 parts of the game missing was refused without a disc, with nothing deleted, and installed fresh with
-one, its saved game and film carried out and back. The page was looked at in both languages. An
-update of a real installation from a real release has not been watched yet.
+one, its saved game and film carried out and back. The page was looked at in both languages.
+
+**And on a real installation.** On 2026-12-29 the installer updated a game with the Christmas Beta,
+`1.0.1`, without the disc. All 36 modules were the new ones, every setting the old file had was
+kept, `obi.ini` was unchanged, the saved games were there, and the game started.
 
 **Still not watched.** A run that succeeds does not exercise a branch it never reached, and these
 were not reached: detecting a graphics wrapper that belongs to somebody else, the confirmation

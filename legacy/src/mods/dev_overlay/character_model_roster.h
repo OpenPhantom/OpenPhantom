@@ -1,11 +1,9 @@
-/* character_model_roster.h: the list of models a player may be put into, and nothing else.
+/* character_model_roster.h: the list of models a player may be put into.
  *
- * The seam character_model.c's own size note has been naming for two passes. What is here is the
- * half with no engine in it: five rows written in code, the actor table read from the data file, the
- * cut characters after it (cut_content.h), the label a panel shows, and the case folding stem
- * comparison that decides whether two names are the same asset. None of it needs a game to be
- * wrong, which is why it is worth having apart, for the same reason fov_math.c is apart from the
- * feature it serves.
+ * This is the half with no engine in it: five rows written in code, the actor table read from the
+ * data file, the cut characters after it (cut_content.h), the label a panel shows, and the case
+ * folding stem comparison that decides whether two names are the same asset. All of it can be
+ * tested without a game, so it is apart, as fov_math.c is from the feature it serves.
  *
  * What stayed behind is the swap itself: the borrow and the way home have to undo each other field
  * for field, and separating those is how a restore comes to miss one.

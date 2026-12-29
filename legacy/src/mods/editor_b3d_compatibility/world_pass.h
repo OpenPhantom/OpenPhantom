@@ -5,22 +5,17 @@
  * before its first face is submitted. That last call is the seam: it is reached on every world
  * submit, only on a frame that draws a world, and only from the world's own pass.
  *
- * The clear was tried first and is the wrong site, for three reasons, each measured.
+ * The clear is the wrong site, for two reasons, each measured.
  * It runs only when the world submit was what opened the scene, and five routines can open one,
  * text drawing among them, so anything drawn earlier in a frame took the sky away with nothing in
  * the log to say so. It runs before the "no world" return, so it fired in frames with no level.
- * And it reads as "the clear is also the sky", which the next reader has to un-learn.
  *
- * The redirect stays for the whole session. It used to be written only while a level carried a
- * sky and taken out again after, but the developer panel's Sky row can ask for one in the middle
- * of a level, and something has to be running every frame to notice. So the hook runs every frame
- * and, with no sky to draw, calls the engine and does nothing else. No other module redirects this
- * call.
+ * The redirect stays for the whole session, because the developer panel's Sky row can ask for a
+ * sky in the middle of a level. With no sky to draw the hook only calls the engine. No other
+ * module redirects this call.
  *
- * One consequence, and it is a change, not a repair: on a frame where the engine skipped its own
- * clear, the sky is drawn anyway, where the unmodified game would leave the previous picture
- * standing. A sky covers every direction, so this is the better answer. It is not what the engine
- * did.
+ * One change in behaviour: on a frame where the engine skipped its own clear the sky is drawn
+ * anyway, where the unmodified game leaves the previous picture standing.
  *
  * Internal to editor_b3d_compatibility.
  */

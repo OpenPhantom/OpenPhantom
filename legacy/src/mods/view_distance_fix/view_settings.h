@@ -34,7 +34,7 @@ typedef struct view_distance_config {
     bool  authored_fog;
     float fog_min_end;
     float fog_band_scale;
-    float fog_start;            /* 0 at the eye, 1 where the level has it, 2 at the band's end */
+    float fog_start;            /* 0 at the eye, 1 where the level has it, 2 near its end */
     float level_open_seconds;
     float level_open_range;
     float fog_scale;

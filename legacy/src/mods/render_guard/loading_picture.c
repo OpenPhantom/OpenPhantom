@@ -27,8 +27,8 @@
  * routine. Every later step of the bar begins the scene it needs and ends it again.
  *
  * The fade to black that ended the level is stopped as well. It is held, so it is still on when
- * the loading screen opens and is drawn in the same pass as the picture. Stopping it alone did not
- * bring the picture back. Nothing is lost by it: the screen is cleared to black before the pass
+ * the loading screen opens and is drawn in the same pass as the picture. Stopping it alone does not
+ * bring the picture back. The stop costs nothing: the screen is cleared to black before the pass
  * anyway, and the loading screen stops the same fade itself a few calls later, when it closes its
  * menu. The call redirected for it stands after the menu is opened, so the last frame of the old
  * level is still drawn under the fade.

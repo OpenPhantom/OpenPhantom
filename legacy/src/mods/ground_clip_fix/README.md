@@ -236,10 +236,10 @@ its run.
 ## Testing status
 
 `SinkingWater` was worked out from the engine's code. The rule is unit tested in
-`legacy/unittests/water_depth.c`; the pool itself has not been played with it yet.
+`legacy/unittests/water_depth.c`. No log of a play test shows it putting a swimmer down yet.
 
 `SolidRailing` was worked out from the level's data and the engine's code. Which face it takes is
-unit tested in `legacy/unittests/solid_railing_rule.c`; it has not been played yet.
+unit tested in `legacy/unittests/solid_railing_rule.c`. No log of a play test shows it stopping anybody yet.
 
 **Accepted in the game, on both counts.** Bumped and jumped on in the level where the fault was
 reported: the character held her position for the whole run and no character in the level changed

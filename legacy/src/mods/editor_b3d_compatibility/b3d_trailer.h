@@ -23,9 +23,9 @@
  * The layout. The last twelve bytes of the file are the footer: a four byte payload size, then an
  * eight character magic. The payload sits immediately before them. Inside the payload is a run of
  * blocks, each an eight character tag and a four byte size, which is where this file's own walk
- * happens and where a tag it does not know is skipped properly rather than ending anything. That
- * is what lets the editor add a second kind of block later without an older build of this module
- * refusing the level.
+ * happens and where a tag it does not know is stepped over and does not end the walk. So the
+ * editor can add a second kind of block later, and an older build of this module still takes the
+ * level.
  *
  * Internal to editor_b3d_compatibility.
  */

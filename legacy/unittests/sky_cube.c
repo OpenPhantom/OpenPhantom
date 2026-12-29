@@ -2,10 +2,9 @@
  *
  * Three things here decide whether a sky looks like a sky. Which way each face points, because a
  * face built backwards shows the picture mirrored and no other check here would
- * say so.
- * plane in front of the eye, which runs on every quad of every frame and whose mistakes are holes
- * at the edge of the picture. And the half texel the corners are pulled in by, without which the
- * faces show a hairline where they meet.
+ * say so. The cut against the plane in front of the eye, which runs on every quad of every frame
+ * and whose mistakes are holes at the edge of the picture. And the half texel the
+ * corners are pulled in by, without which the faces show a hairline where they meet.
  */
 #include "unittest.h"
 

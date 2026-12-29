@@ -13,8 +13,8 @@
 
 #define SUPPORT_FILE_NAME "openphantom_support.txt"
 
-/* Writes the file, over one that is there. False, said in the log, when it could not be written; the
- * file that was there is then left as it was. */
+/* Writes the file, over one that is there. False, said in the log, when it could not be written;
+ * the file that was there is then left as it was. */
 bool support_file_make(void);
 
 /* The line under the button: what the file is before a press, then what the last press came to.

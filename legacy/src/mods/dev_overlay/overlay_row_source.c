@@ -53,7 +53,7 @@ uint32_t overlay_row_source_count(overlay_group_t group)
     case OVERLAY_GROUP_OPENPHANTOM_FOG:
         return overlay_fog_row_count();
     case OVERLAY_GROUP_OPENPHANTOM_CONTROLS:
-        return overlay_controls_row_count();   /* nine, and the fold's lines while open */
+        return overlay_controls_row_count();   /* the fixed rows, and the fold's lines */
     case OVERLAY_GROUP_OPENPHANTOM_WINDOW:
         return overlay_window_row_count();
     case OVERLAY_GROUP_OPENPHANTOM_FRAMERATE:

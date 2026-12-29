@@ -106,7 +106,9 @@ different report until a trace says otherwise.
 
 ## Testing status
 
-`TradePickup` was read out of the levels and the engine and has a unit test. It has not been played.
+`TradePickup` was read out of the levels and the engine and has a unit test. The trade
+was played on 2026-12-29: the blaster stayed and was picked up, and the log named the pickup each
+time.
 
 The conversation repair was accepted in game on 2026-09-12:
 

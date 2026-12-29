@@ -1,9 +1,8 @@
 /* sky_procedural.c: see sky_procedural.h. Each style's own numbers are in sky_procedural_styles.c.
  *
- * Everything here is a function of a direction and of numbers hashed from the request, and nothing
- * else: no rand(), no clock, no state kept between calls. That is what makes the same request the
- * same sky, and what makes the faces meet, because the colour of a direction cannot depend on
- * which face asked for it.
+ * Everything here is a function of a direction and of numbers hashed from the request: no
+ * rand(), no clock, no state kept between calls. So the same request gives the same sky, and the
+ * faces meet, because the colour of a direction cannot depend on which face asked for it.
  */
 #include "sky_procedural.h"
 

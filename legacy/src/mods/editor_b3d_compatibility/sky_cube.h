@@ -27,9 +27,8 @@
  *   else in the module says so, so each face's direction and each face's own up are checked
  *   against the faces beside them.
  *
- * A face the level did not paint is not drawn. There is no colour to fall back to, because a
- * colour nobody authored is a guess at what the author wanted, and the engine's own background is
- * the honest answer.
+ * A face the level did not paint is not drawn. There is no colour to fall back to, because the
+ * author gave none; the engine's own background shows there.
  *
  * Internal to editor_b3d_compatibility.
  */

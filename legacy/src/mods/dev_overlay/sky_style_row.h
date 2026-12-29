@@ -1,10 +1,10 @@
 /* sky_style_row.h: the Sky group's three settings, the sky to draw, its variation and how far
  * down it comes.
  *
- * Both are keys of [editor_b3d_compatibility]: Sky, 0 for the level's own and 1 to 8 for a style
- * made there, SkyVariation, 1 to 100, which moves the clouds, the stars and the sun about, and
- * SkyReach, 0 to 90, the degrees below eye level the sky comes down before the fog takes over. The
- * rows write the file and never call that DLL, which reads the keys about once a second, so
+ * All three are keys of [editor_b3d_compatibility]: Sky, 0 for the level's own and 1 to 8 for a
+ * style made there, SkyVariation, 1 to 100, which moves the clouds, the stars and the sun about,
+ * and SkyReach, 0 to 90, the degrees below eye level the sky comes down before the fog takes over.
+ * The rows write the file and never call that DLL, which reads the keys about once a second, so
  * either DLL can be deleted from mods without breaking the other.
  *
  * The style names are a copy of that DLL's own list (sky_procedural_style_name), kept here because

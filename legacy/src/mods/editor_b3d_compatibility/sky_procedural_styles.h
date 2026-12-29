@@ -2,8 +2,8 @@
  *
  * A style is a gradient, up to two bodies in it (a sun, a moon, a planet, or only the glow of a sun
  * hidden behind cloud), a cloud layer and a star field. Every colour is 0x00RRGGBB. The variation
- * number picks where the bodies stand inside the ranges given here, so a range is the style's own
- * promise of what it looks like, and the variation only moves things within it.
+ * number picks where the bodies stand inside the ranges given here, so the variation only
+ * moves things within the style's own ranges.
  *
  * Internal to editor_b3d_compatibility.
  */

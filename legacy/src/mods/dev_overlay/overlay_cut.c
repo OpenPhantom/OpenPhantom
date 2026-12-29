@@ -61,7 +61,7 @@ static uint32_t look_rows(void)
     return look_open ? character_model_count() - character_model_roster_cut_first() : 0u;
 }
 
-/* What a drawn slot is. `at` is the list for a list's row and for its entries, `index` the entry. */
+/* What a drawn slot is. `at` is the list for a list's row and its entries, `index` the entry. */
 static cut_what_t what_is(uint32_t slot, uint32_t *at, uint32_t *index)
 {
     uint32_t i;
@@ -127,8 +127,8 @@ void overlay_cut_reset(void)
     look_open = false;
 }
 
-/* The spawner's chosen kind when it stands on `section`, or false: this group names nothing that was
- * picked in the spawner's own list from another shelf, and places nothing of that kind either. */
+/* The spawner's chosen kind when it stands on `section`, or false: this group neither names nor
+ * places what was picked from another shelf in the spawner's own list. */
 static bool chosen_on(entity_section_t section, npc_spawner_kind_t *out)
 {
     int32_t chosen = npc_spawner_chosen();

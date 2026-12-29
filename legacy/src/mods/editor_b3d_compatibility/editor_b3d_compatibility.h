@@ -5,11 +5,10 @@
  * behind a level is the frame buffer cleared to the fog colour the author wrote into the world
  * header. This module reads what the editor appended to the level file and draws it.
  *
- * A player of the unmodified game sees nothing, meant literally. The game's own levels carry
- * nothing of the editor's, so no level asks this module to draw, no redirect is ever written into
- * the engine, and the game runs as though the file were not in the folder. A level
- * that does carry something has been built by somebody, out of their own copy of the game, in the
- * editor. There is no setting for any of it: a level either carries a sky or it does not.
+ * The game's own levels carry nothing of the editor's, so they look as they always did until a
+ * sky is picked in the developer panel. A picked sky is drawn over one the level carries. The two
+ * redirects, on the level load and on the world pass, are written at start and stay; Enabled=0
+ * leaves both out.
  */
 #ifndef EDITOR_B3D_COMPATIBILITY_H
 #define EDITOR_B3D_COMPATIBILITY_H

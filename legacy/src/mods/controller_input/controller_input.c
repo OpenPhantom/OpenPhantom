@@ -1,7 +1,7 @@
 /* controller_input.c: see controller_input.h for why this exists and why it works this way.
  *
- * No signature, no detour, no patch, no engine memory touched anywhere in this file; rumble.c beside
- * it reads four values of the game and writes none. Reads the pad
+ * No signature, no detour, no patch, no engine memory touched anywhere in this file; rumble.c
+ * beside it reads four values of the game and writes none. Reads the pad
  * through XInputGetState, Microsoft's own API, not Xidi and not WinMM. Writes out through
  * SendInput, the same mechanism any external macro or accessibility tool uses. Both ends are plain
  * Win32, on this DLL's own dedicated background thread rather than common/frame_hook.h's usual
@@ -360,7 +360,7 @@ static void release_everything_held(const XINPUT_GAMEPAD *pad, int threshold)
     look_counts_reset(&ci_state.look_carry);
 }
 
-/* What stick_apply_radial_deadzone can rescale by: a dead zone of the whole stick leaves nothing. */
+/* What stick_apply_radial_deadzone can rescale by: a dead zone of the whole stick leaves none. */
 static bool deadzone_is_usable(float deadzone)
 {
     return deadzone >= 0.0f && deadzone < 1.0f;

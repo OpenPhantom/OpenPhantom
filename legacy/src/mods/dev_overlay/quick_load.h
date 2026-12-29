@@ -1,12 +1,12 @@
 /* quick_load.h: loads the game's own quick save on a key.
  *
- * The game saves on F5, into the first slot, and says so in its readme; what it never had is a key
- * to load that save again. This is that key, F9 unless [gameplay] QuickLoadKey names another. The
- * load is the engine's own, the one its Load screen makes, done between two frames.
+ * The game saves on F5, into the first slot, and says so in its readme, but has no key to
+ * load that save again. This adds one, F9 unless [gameplay] QuickLoadKey names another. The load is
+ * the engine's own, the one its Load screen makes, done between two frames.
  *
  * Refused while no level runs, while the game is paused or the player is dead, in a multiplayer
- * session, and when the save is missing or is not one this version of the game can read: by then
- * the running level would already be gone.
+ * session, and when the save is missing or is not one this version of the game can read. The engine
+ * finds that out only after it has dropped the running level.
  */
 #ifndef DEV_OVERLAY_QUICK_LOAD_H
 #define DEV_OVERLAY_QUICK_LOAD_H

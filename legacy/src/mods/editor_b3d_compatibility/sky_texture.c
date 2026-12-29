@@ -389,6 +389,6 @@ void sky_texture_release(sky_cube_texture_t texture)
         }
         return;
     }
-    (void)tex.evict(texture);   /* 0 when the engine had already let go of it; either way unlinked */
+    (void)tex.evict(texture);   /* 0 when the engine had let it go already; either way unlinked */
     free(texture);
 }

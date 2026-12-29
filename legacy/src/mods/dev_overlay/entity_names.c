@@ -1,10 +1,9 @@
 /* entity_names.c: see entity_names.h.
  *
- * The names are English, as the panel is, and every file the spawner offers has one. They were
- * gone through model by model by somebody who knows the film and its characters: a character by the
- * name the films and their books give, the rest by what is seen. M and F stand for male and female,
- * because the game's font has no signs for them. A pickup is named for what it is; the amount it
- * gives is the game's own text to say.
+ * The names are English, as the panel is, and every file the spawner offers has one. A
+ * character has the name the films and their books give, the rest is named by what is seen. M and
+ * F stand for male and female, because the game's font has no signs for them. A pickup is named for
+ * what it is; the amount it gives is the game's own text to say.
  */
 #include "entity_names.h"
 

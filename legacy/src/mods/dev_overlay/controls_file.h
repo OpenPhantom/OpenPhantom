@@ -1,6 +1,6 @@
 /* controls_file.h: a player's controls saved to a file of their own, and read back from it.
  *
- * A player asked to keep their bindings somewhere safe and bring them back later. Everything that
+ * Everything that
  * decides how the game is played goes into one file in the game folder, my_controls.ini: the
  * keyboard and pad bindings from the game's obi.ini, and this patch's control settings from
  * engine_fixes.ini, the same list the installer carries over an update. The player can copy the

@@ -108,8 +108,8 @@ static void check_the_rows_read_from_the_data_file(void)
     ut_check(character_model_roster_asset(count) == NULL, "with nothing past the last");
 }
 
-/* The last rows, from the program and not from the file: the multiplayer compares characters.ini and
- * turns away a player whose copy differs, so nothing may be added to it for them. */
+/* The last rows, from the program and not from the file: the multiplayer compares characters.ini
+ * and turns away a player whose copy differs, so nothing may be added to it for them. */
 static void check_the_cut_characters(void)
 {
     const uint32_t first = character_model_roster_cut_first();

@@ -48,7 +48,7 @@ static const uint8_t MSK_LOAD[] = {
 _Static_assert(sizeof SIG_LOAD == sizeof MSK_LOAD, "mask length");
 #define LOAD_PATH_CALL 0x15u
 
-/* --- 0x0043F667  Escape asks whether the pause menu may open --------------------------------------
+/* --- 0x0043F667  Escape asks whether the pause menu may open -------------------------------------
  *   83 7D F8 1B 74 02 EB 3E
  *   83 3D <status> 02 75 0E        a level is being played
  *   E8 <rel32> 85 C0               the player is dead, 0x00451256           (+0x11) */

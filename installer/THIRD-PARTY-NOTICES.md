@@ -1,10 +1,12 @@
 # Third-party components
 
 Everything under `dist/` except `patch/` and `saves/` is third-party, carried here so the
-installer needs no network, during installation or afterwards. `dist/ffmpeg/ffmpeg.exe` is the
-exact build `convert_movies.ps1` pins, the one the converter would have downloaded on first use,
-so carrying it keeps cutscene conversion offline too. Each is redistributable; this file records
-what they are, what they are under, and what shipping them obliges us to do.
+installer needs no network, during installation or afterwards. (`update_notice`, one of the
+patches, asks once a day whether there is a newer version, and does without when there is no
+network.) `dist/ffmpeg/ffmpeg.exe` is the exact build `convert_movies.ps1` pins, the one the
+converter would have downloaded on first use, so carrying it keeps cutscene conversion offline
+too. Each is redistributable; this file records what they are, what they are under, and what
+shipping them obliges us to do.
 
 The repository's own MIT licence in [../LICENSE](../LICENSE) does **not** cover any of it. The
 patch's own files in `dist/patch/` are this project's; the two libraries compiled into its

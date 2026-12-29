@@ -6,10 +6,10 @@ player's own disc and then whichever parts of the OpenPhantom patch were ticked.
 |  |  |
 |---|---|
 | Form | Inno Setup script plus one small C helper, `is3_extract` |
-| Input | the original PC disc, or a mounted image of it |
+| Input | the original PC disc, or a mounted image of it. An update of an installed game needs neither |
 | Output | `output/OpenPhantom_Installer.exe` |
 | Carries | everything it installs: the extractor, the patch, libVLC, FFmpeg, DSOAL, dxwrapper and the saved games. No game data |
-| Fetches | nothing, during installation or afterwards. Only the multiplayer, in a public session, talks to its relay |
+| Fetches | nothing, during installation or afterwards. In the game, `update_notice` reads one small text file a day to see whether there is a newer version, and the multiplayer talks to its relay in a public session |
 
 **You need your own copy of the game.** No game data, no executable and no patched binary is included
 here or distributed with this project.
@@ -60,12 +60,34 @@ binding is written, once: up to `2.0.1` the installer set D-pad up to none there
 read it as held down. `enhanced_input` repairs that now, so an update binds it to walking again, and
 a player who sets it to none afterwards keeps that.
 
-The patch's own control settings are kept as well. `engine_fixes.ini` is replaced on every update,
-because its sections and standard values change between releases, and afterwards the settings named
-in `KeptControlSettings` are written from the old file into the new one: free look, strafe, the
-camera follow, the air steer, the mouse speed, the pad's tuning, and the keys for the dev menu, the
-spawner and the chat. The picture, frame rate and fog settings start from the new file, and the old
-one is beside it as `engine_fixes.ini.previous`.
+## A folder that already holds the game
+
+The wizard asks what to do with it, after the folder page and before the disc page:
+
+| choice | disc | what happens |
+|---|---|---|
+| Update, preselected | not needed | the patches are replaced and everything else is left alone |
+| Delete it first | needed | a fresh installation, with the saved games, films and controls carried over |
+| Install over it | needed | the disc is copied over what is there |
+| A different folder | | back to the folder page |
+
+The update row is greyed out when `WMAIN.EXE`, `big.lab`, `LOCALIZE.LAB` or `GAMEDATA` is missing,
+because a folder like that can only be repaired from the disc.
+
+**An update keeps every setting.** The new `engine_fixes.ini` and `dxwrapper.ini` are installed and
+the values of the old files are then written into them, so a new setting arrives with its standard
+value and a choice the player made stays. `src/kept_settings.iss` holds the two exceptions: a
+setting no DLL reads any more is left behind, and in a file older than `1.0.0` a value that is still
+the old standard takes the new one. The questions about the films, the frame rate and the resolution
+are not asked again. A part the player left out last time starts unticked, and a new part starts
+ticked.
+
+**The two choices that use the disc keep the controls.** They start from the new `engine_fixes.ini`
+and carry over the settings named in `KeptControlSettings`: free look, strafe, the camera follow,
+the air steer, the mouse speed, the pad's tuning, and the keys for the dev menu, the spawner and the
+chat. The picture, frame rate and fog settings start again.
+
+Either way the old file is beside the new one as `engine_fixes.ini.previous`.
 
 ## Version numbers
 
@@ -95,7 +117,7 @@ in that release was not rebuilt and still reports `1.5.0` in its own properties,
 it would change every hash and the file is already referenced from ModDB and PCGW. `2.0.0` sits
 above all of them in Add/Remove Programs.
 
-Nothing in the script compares versions. An existing installation is found by `AppId` and the player
+Nothing in the installer compares versions. An existing installation is found by `AppId` and the player
 is asked what to do with it, so no number decides whether an install is allowed, and the renumbering
 cannot block anybody.
 
@@ -207,9 +229,18 @@ group is how a new game gets there. That is a property of the game's save format
 `SetupLogging` is on because of this: the first installation to exercise the skip produced nothing
 to read the decision in.
 
+**The update was run on made-up game folders.** A copy of this script with its own `AppId`, no
+administrator rights and a stand-in for the extractor updated a folder from `1.0.1` with settings
+changed by hand, one from `0.4.1`, one from `0.4.3` as it shipped, a second time over its own result,
+an installation with parts left out, and a game that never had the patches. The game's files, saved
+games and films were unchanged each time and the settings came out as described above. A folder with
+parts of the game missing was refused without a disc, with nothing deleted, and installed fresh with
+one, its saved game and film carried out and back. The page was looked at in both languages. An
+update of a real installation from a real release has not been watched yet.
+
 **Still not watched.** A run that succeeds does not exercise a branch it never reached, and these
 were not reached: detecting a graphics wrapper that belongs to somebody else, the confirmation
-before a folder is deleted and the carrying out and back that goes with it, and retiring a
+before a folder is deleted, and retiring a
 controller wrapper an older version of this installer left under the name `winmm.dll`. Each of them
 stops, but a branch nobody has taken is a branch nobody has watched.
 

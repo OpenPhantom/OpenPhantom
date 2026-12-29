@@ -109,6 +109,7 @@ Name: "patch\camera_handback_fix"; Description: "{cm:CompCameraHandback}"; Types
 Name: "patch\view_distance_fix";   Description: "{cm:CompViewDist}";    Types: everything full custom
 ; The Cheatmenu comes with it, whether or not its own line is ticked: the skies are picked there.
 Name: "patch\editor_b3d_compatibility"; Description: "{cm:CompSky}";  Types: everything full custom
+Name: "patch\update_notice";      Description: "{cm:CompUpdateNotice}"; Types: everything full custom
 
 ; ---- offered ---------------------------------------------------------------------------------------
 Name: "patch\large_textures";      Description: "{cm:CompLargeTex}";    Types: everything custom
@@ -141,8 +142,9 @@ Source: "{#PatchSrc}\dinput.dll"; DestDir: "{app}"; \
 ; Replaced on every installation. This is not a preference file: it names one section per DLL, and
 ; DLLs are added, renamed and removed between releases, so a file kept from an older one carries dead
 ; sections and lacks the new keys, which looks configured and behaves like defaults. The previous file
-; is copied to engine_fixes.ini.previous first, on both installation paths, and the player's control
-; settings are written from it into the new file afterwards; see KeepControlSettings.
+; is copied to engine_fixes.ini.previous first, on every path. Afterwards an update writes all of the
+; player's settings from it into the new file, see src\kept_settings.iss, and an installation from the
+; disc writes their controls, see KeepControlSettings.
 Source: "{#PatchSrc}\engine_fixes.ini"; DestDir: "{app}"; \
     Components: patch; Flags: ignoreversion
 
@@ -247,6 +249,8 @@ Source: "{#PatchSrc}\mods\crash_report.dll";        DestDir: "{app}\mods"; \
     Components: patch\crash_report;        Flags: ignoreversion
 Source: "{#PatchSrc}\mods\sound_lifetime_fix.dll";  DestDir: "{app}\mods"; \
     Components: patch\sound_lifetime_fix;  Flags: ignoreversion
+Source: "{#PatchSrc}\mods\update_notice.dll";       DestDir: "{app}\mods"; \
+    Components: patch\update_notice;       Flags: ignoreversion
 Source: "{#PatchSrc}\mods\dev_overlay.dll";         DestDir: "{app}\mods"; \
     Components: patch\dev_overlay patch\festive patch\editor_b3d_compatibility; Flags: ignoreversion
 Source: "{#PatchSrc}\mods\editor_b3d_compatibility.dll"; DestDir: "{app}\mods"; \

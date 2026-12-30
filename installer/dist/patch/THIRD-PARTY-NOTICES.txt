@@ -84,9 +84,15 @@ travel with the code.
   on modern Windows, and this is the one the fixes were developed and tested
   against.
 
+  dxwrapper.dll is an ALTERED copy and not the original software. One byte at
+  file offset 0xAE180 is 0xC3 where the original has 0x55. It switches off
+  mitigateBusyWaiting, which crashed on some computers as the game started.
+  Its author has neither made nor approved this change. ddraw.dll is the
+  original.
+
   The zlib licence permits redistribution, including in commercial products,
   subject to three conditions. In plain terms, as they apply here: we do not
-  claim to have written DxWrapper, these binaries are unaltered originals, and
+  claim to have written DxWrapper, the altered file is marked as such above, and
   the licence notice is included rather than stripped. The binding text is in
   dxwrapper-License.txt.
 
@@ -115,7 +121,7 @@ travel with the code.
 
   MemoryModule is the one with an obligation beyond attribution. The MPL is a
   file level copyleft: anyone receiving these binaries is entitled to the
-  source of the MPL covered files. Nothing here is modified, so that duty is
+  source of the MPL covered files. None of those is modified, so that duty is
   discharged by the upstream repository above, which carries the source of
   every component.
 

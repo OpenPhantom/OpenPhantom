@@ -5,7 +5,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/OpenPhantom/OpenPhantom?style=for-the-badge&label=Stars)](https://github.com/OpenPhantom/OpenPhantom/stargazers)
 [![License](https://img.shields.io/github/license/OpenPhantom/OpenPhantom?style=for-the-badge)](https://github.com/OpenPhantom/OpenPhantom/blob/main/LICENSE)
 
-> **OpenPhantom 2.0.2 is out!** It brings skies for the levels, characters that were cut from the game, quick load and a long list of fixes. If you already have the game installed, you don't need the disc to update. **[Get the latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest)**
+> **OpenPhantom 2.0.3 is out!** It fixes a crash that stopped the game from starting on some PCs. It also has everything from 2.0.2: skies for the levels, characters that were cut from the game, quick load and a long list of fixes. If you already have the game installed, you don't need the disc to update. **[Get the latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest)**
 >
 > **What comes next:** this is likely the last patch update, or one of the last. We're working on a beta of our new engine and a beta of our editor, so that you can start playing with both.
 
@@ -53,12 +53,12 @@ release.
 
 | | numbering | tags |
 |---|---|---|
-| the patch, `legacy/` | `1.0.x` | `v1.0.0`, `v1.0.1`, `v1.0.2` |
-| the installer that carries it | `2.0.x` | `i2.0.0`, `i2.0.1`, `i2.0.2` |
+| the patch, `legacy/` | `1.0.x` | `v1.0.0`, `v1.0.1`, `v1.0.2`, `v1.0.3` |
+| the installer that carries it | `2.0.x` | `i2.0.0`, `i2.0.1`, `i2.0.2`, `i2.0.3` |
 
 The installer's first number is always one higher than the patch's, and the other two are the
 same. The DLLs carry the **patch** number, so a DLL's properties and the first line of
-`engine_fixes.log` say `1.0.2` while the installer that delivered them says `2.0.2`. Before
+`engine_fixes.log` say `1.0.3` while the installer that delivered them says `2.0.3`. Before
 1.0.0, which brought the multiplayer, the patch ran from `v0.2.0` to `v0.4.3` and the installer
 from `i1.0` to `i1.4.3`.
 

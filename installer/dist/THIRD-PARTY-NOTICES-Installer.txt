@@ -61,7 +61,11 @@ This file describes everything else the installer put on your machine.
     DdrawEmulateSurface, DdrawUseShadowSurface and DdrawEnableByteAlignment
     are 1 rather than 0, AnisotropicFiltering and DepthBiasFactor are 16
     rather than 0, and ForceVsyncMode and EnableVSync are 1 rather than 0.
-    Everything else in the file is upstream's. The DxWrapper binaries themselves are unaltered.
+    Everything else in the file is upstream's.
+
+  dxwrapper.dll
+    An altered copy of DxWrapper 1.8.8600.25, not the original software. One
+    byte differs, which stops a crash as the game starts.
     See THIRD-PARTY-NOTICES.txt for DxWrapper's own terms.
 
 

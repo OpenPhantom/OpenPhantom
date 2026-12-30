@@ -191,12 +191,12 @@ archive under `source/` where the licence asks for it.
 `dist/patch/` is refreshed wholesale from a build of `legacy/`, so anything else kept in that folder
 is destroyed on the next refresh; that is why dxwrapper has a folder of its own.
 
-Two things do not survive a refresh on their own and have to be re-applied: the settings in
-`dxwrapper.ini` that differ from the file upstream ships, listed in `THIRD-PARTY-NOTICES.md`, and
-any component whose destination folders are derived and not written out, currently the libVLC
-plugins. Diff the shipped ini against the one inside the release archive; do not work from a
-list, upstream adds settings between releases, and a new one arrives with its own default only
-if the file is rebuilt from theirs.
+Three things do not survive a refresh on their own and have to be re-applied: the settings in
+`dxwrapper.ini` that differ from the file upstream ships and the one byte changed in
+`dxwrapper.dll`, both described in `THIRD-PARTY-NOTICES.md`, and any component whose destination
+folders are derived and not written out, currently the libVLC plugins. Diff the shipped ini against
+the one inside the release archive; do not work from a list, upstream adds settings between
+releases, and a new one arrives with its own default only if the file is rebuilt from theirs.
 
 ## Testing status
 

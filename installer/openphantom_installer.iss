@@ -60,7 +60,7 @@
 ; what to do with it, so no number decides whether an install is allowed.
 ;
 ; Tagged with an i in front, the prefix the installer has always used. The patch's tag has a v.
-#define AppVer "2.0.2"
+#define AppVer "2.0.3"
 
 ; A name behind the number for a build handed out between two releases, given as
 ; ISCC "/DAppLabel=Beta". A release leaves it out.

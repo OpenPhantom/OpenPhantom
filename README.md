@@ -133,17 +133,24 @@ none of it.
 
 ## Licence
 
-The patches, their installer and the other source in this repository are under the MIT licence: free
-to use, modify and distribute, provided the licence notice travels with it. See [LICENSE](LICENSE).
+OpenPhantom is made of separate programs, and they do not all have the same licence:
 
-The editor, the mod launcher and the new engine are separate programs, and the MIT licence does not
-cover them. Each comes with its own terms.
+| Part | Licence | Source code |
+|---|---|---|
+| The patches, `legacy/` | [MIT](LICENSE) | here |
+| The installer, `installer/` | [MIT](LICENSE) | here |
+| The new engine | its own terms for now, GPLv3 once the source is out | closed for now |
+| The editor | its own terms for now, GPLv3 once the source is out | closed for now |
+| The mod launcher | its own terms | not published |
 
-The source of the editor and the engine stays closed while we are still building the main parts, so
-that nobody spends time on something we are already working on. Once they are far enough along, both
-will be open source under the GPLv3, with an added rule that protects our names.
+**MIT, for the patches and the installer:** free to use, modify and distribute, provided the licence
+notice travels with it. The MIT licence that GitHub shows for this repository means these two.
 
-The MIT licence covers this source code only. It grants nothing regarding the original game, its
+**The engine and the editor** stay closed while we are still building the main parts, so that nobody
+spends time on something we are already working on. Once they are far enough along, both will be open
+source under the GPLv3, with an added rule that protects our names.
+
+The MIT licence covers our own source code only. It grants nothing regarding the original game, its
 assets, or anything else its rights holders own, and it does not cover the third-party code the
 project carries: the HACL* sources in `legacy/src/third_party/hacl/`, which are MIT, with KaRaMeL
 headers under Apache 2.0 and MIT; Mbed TLS, which the build downloads and links into

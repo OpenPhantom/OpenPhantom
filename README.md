@@ -139,16 +139,16 @@ OpenPhantom is made of separate programs, and they do not all have the same lice
 |---|---|---|
 | The patches, `legacy/` | [MIT](LICENSE) | here |
 | The installer, `installer/` | [MIT](LICENSE) | here |
-| The new engine | its own terms for now, GPLv3 once the source is out | closed for now |
-| The editor | its own terms for now, GPLv3 once the source is out | closed for now |
-| The mod launcher | its own terms | not published |
+| OpenPhantom Engine | its own terms for now, GPLv3 once the source is out | closed for now |
+| OpenPhantom Editor | its own terms for now, GPLv3 once the source is out | closed for now |
+| OpenPhantom Mod-Loader | its own terms for now, GPLv3 once the source is out | closed for now |
 
 **MIT, for the patches and the installer:** free to use, modify and distribute, provided the licence
 notice travels with it. The MIT licence that GitHub shows for this repository means these two.
 
-**The engine and the editor** stay closed while we are still building the main parts, so that nobody
-spends time on something we are already working on. Once they are far enough along, both will be open
-source under the GPLv3, with an added rule that protects our names.
+**The Engine, the Editor and the Mod-Loader** stay closed while we are still building the main
+parts, so that nobody spends time on something we are already working on. Once they are far enough
+along, all three will be open source under the GPLv3, with an added rule that protects our names.
 
 The MIT licence covers our own source code only. It grants nothing regarding the original game, its
 assets, or anything else its rights holders own, and it does not cover the third-party code the

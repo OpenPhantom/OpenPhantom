@@ -9,7 +9,7 @@
 >
 > **What comes next:** this is likely the last patch update, or one of the last. We're working on a beta of our new engine and a beta of our editor, so that you can start playing with both.
 
-OpenPhantom is a PC fix and modding project for Star Wars Episode I: The Phantom Menace (1999). It gets the original PC game running on Windows 10 and Windows 11, and on Linux and Steam Deck through Proton, with a modern installer that works from your original CD, widescreen and ultrawide resolutions, uncapped FPS, a corrected field of view, mouse look, and working music and video. Alongside the fixes, OpenPhantom is building a new open source engine for the game, with tools for modding, editing and extending it.
+OpenPhantom is a PC fix and modding project for Star Wars Episode I: The Phantom Menace (1999). It gets the original PC game running on Windows 10 and Windows 11, and on Linux and Steam Deck through Proton, with a modern installer that works from your original CD, widescreen and ultrawide resolutions, uncapped FPS, a corrected field of view, mouse look, and working music and video. Alongside the fixes, OpenPhantom is building a new engine for the game, with tools for modding, editing and extending it.
 
 **[Download the latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest)** · [Installation guide](https://github.com/OpenPhantom/OpenPhantom/wiki/Installation-Guide) · [Multiplayer guide](https://github.com/OpenPhantom/OpenPhantom/wiki/Multiplayer-Guide) · [Discord](https://discord.gg/73UbZN2y7x) · [Website](https://swopenphantom.org/)
 
@@ -86,7 +86,7 @@ Full guides for installation, usage and configuration are in the
 
 ## Goals
 
-* Build a new, open source engine of our own that plays The Phantom Menace from your own copy of the game. It ships no game data.
+* Build a new engine of our own that plays The Phantom Menace from your own copy of the game. It ships no game data.
 * Keep the original gameplay. If the 1999 look or feel was intended, it stays.
 * Run natively on Windows and Linux, with the Steam Deck as a first-class target: 64-bit, Direct3D 11, Direct3D 12 and Vulkan, and every kind of controller.
 * Use modern hardware properly, several cores included, so large levels and long draw distances run smoothly.
@@ -133,10 +133,17 @@ none of it.
 
 ## Licence
 
-MIT. The source here is free to use, modify and distribute under those terms, provided the licence
-notice travels with it. See [LICENSE](LICENSE).
+The patches, their installer and the other source in this repository are under the MIT licence: free
+to use, modify and distribute, provided the licence notice travels with it. See [LICENSE](LICENSE).
 
-The licence covers this source code only. It grants nothing regarding the original game, its
+The editor, the mod launcher and the new engine are separate programs, and the MIT licence does not
+cover them. Each comes with its own terms.
+
+The source of the editor and the engine stays closed while we are still building the main parts, so
+that nobody spends time on something we are already working on. Once they are far enough along, we
+will publish the source of both, each under its own licence and not under MIT.
+
+The MIT licence covers this source code only. It grants nothing regarding the original game, its
 assets, or anything else its rights holders own, and it does not cover the third-party code the
 project carries: the HACL* sources in `legacy/src/third_party/hacl/`, which are MIT, with KaRaMeL
 headers under Apache 2.0 and MIT; Mbed TLS, which the build downloads and links into

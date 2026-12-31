@@ -133,6 +133,6 @@ outcome and so is talking somebody else out of one.
 
 ## Licence
 
-The project is MIT licensed and contributions are accepted under the same terms. The licence
+This repository is MIT licensed and contributions are accepted under the same terms. The licence
 covers this source code only. It grants nothing whatsoever regarding the original game, its
 assets, or anything else its rights holders own.

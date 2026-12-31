@@ -84,11 +84,13 @@ travel with the code.
   on modern Windows, and this is the one the fixes were developed and tested
   against.
 
-  dxwrapper.dll is an ALTERED copy and not the original software. One byte at
-  file offset 0xAE180 is 0xC3 where the original has 0x55. It switches off
-  mitigateBusyWaiting, which crashed on some computers as the game started.
-  Its author has neither made nor approved this change. ddraw.dll is the
-  original.
+  dxwrapper.dll is an ALTERED copy and not the original software. Two bytes
+  differ, and each stops a crash that some computers had as the game started.
+  The one at file offset 0xAE180 is 0xC3 where the original has 0x55. It
+  switches off mitigateBusyWaiting. The one at file offset 0x12C996 is 0x03
+  where the original has 0x05. It makes a spare block of memory a quarter of
+  its size. The author of DxWrapper has neither made nor approved these
+  changes. ddraw.dll is the original.
 
   The zlib licence permits redistribution, including in commercial products,
   subject to three conditions. In plain terms, as they apply here: we do not

@@ -178,7 +178,7 @@ Source: "{#DxWrapperSrc}\dxwrapper-License.txt"; DestDir: "{app}"; \
 ; This copy is not upstream's untouched: the settings tuned for this game are listed, and counted,
 ; in THIRD-PARTY-NOTICES.md. Re-apply them when dist\dxwrapper is refreshed, by diffing this file
 ; against the dxwrapper.ini inside the release archive rather than by working from that list. The
-; same file names the byte changed in dxwrapper.dll above, which a refresh takes away as well.
+; same file names the bytes changed in dxwrapper.dll above, which a refresh takes away as well.
 Source: "{#DxWrapperSrc}\dxwrapper.ini"; DestDir: "{app}"; \
     Components: patch\wrapper; Flags: ignoreversion
 

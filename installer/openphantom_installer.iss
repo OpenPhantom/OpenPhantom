@@ -63,7 +63,8 @@
 #define AppVer "2.0.3"
 
 ; A name behind the number for a build handed out between two releases, given as
-; ISCC "/DAppLabel=Beta". A release leaves it out.
+; ISCC "/DAppLabel=Beta". A release leaves it out, unless its files are replaced under the same
+; number: the second installer of 2.0.3 was built with "/DAppLabel=Hotfix".
 #ifdef AppLabel
   #define AppVerText AppVer + " " + AppLabel
 #else

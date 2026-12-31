@@ -86,7 +86,7 @@ Full guides for installation, usage and configuration are in the
 
 ## Goals
 
-* Build a new engine of our own that plays The Phantom Menace from your own copy of the game. It ships no game data.
+* Build a new engine of our own that plays The Phantom Menace from your own copy of the game. It ships no game data, and it will be open source once it is far enough along.
 * Keep the original gameplay. If the 1999 look or feel was intended, it stays.
 * Run natively on Windows and Linux, with the Steam Deck as a first-class target: 64-bit, Direct3D 11, Direct3D 12 and Vulkan, and every kind of controller.
 * Use modern hardware properly, several cores included, so large levels and long draw distances run smoothly.
@@ -140,8 +140,8 @@ The editor, the mod launcher and the new engine are separate programs, and the M
 cover them. Each comes with its own terms.
 
 The source of the editor and the engine stays closed while we are still building the main parts, so
-that nobody spends time on something we are already working on. Once they are far enough along, we
-will publish the source of both, each under its own licence and not under MIT.
+that nobody spends time on something we are already working on. Once they are far enough along, both
+will be open source under the GPLv3, with an added rule that protects our names.
 
 The MIT licence covers this source code only. It grants nothing regarding the original game, its
 assets, or anything else its rights holders own, and it does not cover the third-party code the

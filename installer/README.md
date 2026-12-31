@@ -192,7 +192,7 @@ archive under `source/` where the licence asks for it.
 is destroyed on the next refresh; that is why dxwrapper has a folder of its own.
 
 Three things do not survive a refresh on their own and have to be re-applied: the settings in
-`dxwrapper.ini` that differ from the file upstream ships and the one byte changed in
+`dxwrapper.ini` that differ from the file upstream ships and the two bytes changed in
 `dxwrapper.dll`, both described in `THIRD-PARTY-NOTICES.md`, and any component whose destination
 folders are derived and not written out, currently the libVLC plugins. Diff the shipped ini against
 the one inside the release archive; do not work from a list, upstream adds settings between

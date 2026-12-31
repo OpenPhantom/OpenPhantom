@@ -5,7 +5,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/OpenPhantom/OpenPhantom?style=for-the-badge&label=Stars)](https://github.com/OpenPhantom/OpenPhantom/stargazers)
 [![License](https://img.shields.io/github/license/OpenPhantom/OpenPhantom?style=for-the-badge)](https://github.com/OpenPhantom/OpenPhantom/blob/main/LICENSE)
 
-> **OpenPhantom 2.0.3 is out!** It fixes a crash that stopped the game from starting on some PCs. It also has everything from 2.0.2: skies for the levels, characters that were cut from the game, quick load and a long list of fixes. If you already have the game installed, you don't need the disc to update. **[Get the latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest)**
+> **OpenPhantom 2.0.3 is out!** It fixes two crashes that stopped the game from starting on some PCs. It also has everything from 2.0.2: skies for the levels, characters that were cut from the game, quick load and a long list of fixes. If you already have the game installed, you don't need the disc to update. **[Get the latest release](https://github.com/OpenPhantom/OpenPhantom/releases/latest)**
 >
 > **What comes next:** this is likely the last patch update, or one of the last. We're working on a beta of our new engine and a beta of our editor, so that you can start playing with both.
 

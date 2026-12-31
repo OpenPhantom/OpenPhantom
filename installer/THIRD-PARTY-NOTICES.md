@@ -22,7 +22,7 @@ patch's own files in `dist/patch/` are this project's; the two libraries compile
 | DSOAL | r694 | **LGPL 2.1** | https://github.com/kcat/dsoal |
 | OpenAL Soft (inside DSOAL) | as shipped in DSOAL r694 | **LGPL 2** | https://github.com/kcat/openal-soft |
 | FFmpeg (gyan.dev `essentials` build) | 9.0 | **GPL v3** (the build bundles x264) | https://github.com/GyanD/codexffmpeg |
-| dxwrapper (the `dx7.games` build, `dxwrapper.dll` altered by one byte) | 1.8.8600.25 | see `dist/dxwrapper/dxwrapper-License.txt` | https://github.com/elishacloud/dxwrapper |
+| dxwrapper (the `dx7.games` build, `dxwrapper.dll` altered by two bytes) | 1.8.8600.25 | see `dist/dxwrapper/dxwrapper-License.txt` | https://github.com/elishacloud/dxwrapper |
 
 `dist/dxwrapper/dxwrapper.ini` is **modified from upstream**. Seven settings differ from the
 `dx7.games` file dxwrapper ships, and every one of them tunes this game rather than repairing
@@ -54,12 +54,21 @@ follow `WindowedPresent` and cannot be a fixed value here; `enhanced_resolution`
 that setting changes, only when the two disagree, and never when this file is absent. It is the
 only key in this file anything of ours ever writes.
 
-`dist/dxwrapper/dxwrapper.dll` is **an altered copy, not the original software**. One byte at file
-offset `0xAE180` is `0xC3` where upstream has `0x55`, so `mitigateBusyWaiting` in
+`dist/dxwrapper/dxwrapper.dll` is **an altered copy, not the original software**. Two bytes differ.
+
+The one at file offset `0xAE180` is `0xC3` where upstream has `0x55`, so `mitigateBusyWaiting` in
 `DDrawCompat/v0.3.2/Win32/WaitFunctions.cpp` returns at once. That function hands other programs a
 turn on the processor when a thread has been busy for a while. It keeps its last time in thread
-local storage, and a thread started without any crashed the game before the first picture. The
-upstream file has the SHA-256
+local storage, and a thread started without any crashed the game before the first picture.
+
+The one at file offset `0x12C996` is `0x03` where upstream has `0x05`. It is the shift that works
+out the size of a spare block in `m_IDirectDrawX::CreateD9Device`, which is now the width times the
+height times 8 bytes and no longer times 32. At 3840x2160 upstream asks for 253 MB in one piece, and
+the game, which has 2 GB for everything, closed at the start on a PC that had no such piece free.
+The block stands in for a picture that could not be locked. The game's pictures are 16-bit, so 8
+bytes for every pixel of the screen is room enough.
+
+The upstream file has the SHA-256
 `ec42e51cbb4408518d6348706557b18ef50a87485c8bfa1839c895123fa3295f`. `ddraw.dll` is unaltered.
 
 The licence text of every one of these is installed beside the game, and the files are in
